@@ -430,7 +430,7 @@ fun RealmMapScreen(
             }
             val sprites = listOf("castle1", "castle2", "castle3", "stronghold", "bastion", "obsidian", "camp",
                 "lm_mine", "lm_quarry", "lm_lumber", "lm_farm", "lm_shrine", "res_food", "res_timber", "res_stone", "res_gold",
-                "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5", "dragon", "citadel", "turret").mapNotNull { name ->
+                "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5", "dragon", "citadel", "turret", *com.example.data.Decor.MAP_SPRITES.toTypedArray()).mapNotNull { name ->
                 runCatching { appContext.assets.open("mapsprites/$name.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()?.let { name to it }
             }.toMap()
             MapArt(GroundTextures.load(appContext.assets),
@@ -498,7 +498,11 @@ fun RealmMapScreen(
                 level = k.keepLevel.toInt(), pin = PinGlyph.CITY, n1 = tier,
                 flags = (if (mine) EntityVisual.MINE else 0) or (if (ally) EntityVisual.ALLY else 0) or
                     (if (k.shieldUntilEpochMs > nowEpochMs) EntityVisual.SHIELD else 0),
-                sprite = "castle$tier", spriteW = 300f * (1f + 0.12f * (tier - 1)), anchorY = 0.72f)
+                // part 142: a castle skin replaces the castle sprite; wings are drawn behind it
+                sprite = com.example.data.Decor.castleSprite(k.castleSkin) ?: "castle$tier",
+                spriteW = if (com.example.data.Decor.castleSprite(k.castleSkin) != null) 380f else 300f * (1f + 0.12f * (tier - 1)),
+                anchorY = 0.72f, wings = com.example.data.Decor.wingsSprite(k.wings),
+                aura = com.example.data.Decor.skinAura(k.castleSkin)?.let { Color(it) })
         }
         is MapTarget.StrongholdSite -> {
             val sh = t.stronghold; val ours = sh.allianceId == empire.allianceId && empire.allianceId.isNotBlank()

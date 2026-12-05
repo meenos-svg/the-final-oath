@@ -77,6 +77,31 @@ object Decor {
         else -> stat
     }
 
+    /** The realm map sprite (assets/mapsprites) for a castle skin, or null for the usual castle. */
+    fun castleSprite(key: String?): String? = when (key) {
+        "RISE_CITADEL" -> "skin_rise"
+        "OBSIDIAN_BASTION" -> "skin_obsidian"
+        "FROST_CITADEL" -> "skin_frost"
+        else -> null
+    }
+
+    /** The realm map sprite for wings, or null for none. */
+    fun wingsSprite(key: String?): String? = when (key) {
+        "EMBER_WINGS" -> "wings_ember"
+        "SILVER_SERAPH" -> "wings_seraph"
+        else -> null
+    }
+
+    /** The glow ring under a skinned castle (ARGB), or null. */
+    fun skinAura(key: String?): Long? = when (key) {
+        "RISE_CITADEL" -> 0xFFF2C14E
+        "OBSIDIAN_BASTION" -> 0xFFE0402A
+        "FROST_CITADEL" -> 0xFF6FE3FF
+        else -> null
+    }
+
+    val MAP_SPRITES = listOf("skin_rise", "skin_obsidian", "skin_frost", "wings_ember", "wings_seraph")
+
     fun bonusText(stat: String, pct: Int): String = "${statName(stat)} ${if (pct >= 0) "+" else ""}$pct%"
 
     // ------------------------------------------------------------ parsing

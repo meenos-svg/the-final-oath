@@ -1272,3 +1272,11 @@ Most need a second Google account (a friend or a second phone).
 6. Use a march look, castle skin or wings: it's saved and its use bonus counts (the realm map art comes in phase 2).
 7. Bonuses: owning pieces adds up to +5% per stat; the piece in use in each slot adds its use bonus (e.g. Moonlit Silver +3% march speed). Check march times get a little shorter with Moonlit Silver or Phantom Riders in use.
 8. Pick the default piece (Iron Oath, Standard Host, Classic Keep) to go back to no decoration.
+
+## Decorate on the realm map (app)
+
+1. Decorate → Castle: the preview now shows the realm-map art. Use Frost Citadel, Obsidian Bastion or Rise of the Citadel.
+2. Go to the realm map: your castle is drawn with that skin, larger than a normal castle, with a coloured glow ring (ice blue, red or gold).
+3. Decorate → Wings: Use Ember Wings or Silver Seraph; on the map the wings spread behind your castle and gently pulse.
+4. Another lord's phone sees your skin and wings too (within a few seconds, when their map refreshes).
+5. Pick Classic Keep / no wings: the usual castle comes back.

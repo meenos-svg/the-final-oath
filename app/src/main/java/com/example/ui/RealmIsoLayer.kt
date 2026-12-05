@@ -47,7 +47,11 @@ class EntityVisual(
     val anchorY: Float = 0.72f,
     /** Level shield + name under it, like "14 Orc" (monsters, resource fields, bosses). */
     val tag: String? = null,
-    val tagColor: Color = Color(0xFFF2B33D)
+    val tagColor: Color = Color(0xFFF2B33D),
+    /** Wings sprite drawn behind the castle (Decorate, part 142); null = none. */
+    val wings: String? = null,
+    /** Glow ring under a skinned castle (part 142); null = none. */
+    val aura: Color? = null
 ) {
     fun has(f: Int) = flags and f != 0
     companion object {
@@ -232,7 +236,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                 if (gx + n < x0 || gx > x1 || gy + n < y0 || gy > y1) continue
                 val v = vis[i]
                 val art = v.sprite?.let { frame.sprites[it] }
-                if (art != null) { drawEntitySprite(painter, art, scene.kinds[i], gx, gy, n, v, pulse); continue }
+                if (art != null) { drawEntitySprite(painter, art, scene.kinds[i], gx, gy, n, v, pulse, v.wings?.let { frame.sprites[it] }); continue }
                 when (scene.kinds[i]) {
                     EntityKind.RESOURCE -> drawIsoMine(p, gx, gy, v.main, v.has(EntityVisual.DEPLETED))
                     EntityKind.MONSTER -> drawIsoMonster(p, gx, gy, v.main, bob)
@@ -368,7 +372,8 @@ fun pickEntity(frame: RealmFrame, camera: IsoCamera, w: Float, h: Float, density
  * A painted entity standing on its footprint: a soft ground shadow, the art with its ground point at the footprint's
  * centre, and the touches that say whose it is (your ring, an ally ring, a shield, a pennant, a siege glow).
  */
-fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: EntityKind, gx: Int, gy: Int, n: Int, v: EntityVisual, pulse: Float) {
+fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: EntityKind, gx: Int, gy: Int, n: Int, v: EntityVisual, pulse: Float,
+                               wings: ImageBitmap? = null) {
     val cx = footCx(gx, gy, n); val cy = footCy(gx, gy, n)
     val r = n * ISO_MAP_CONFIG.HALF_W
     if (v.has(EntityVisual.MINE)) drawIsoRing(cx, cy, r * 1.25f, Color(0x55F2C14E))
@@ -379,9 +384,19 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
     }
     if (v.has(EntityVisual.BESIEGED)) drawIsoRing(cx, cy, r * (1.2f + pulse * 0.3f), Color(0xFFE0402A).copy(alpha = 0.6f * (1f - pulse)), 4f)
     drawIsoRing(cx, cy + 4f, v.spriteW * 0.36f, Color(0x2E000000))
+    v.aura?.let { a ->   // part 142: a castle skin's glow ring, like the references
+        drawIsoRing(cx, cy, r * (1.35f + 0.06f * pulse), a.copy(alpha = 0.18f))
+        drawIsoRing(cx, cy, r * (1.35f + 0.06f * pulse), a.copy(alpha = 0.85f - 0.35f * pulse), 4f)
+    }
     val dw = v.spriteW; val dh = dw * art.height / art.width
     val left = cx - dw / 2; val top = cy - dh * v.anchorY
     val alpha = when { v.has(EntityVisual.LOCKED) -> 0.6f; v.has(EntityVisual.ARRIVING) -> 0.55f; else -> 1f }
+    if (wings != null) {   // part 142: spread behind the castle, joined just above its middle, with a slow glow
+        val ww = dw * 1.9f; val wh = ww * wings.height / wings.width
+        val wl = cx - ww / 2; val wt = top + dh * 0.42f - wh * 0.92f
+        drawImage(wings, IntOffset.Zero, IntSize(wings.width, wings.height), IntOffset(wl.toInt(), (wt - 6f * pulse).toInt()),
+            IntSize(ww.toInt(), wh.toInt()), alpha = alpha * (0.88f + 0.12f * pulse), filterQuality = FilterQuality.Low)
+    }
     drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset(left.toInt(), top.toInt()), IntSize(dw.toInt(), dh.toInt()),
         alpha = alpha, filterQuality = FilterQuality.Low)
     when (kind) {

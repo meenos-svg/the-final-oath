@@ -155,7 +155,9 @@ data class PlayerRow(
     @SerialName("alliance_role") val allianceRole: String = "NONE",
     @SerialName("is_bot") val isBot: Boolean = false,
     val avatar: String = "crest:1",
-    @SerialName("avatar_url") val avatarUrl: String? = null
+    @SerialName("avatar_url") val avatarUrl: String? = null,
+    /** Decorations in use per slot (part 142): {"CASTLE": "FROST_CITADEL", "WINGS": "EMBER_WINGS", ...}. */
+    @SerialName("decor_equipped") val decorEquipped: Map<String, String>? = null
 )
 
 fun String?.toEpochMs(): Long =
@@ -312,7 +314,9 @@ fun PlayerRow.toKingdom(): RealmKingdom = RealmKingdom(
     shieldUntilEpochMs = shieldUntil.toEpochMs(),
     isBot = isBot,
     avatar = avatar,
-    avatarUrl = avatarUrl.orEmpty()
+    avatarUrl = avatarUrl.orEmpty(),
+    castleSkin = decorEquipped?.get("CASTLE").orEmpty(),
+    wings = decorEquipped?.get("WINGS").orEmpty()
 )
 
 /** One Lord skill's timers as stored in players.skill_state (part 134). */
