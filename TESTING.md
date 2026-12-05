@@ -1314,3 +1314,10 @@ Most need a second Google account (a friend or a second phone).
 3. A lord who blocked you (or whom you blocked) can't be opened in a private chat.
 4. With Bullishness (or the Royal Herald bubble) in use, post in World, Kingdom, a Room, a private chat, Alliance chat, and the Alliance hall's chat panel: each shows your frame and bubble.
 
+## Newest message first, and chosen portraits in chat (SQL 148, app + SQL)
+1. Open any chat (World, Kingdom, Alliance, a Room, a private chat): it opens on the newest message at the bottom.
+2. Stay at the bottom while someone writes: the new line scrolls into view. Scroll up into the history, then have someone write: you stay put and a "↓ 1 new" button appears; tap it to jump down.
+3. Your own message always scrolls into view.
+4. A lord with a chosen photo (custom or Google portrait) shows that photo next to all their lines, old and new; change it and it updates in chat within a few minutes.
+5. The Alliance hall's chat panel also opens on the newest message.
+

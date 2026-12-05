@@ -274,9 +274,26 @@ private fun stamp(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefau
 @Composable
 private fun MessageList(lines: List<ChatLine>, myUid: String, onViewProfile: (String) -> Unit) {
     val state = rememberLazyListState()
-    LaunchedEffect(lines.size) { if (lines.isNotEmpty()) state.scrollToItem(lines.size - 1) }
+    // part 148: always land on the newest line. The list holds a top spacer, day pills and a bottom spacer as well,
+    // so scroll to its real last item; follow new lines unless the reader has scrolled up into the history.
+    val lastId = lines.lastOrNull()?.id
+    val itemCount = 2 + lines.size + lines.indices.count { i -> i == 0 || day(lines[i - 1].atMs) != day(lines[i].atMs) }
+    var landed by remember { mutableStateOf(false) }
+    var unseen by remember { mutableStateOf(0) }
+    LaunchedEffect(lastId) {
+        if (lines.isEmpty()) { landed = false; unseen = 0; return@LaunchedEffect }
+        val lastVisible = state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+        val nearBottom = lastVisible >= state.layoutInfo.totalItemsCount - 4
+        if (!landed || nearBottom || lines.last().senderId == myUid) {
+            state.scrollToItem(itemCount - 1); landed = true; unseen = 0
+        } else unseen++
+    }
+    // part 148: everyone's chosen portrait, for every line on screen
+    val senders = remember(lines) { lines.mapNotNull { it.senderId }.toSet() }
+    LaunchedEffect(senders) { com.example.data.ChatAvatars.ensure(senders) }
     // part 143: the newest admin announcement of the last day stays pinned at the top
     val pinned = lines.lastOrNull { it.announce && System.currentTimeMillis() - it.atMs < 24L * 3600_000L }
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
     if (pinned != null) AnnouncementCard(pinned, pinnedTop = true)
     LazyColumn(state = state, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -292,6 +309,14 @@ private fun MessageList(lines: List<ChatLine>, myUid: String, onViewProfile: (St
             }
         }
         item { Spacer(Modifier.size(6.dp)) }
+    }
+    }
+    if (unseen > 0) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        val scope = rememberCoroutineScope()
+        Text("↓ $unseen new", color = Color(0xFF2A1A08), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF1D58A))
+                .clickable { scope.launch { state.animateScrollToItem(itemCount - 1) }; unseen = 0 }
+                .padding(horizontal = 14.dp, vertical = 6.dp).testTag("chat_new_lines"))
     }
     }
 }
@@ -383,11 +408,15 @@ private fun ChatBubble(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Un
 @Composable
 private fun Avatar(l: ChatLine, onViewProfile: (String) -> Unit) {
     val art = com.example.data.Decor.frameArt(l.frame)
+    // part 148: the lord's current portrait (their chosen photo), not just what the line was written with
+    val faces by com.example.data.ChatAvatars.faces.collectAsStateWithLifecycle()
+    val face = l.senderId?.let { faces[it] }
+    val avatar = face?.avatar ?: l.avatar
     Box(Modifier.size(46.dp)) {
         Box(Modifier.fillMaxSize().clip(CircleShape).clickable(enabled = l.senderId != null) { l.senderId?.let(onViewProfile) }) {
             // part 137: the gold-ringed shield medallion for lords without a portrait
-            if (l.avatar.startsWith("crest")) Image(painterResource(R.drawable.chat_avatar), l.name, modifier = Modifier.fillMaxSize())
-            else LordAvatar(avatar = l.avatar, avatarUrl = null, size = 46.dp)
+            if (avatar.startsWith("crest")) Image(painterResource(R.drawable.chat_avatar), l.name, modifier = Modifier.fillMaxSize())
+            else LordAvatar(avatar = avatar, avatarUrl = face?.url, size = 46.dp)
             // part 142: the sender's Decorate frame
             if (art == null) frameBrush(l.frame)?.let { b -> Box(Modifier.fillMaxSize().border(BorderStroke(4.dp, b), CircleShape)) }
         }
