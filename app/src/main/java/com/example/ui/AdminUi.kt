@@ -149,6 +149,19 @@ private fun Chips(options: List<Pair<String, String>>, selected: String?, tagPre
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun WrapChips(options: List<Pair<String, String>>, selected: String?, tagPrefix: String, onPick: (String) -> Unit) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.forEach { (k, label) ->
+            val on = k == selected
+            Text(label, color = if (on) ABg else AText, fontSize = 12.sp,
+                modifier = Modifier.background(if (on) AGold else Color(0xFF2A2A32), RoundedCornerShape(14.dp))
+                    .clickable { onPick(k) }.padding(horizontal = 10.dp, vertical = 6.dp).testTag("${tagPrefix}_$k"))
+        }
+    }
+}
+
 @Composable
 private fun GiveSection(lord: AdminLord, onGive: (String, String, Long, String?, String) -> Unit) {
     var what by remember(lord.id) { mutableStateOf("GEMS") }
@@ -158,7 +171,7 @@ private fun GiveSection(lord: AdminLord, onGive: (String, String, Long, String?,
     Section("Give to ${lord.name}") {
         Chips(Admin.GIFTS, what, "admin_gift") { what = it; key = null }
         if (what == "ITEM") Chips(Admin.ITEMS, key, "admin_item") { key = it }
-        if (what == "DECOR") Chips(Admin.DECORS, key, "admin_decor") { key = it }
+        if (what == "DECOR") WrapChips(Admin.DECORS, key, "admin_decor") { key = it }   // part 145: all pieces in view, Bullishness first
         OutlinedTextField(qty, { qty = it.filter(Char::isDigit).take(9) }, Modifier.fillMaxWidth().testTag("admin_qty"),
             label = { Text(if (what == "DECOR") "Days (0 or empty = permanent)" else "Amount") }, singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))

@@ -135,6 +135,9 @@ object Decor {
     /** The Bullishness set, given out from the Admin panel (part 144). */
     val BULLISHNESS = listOf("BULL_KEEP", "BULL_WINGS", "BULL_FRAME", "BULL_BUBBLE")
 
+    /** The set a piece belongs to (previewed together in Decorate), or null. */
+    fun setOf(key: String?): List<String>? = if (key in BULLISHNESS) BULLISHNESS else null
+
     fun bonusText(stat: String, pct: Int): String = "${statName(stat)} ${if (pct >= 0) "+" else ""}$pct%"
 
     // ------------------------------------------------------------ parsing
