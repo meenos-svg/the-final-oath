@@ -336,7 +336,8 @@ fun RealmMapScreen(
     val scoutRuns = remember { mutableStateListOf<ScoutRun>() }
     // Smooth movement: the game clock ticks once a second, so armies would hop. While anything is on the
     // move, redraw every frame and add the time since the last tick (same server-synced clock, just finer).
-    val moving = activeMarches.isNotEmpty() || scoutRuns.isNotEmpty()
+    // part 144: wings flap, so a realm with winged castles also redraws every frame
+    val moving = activeMarches.isNotEmpty() || scoutRuns.isNotEmpty() || kingdoms.any { it.wings.isNotBlank() }
     val tickWall = remember(nowEpochMs) { System.currentTimeMillis() }
     var frameWall by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(moving) {
