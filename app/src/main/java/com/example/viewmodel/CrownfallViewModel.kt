@@ -1380,6 +1380,15 @@ class CrownfallViewModel(
         }
     }
 
+    /** Part 153: the battle report a finished rally produced. */
+    fun findRallyReport(rallyId: String, onFound: (String) -> Unit) {
+        viewModelScope.launch {
+            allianceRepository.rallyReportId(rallyId)
+                .onSuccess { id -> if (id != null) onFound(id) else postMessage("That rally's report isn't ready yet.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't find the report.") }
+        }
+    }
+
     /** Part 152: fetch a report shared in chat, read-only. */
     suspend fun sharedReport(kind: String, ref: String): Result<Any> =
         chatRepository.sharedReport(kind, ref).map { o ->

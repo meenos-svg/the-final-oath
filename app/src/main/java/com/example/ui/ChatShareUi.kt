@@ -81,6 +81,7 @@ fun ShareChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
  */
 @Composable
 internal fun ChatCardView(card: ChatCard) {
+    if (card.kind == "RALLY") { card.ref?.let { RallyCardView(it) }; return }
     val jump = LocalChatJump.current
     val open = LocalChatReport.current
     val (banner, bannerColor) = when (card.kind) {
@@ -136,3 +137,84 @@ internal fun ChatCardView(card: ChatCard) {
 }
 
 private fun tagged(tag: String?, name: String) = (tag?.takeIf { it.isNotBlank() }?.let { "[$it] " } ?: "") + name.ifBlank { "?" }
+
+
+/**
+ * The live rallies a RALLY card reads from (part 153): the alliance's rally list (already polled every few seconds),
+ * the shared game clock, and what the card's button does. One clock for every card on screen.
+ */
+internal class RallyBoard(
+    val rallies: List<com.example.data.AllianceRally>,
+    val myUid: String,
+    val nowMs: Long,
+    val onJoin: (com.example.data.AllianceRally) -> Unit,
+    val onReport: ((String) -> Unit)? = null
+)
+internal val LocalRallyBoard = androidx.compose.runtime.compositionLocalOf<RallyBoard?> { null }
+
+/** A rally card: war (crimson) or boss (purple) banner with a live countdown, leader and target, fill bar, and one button. */
+@Composable
+internal fun RallyCardView(rallyId: String) {
+    val board = LocalRallyBoard.current
+    val jump = LocalChatJump.current
+    val r = board?.rallies?.firstOrNull { it.id == rallyId }
+    val st = com.example.data.RallyCards.state(r, board?.myUid.orEmpty(), board?.nowMs ?: System.currentTimeMillis())
+    val color = if (st.pvp) Color(0xFFB8322A) else Color(0xFF7B4FC4)
+    val dim = st.action == com.example.data.RallyAction.ENDED
+    Column(
+        Modifier.padding(top = 4.dp).widthIn(min = 220.dp, max = 270.dp).clip(RoundedCornerShape(10.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF241F1A), Color(0xFF15120F))))
+            .border(BorderStroke(1.5.dp, if (dim) Color(0xFF55504A) else color), RoundedCornerShape(10.dp))
+            .testTag("rally_card")
+    ) {
+        Row(Modifier.fillMaxWidth().background(if (dim) Color(0xFF3A3632) else color).padding(horizontal = 10.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(if (st.pvp) "⚔ WAR RALLY" else "🐉 BOSS RALLY", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f))
+            Text(st.pill, color = Color(0xFFFFE9B0), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("rally_pill"))
+        }
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+            if (r == null) {
+                Text("This rally is over.", color = WeatheredAsh, fontSize = 13.sp)
+                return@Column
+            }
+            Text("👑 ${r.leaderName.ifBlank { "Leader" }}  →  ${r.targetName}", color = ParchmentIvory, fontSize = 14.sp,
+                fontWeight = FontWeight.Bold, maxLines = 2)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                Text("Target", color = WeatheredAsh, fontSize = 12.sp)
+                Spacer(Modifier.weight(1f))
+                Text("📍 X:${r.targetX} Y:${r.targetY}", color = Color(0xFF15120F), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFFF2C14E))
+                        .then(if (jump != null) Modifier.clickable { jump(r.targetX, r.targetY) } else Modifier)
+                        .padding(horizontal = 8.dp, vertical = 2.dp).testTag("rally_target_xy"))
+            }
+            if (st.cap > 0) {
+                val f = (st.pooled.toFloat() / st.cap).coerceIn(0f, 1f)
+                androidx.compose.material3.LinearProgressIndicator(progress = { f }, color = color, trackColor = Color(0xFF3A3632),
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+                Text("${formatCompact(st.pooled)} / ${formatCompact(st.cap)} troops • Joiners ${st.joiners}/${st.maxJoiners}",
+                    color = WeatheredAsh, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+            st.filter?.let { Text("🎯 $it", color = Color(0xFFF2C14E), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            val rally = r
+            val label: String; val onClick: (() -> Unit)?
+            when (st.action) {
+                com.example.data.RallyAction.JOIN -> { label = "⚔ Join Rally"; onClick = board?.let { b -> { b.onJoin(rally) } } }
+                com.example.data.RallyAction.JOINED -> { label = "✓ Joined"; onClick = null }
+                com.example.data.RallyAction.LEADER -> { label = "👑 Your rally"; onClick = null }
+                com.example.data.RallyAction.FULL -> { label = "Rally full"; onClick = null }
+                com.example.data.RallyAction.MARCHING -> { label = "👁 Watch on map"; onClick = jump?.let { j -> { j(rally.targetX, rally.targetY) } } }
+                com.example.data.RallyAction.REPORT -> { label = "📜 View battle report"; onClick = board?.onReport?.let { rep -> { rep(rally.id) } } }
+                com.example.data.RallyAction.ENDED -> { label = "Rally disbanded"; onClick = null }
+            }
+            val enabled = onClick != null
+            Text(label, color = if (enabled) Color(0xFF15120F) else WeatheredAsh, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                    .background(if (enabled) Brush.horizontalGradient(listOf(Color(0xFFF2C14E), Color(0xFFD9A93A)))
+                        else Brush.horizontalGradient(listOf(Color(0xFF2E2A26), Color(0xFF2E2A26))))
+                    .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                    .padding(vertical = 8.dp).testTag("rally_action"))
+        }
+    }
+}

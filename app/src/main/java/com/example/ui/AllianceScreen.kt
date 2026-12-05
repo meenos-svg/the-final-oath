@@ -186,7 +186,8 @@ fun AllianceScreen(
                         AlliancePage.CHAT -> AllianceChatPanel(
                             messages = messages, currentUserId = empire.userId, onSendMessage = onSendMessage,
                             members = members, overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,
-                            onEditAnnouncement = { showAnnouncement = true }
+                            onEditAnnouncement = { showAnnouncement = true },
+                            rallies = rallies, onJoinRally = onJoinRally
                         )
                         AlliancePage.WAR -> AllianceRalliesPanel(
                             empire = empire, rallies = rallies, nowEpochMs = nowEpochMs,

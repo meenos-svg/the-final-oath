@@ -257,7 +257,8 @@ fun CrownfallMainShell(
             onDismiss = { chatOpen = false; chatStartRoom = null; viewModel.refreshChatRooms() },
             startRoomId = chatStartRoom,
             // part 151: a tapped coordinate closes chat and shows that spot on the realm map
-            onJumpTo = { x, y -> chatOpen = false; chatStartRoom = null; selectedTab = 1; com.example.data.MapJump.request.value = x to y }
+            onJumpTo = { x, y -> chatOpen = false; chatStartRoom = null; selectedTab = 1; com.example.data.MapJump.request.value = x to y },
+            nowMs = nowEpochMs
         )
     }
     if (shieldOpen && empire != null) {

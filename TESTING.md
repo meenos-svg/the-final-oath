@@ -1346,3 +1346,10 @@ Most need a second Google account (a friend or a second phone).
 7. In chat, tap another lord's portrait: View profile, Private chat (opens it in Rooms), Copy name, Block; admins also see Mute 1 h.
 8. World chat: two lines within 3 s → "World chat is in slow mode". Any chat: the same line twice within a minute → "You just said that." Alliance chat: 1 s between lines.
 9. Coordinates also work as 142:88 and [142, 88]; numbers off the map (over 299) stay plain text.
+
+## Live rally cards in alliance chat (SQL 153, app + SQL; war rallies steps 1–2)
+1. Sound a rally (boss or castle). Alliance chat (Chat → Alliance, and the Alliance hall's chat) shows a card from you: crimson ⚔ WAR RALLY or purple 🐉 BOSS RALLY, "Gathering 04:59" counting down every second, leader → target, 📍 target chip, fill bar "troops / cap • Joiners 0/5".
+2. Another member taps **⚔ Join Rally**: their army joins; on everyone's card the bar and joiner count go up within a few seconds and their button reads "✓ Joined". Your own card reads "👑 Your rally".
+3. When the cap or the joiner slots are full, the button reads "Rally full" and the server refuses more joins.
+4. When it marches: "Marching 01:18" and **👁 Watch on map** (centres the map on the target). After the battle: **📜 View battle report** opens the report over Chat.
+5. A cancelled rally's card dims to "Rally disbanded".

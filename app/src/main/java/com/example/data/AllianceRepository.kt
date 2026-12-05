@@ -57,6 +57,9 @@ private data class MessageRow(
 )
 
 @Serializable
+private data class IdOnlyRow(val id: String = "")
+
+@Serializable
 private data class NameOnly(val username: String = "")
 
 @Serializable
@@ -113,7 +116,13 @@ private data class RallyRow(
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("updated_at") val updatedAt: String? = null,
     val leader: NameOnly? = null,
-    @SerialName("rally_participants") val participants: List<ParticipantRow> = emptyList()
+    @SerialName("rally_participants") val participants: List<ParticipantRow> = emptyList(),
+    // part 153: the live card's numbers
+    @SerialName("troop_cap") val troopCap: Long? = null,
+    @SerialName("max_joiners") val maxJoiners: Int? = null,
+    @SerialName("pooled_units") val pooledUnits: Long = 0,
+    @SerialName("allowed_classes") val allowedClasses: List<String>? = null,
+    @SerialName("min_tier") val minTier: Int? = null
 )
 
 internal fun String?.toTimestamp(): Timestamp? =
@@ -256,9 +265,22 @@ class AllianceRepository(
                         else -> r.status
                     },
                     memberUids = emptyList(),
-                    createdAt = r.createdAt.toTimestamp()
+                    createdAt = r.createdAt.toTimestamp(),
+                    troopCap = r.troopCap ?: 0L,
+                    maxJoiners = r.maxJoiners ?: 0,
+                    pooledUnits = r.pooledUnits,
+                    allowedClasses = r.allowedClasses.orEmpty(),
+                    minTier = r.minTier ?: 0
                 )
             }
+    }
+
+    /** The battle report a finished rally produced (part 153), or null. */
+    suspend fun rallyReportId(rallyId: String): Result<String?> = supabaseResult {
+        client.from("battle_logs").select(Columns.list("id")) {
+            filter { eq("rally_id", rallyId) }
+            limit(1)
+        }.decodeList<IdOnlyRow>().firstOrNull()?.id
     }
 
     fun observeAidRequests(allianceId: String, userId: String): Flow<List<ResourceAidRequest>> = pollingFlow(TAG, 8_000L) {

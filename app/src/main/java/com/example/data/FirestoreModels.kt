@@ -464,7 +464,13 @@ data class AllianceRally(
     val status: String = "GATHERING",
     val memberUids: List<String> = emptyList(),
     @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null
+    @ServerTimestamp val updatedAt: Timestamp? = null,
+    /** Part 153: troop cap, joiner slots (not counting the leader), troops pooled so far, and the leader's filter. */
+    val troopCap: Long = 0L,
+    val maxJoiners: Int = 0,
+    val pooledUnits: Long = 0L,
+    val allowedClasses: List<String> = emptyList(),
+    val minTier: Int = 0
 ) {
     fun toCreateMap(): Map<String, Any> = mapOf(
         "allianceId" to allianceId,

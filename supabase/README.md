@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `152` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `153` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -147,3 +147,4 @@ throwaway project, never on the live game.
 | 150 | Tidy-up from the Supabase advisor: read rules use `(select auth.uid())` (checked once per query, not per row); plpgsql and volatile SQL functions get `search_path = public, extensions`. Small immutable/stable SQL helpers keep no fixed path so Postgres can still inline them |
 | 151 | Private chats as Mail threads: `open_direct_chat_by_name`; a line in a private chat brings both lords back into it (unread) and is refused if either blocked the other (`cf_direct_chat_line` trigger); `my_chat_rooms` members carry `frame` and `tag` |
 | 152 | Chat shares and slow mode: `payload` on chat and alliance lines; `share_to_chat` builds a battle report / scout report / map-spot card on the server (sharer must be able to see the report; one share per 10 s); `shared_report` opens a shared report read-only for anyone who can see the card; World chat 3 s slow mode, alliance chat 1 s, no repeating a line within a minute |
+| 153 | Rally cards (war rallies step 1): `rallies.troop_cap` / `max_joiners` (`cf_rally_slots`: 5 + 1 per 5 Alliance Hall levels, max 10) fixed at sounding, `pooled_units` kept live; sounding a rally posts a RALLY card in alliance chat; joins check slots and the leader's filter (`allowed_classes`, `min_tier`); `set_rally_filter`, `kick_rally_joiner` (troops and stamina back) |
