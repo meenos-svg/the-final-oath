@@ -2026,6 +2026,28 @@ class CrownfallViewModel(
         }
     }
 
+    // ---------------------------------------------------------------- Admin panel (part 143)
+    private val adminRepository = com.example.data.AdminRepository()
+    private val _admin = MutableStateFlow(com.example.data.AdminState())
+    val admin: StateFlow<com.example.data.AdminState> = _admin
+    private val _adminFound = MutableStateFlow<List<com.example.data.AdminLord>>(emptyList())
+    val adminFound: StateFlow<List<com.example.data.AdminLord>> = _adminFound
+
+    fun loadAdmin() { viewModelScope.launch { adminRepository.state().onSuccess { _admin.value = it } } }
+    fun adminFind(query: String) { viewModelScope.launch { adminRepository.find(query).onSuccess { _adminFound.value = it } } }
+    private fun adminAct(block: suspend () -> Result<String>) {
+        runAction {
+            block().onSuccess { postMessage(it) }.onFailure { postMessage(it.localizedMessage ?: "That didn't work.") }
+            adminRepository.state().onSuccess { _admin.value = it }
+        }
+    }
+    fun adminGive(lordId: String, what: String, qty: Long, key: String?, note: String) =
+        adminAct { adminRepository.give(lordId, what, qty, key, note) }
+    fun adminAnnounce(body: String) = adminAct { adminRepository.announce(body).map { "Announcement posted." } }
+    fun adminWarn(lordId: String, reason: String) = adminAct { adminRepository.warn(lordId, reason).map { "Warning sent." } }
+    fun adminMute(lordId: String, hours: Int, reason: String) =
+        adminAct { adminRepository.mute(lordId, hours, reason).map { if (hours > 0) "Muted for $hours h." else "Mute lifted." } }
+
     fun withdrawGarrison(stronghold: Stronghold) {
         runAction {
             strongholdRepository.withdrawGarrison(stronghold)

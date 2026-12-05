@@ -24,6 +24,7 @@ data class ChatMessageRow(
     @SerialName("sender_avatar") val senderAvatar: String? = null,
     @SerialName("sender_vip") val senderVip: Int = 0,
     @SerialName("sender_frame") val senderFrame: String? = null,
+    @SerialName("sender_bubble") val senderBubble: String? = null,
     val kind: String = "CHAT",
     val body: String = "",
     @SerialName("created_at") val createdAt: String? = null
@@ -41,10 +42,15 @@ data class ChatLine(
     val system: Boolean,
     val atMs: Long,
     /** The avatar frame the sender had on when they wrote it (part 142), or null. */
-    val frame: String? = null
+    val frame: String? = null,
+    /** The chat bubble decoration the sender had on (part 143), e.g. ADMIN_CROWN, or null. */
+    val bubble: String? = null,
+    /** An admin announcement (part 143): highlighted, and pinned at the top while it's fresh. */
+    val announce: Boolean = false
 )
 
-fun ChatMessageRow.toLine() = ChatLine(id, senderId, senderName, senderTag, senderAvatar ?: "crest:1", senderVip, body, kind == "SYSTEM", createdAt.toEpochMs(), senderFrame)
+fun ChatMessageRow.toLine() = ChatLine(id, senderId, senderName, senderTag, senderAvatar ?: "crest:1", senderVip, body, kind == "SYSTEM", createdAt.toEpochMs(), senderFrame,
+    bubble = senderBubble, announce = kind == "ANNOUNCE")
 
 @Serializable
 data class ChatPerson(

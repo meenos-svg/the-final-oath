@@ -50,6 +50,6 @@ class DecorTest {
     @Test fun statNames() {
         assertEquals("Rally capacity +5%", Decor.bonusText("rally_cap", 5))
         assertEquals("Troop defense", Decor.statName("def"))
-        assertEquals(4, DecorKind.entries.size)
+        assertEquals(5, DecorKind.entries.size)
     }
 }

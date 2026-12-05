@@ -1280,3 +1280,12 @@ Most need a second Google account (a friend or a second phone).
 3. Decorate → Wings: Use Ember Wings or Silver Seraph; on the map the wings spread behind your castle and gently pulse.
 4. Another lord's phone sees your skin and wings too (within a few seconds, when their map refreshes).
 5. Pick Classic Keep / no wings: the usual castle comes back.
+
+## Admin panel and admin chat bubble (SQL 143, app + SQL)
+
+1. On the admin account (set by account id on the server), tap your Castle: a red Admin bubble appears next to Decorate. Other accounts never see it.
+2. Admin → Announcement: post a message. It shows in kingdom chat as a crimson and gold Announcement and stays pinned at the top for 24 hours.
+3. Find a lord by name (or paste an account id), tap them.
+4. Give: Gems, a resource, an item (speed-ups, materials, shards...) or a decoration (days, or empty for permanent). They get it at once with a mail saying so; it shows in the Log.
+5. Moderate: send a warning (mail), or mute for 1 h / 1 day / 3 / 7 days. A muted lord gets "You are muted in chat until …" in kingdom and alliance chat. Lift mute works.
+6. Decorate → Bubbles: the admin account sees Royal Herald (admin only) and can Use it; its chat messages then show the gold and crimson bubble with the ADMIN tag. Other accounts don't see Royal Herald at all.

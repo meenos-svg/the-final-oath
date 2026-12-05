@@ -132,7 +132,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val (building, n) = rawKey?.let { com.example.data.Plots.parse(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS", "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH", "SANCTUM", "DECORATE") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS", "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH", "SANCTUM", "DECORATE", "ADMIN") } ?: return
         // Extra plots on the estate ring (part 85): "FARM3" etc.
         if (n > 1) { mainHandler.post { onPlotActionCallback(building, n, act) }; return }
         mainHandler.post { onBuildingActionCallback(building, act) }
@@ -258,6 +258,8 @@ fun CitadelScreen(
     onOpenTalents: () -> Unit = {},
     onOpenHeroes: () -> Unit = {},
     onOpenDecorate: () -> Unit = {},
+    isAdmin: Boolean = false,
+    onOpenAdmin: () -> Unit = {},
     onRepairWall: () -> Unit = {},
     onReviveSanctuary: () -> Unit = {},
     onOpenVip: () -> Unit = {},
@@ -314,6 +316,7 @@ fun CitadelScreen(
             "FORGE" -> { forgeOpen = true }   // the Blacksmith Forge's own bubble opens the Armory
             "HEROES" -> onOpenHeroes()
             "DECORATE" -> onOpenDecorate()   // part 142
+            "ADMIN" -> onOpenAdmin()   // part 143
             "EMBASSY" -> { onLoadEmbassy(); help.onLoad(); embassyOpen = true }
             "HELP" -> { help.onLoad(); allianceHelpOpen = true }
             "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH" -> help.onRequest(action.removePrefix("ASKHELP_"))   // issue #186
@@ -400,7 +403,8 @@ fun CitadelScreen(
         nowEpochMs,
         perResourceLastHarvestMs,
         selectedBuilding,
-        help.requests
+        help.requests,
+        isAdmin
     ) {
         val wv = webViewRef
         if (!dioramaReady || wv == null) return@LaunchedEffect
@@ -411,7 +415,8 @@ fun CitadelScreen(
             selectedBuilding = selectedBuilding,
             helps = help.canHelp.size,
             chests = help.chests,
-            help = help
+            help = help,
+            isAdmin = isAdmin
         )
         wv.evaluateJavascript(
             "window.CrownfallDiorama && window.CrownfallDiorama.updateState($stateJson);",
@@ -747,7 +752,8 @@ private fun buildDioramaStateJson(
     selectedBuilding: BuildingType?,
     helps: Int = 0,
     chests: Long = 0L,
-    help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions()
+    help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
+    isAdmin: Boolean = false
 ): String {
     val activeBuild = BuildingType.fromRaw(empire.activeBuildKey)
     val buildingsObj = JSONObject()
@@ -784,6 +790,7 @@ private fun buildDioramaStateJson(
             put("heals", bType == BuildingType.HOSPITAL)
             put("forges", bType == BuildingType.FORGE)
             put("heroes", bType == BuildingType.KEEP)
+            put("admin", bType == BuildingType.KEEP && isAdmin)   // part 143: the Admin bubble, admin castles only
             put("embassy", bType == BuildingType.EMBASSY)
             if (bType == BuildingType.EMBASSY && empire.allianceId.isNotBlank()) {
                 put("embassyHelp", true)
