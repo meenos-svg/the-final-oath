@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `140` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `141` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -135,3 +135,4 @@ throwaway project, never on the live game.
 | 138 | **Loot Engine**: every monster, boss and emptied tile rolls from one `loot_tables` table (tunable live) via `cf_roll_loot`; family materials (Beast Hide, Stolen Silver, Harpy Feather, Golem Ore, Outpost Rune) needed to forge grade 2+; Sovereign Sigil (tier-5 boss only) needed for grade 5; rare finished gear drops; bad-luck protection; first-kill bonus per monster level; boss loot by rally share + MVP roll; VIP luck; `loot_events` multipliers; `loot_log` (last 50) via `my_loot_log`; `loot_preview` for the app; lucky Legendary+ drops announced in realm and alliance chat |
 | 139 | **Production & Training Boosts**: PROD_BOOST_1D / 7D (+25% estate food, timber, stone, gold; 400 / 2,000 gems, 1-day also 20,000 Honor) and TRAIN_BOOST_1D / 7D (+30% training speed; 600 / 3,000 gems, 1-day also 30,000 Honor); stack by adding time, sit on top of the stat ceilings, can be bought into the bag |
 | 140 | **Turf fix** for the 300 x 300 realm: strongholds claim 13 x 13 squares (what the map draws), banners 5 x 5 and must touch your land, rival land can't overlap, banners plantable across the whole realm (the old tile-595 edge check is gone), new strongholds 13+ squares apart; the Alliance Mine can be built anywhere on your turf |
+| 141 | **Alliance Citadel** (stronghold phase 1): stronghold levels 1–5 upgraded by officers from the Alliance Treasury (`citadel_state`), Pending Upgrades (`citadel_upgrades`, one builds at a time, spends posted in chat); six citadel buildings (Granary, Quarry Works, Royal Mint, Lumber Hall, Drill Yard, Scouts' Lodge) opening by level, each +1% production / training per level for every member; 1 / 4 / 8 h troop jobs (`citadel_jobs`) that fill the Treasury and pay the worker Pearls (daily cap) and a Wooden / Iron / Gold box (`CITADEL_BOX` loot); 2 jobs at a time (3 at VIP 8), 20 workers per building, 24 h wait after joining, no jobs under siege, partial pay if the stronghold falls; `my_citadel`, `citadel_start_job`, `citadel_recall_job`, `citadel_queue_upgrade`, `citadel_start_upgrade`; settled every minute by the `crownfall-citadel` cron job |

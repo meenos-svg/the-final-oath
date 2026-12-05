@@ -1248,3 +1248,16 @@ Most need a second Google account (a friend or a second phone).
 2. Tap Go: the page switches to that building's upgrade page.
 3. On a building capped by the Castle (building level = Castle level), Go opens the Castle's upgrade page.
 4. With nothing in the way, the line reads "All buildings required are ready" with no button.
+
+## Alliance Citadel (SQL 141, app + SQL)
+
+1. Alliance → Alliance Hall: a new wide "Alliance Citadel" tile opens the citadel. Tapping your own stronghold on the realm map shows "Enter the Citadel".
+2. The citadel shows the courtyard art with the Grand Granary and Quarry Works open, and Royal Mint, Lumber Hall, Drill Yard and Scouts' Lodge greyed out with "Opens at Lv N". Drag to move around, pinch to zoom.
+3. Header: Stronghold level, Pearls, and the Treasury (Food, Wood, Stone, Gold).
+4. Tap the Granary: pick 1 / 4 / 8 hours and troops; the sheet shows how full the job is and what it pays (Treasury Food, your Pearls and box). Send: the troops leave home and the job appears under My Jobs with a countdown.
+5. A member who joined less than 24 hours ago sees the wait and can't send. A third job (second for most) is refused when both slots are busy.
+6. When the job ends (within a minute): a dialog shows Treasury +Food, Pearls (first job +50 bonus) and the box contents; the troops are home. Recall ends a job early: pay for the time worked, no box.
+7. Officer: Upgrades → "Queue Stronghold Lv 2" adds it to Pending Upgrades with a progress bar and what's still needed. With 300K Food and 300K Stone in the Treasury, Start spends them (posted in alliance chat) and builds for 4 hours; at level 2 the Royal Mint opens.
+8. Officer: in a building, "★ Treasury needs this" makes it glow on the map and top the Jobs list; "Queue Lv 2" adds a building upgrade (needs the stronghold at that level).
+9. While the stronghold is under siege, no new jobs start. If it falls, running jobs end and pay for the time worked.
+10. Production buffs: each open building adds +1% per level to its resource for every member (Drill Yard: training speed).

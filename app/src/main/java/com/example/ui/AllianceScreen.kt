@@ -108,6 +108,7 @@ fun AllianceScreen(
     onRequestAid: (ResourceType, Long) -> Unit,
     onDonateAid: (ResourceAidRequest) -> Unit,
     onContributeTech: () -> Unit,
+    onOpenCitadel: () -> Unit = {},
     allianceTech: com.example.data.AllianceTechState? = null,
     onLoadTech: () -> Unit = {},
     onInviteLord: (RealmKingdom) -> Unit,
@@ -203,7 +204,7 @@ fun AllianceScreen(
                             myAllianceId = currentAlliance.id, myRealmId = currentAlliance.realmId, onLoad = onLoadLeaderboard
                         )
                         AlliancePage.ACTIVITY -> AllianceLogPage(overview, nowEpochMs)
-                        AlliancePage.ALLIANCE_TECH -> Unit   // opened as its own screen, never as a page
+                        AlliancePage.ALLIANCE_TECH, AlliancePage.CITADEL -> Unit   // opened as their own screens, never as a page
                         AlliancePage.TERRITORY -> AllianceTerritoryPage(overview)
                         AlliancePage.ROSTER -> if (members.isEmpty()) {
                             AllianceRosterPanel(
@@ -231,7 +232,7 @@ fun AllianceScreen(
                             alliance = currentAlliance, overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,
                             aidOpen = aidRequests.count { it.requesterUid != empire.userId },
                             activeRallies = rallies.size,
-                            onOpen = { if (it == AlliancePage.ALLIANCE_TECH) onContributeTech() else page = it }, onEditAnnouncement = { showAnnouncement = true }
+                            onOpen = { when (it) { AlliancePage.ALLIANCE_TECH -> onContributeTech(); AlliancePage.CITADEL -> onOpenCitadel(); else -> page = it } }, onEditAnnouncement = { showAnnouncement = true }
                         )
                         1 -> AllianceRanksTab(
                             members = members, applications = applications.size, myRank = myRank, nowEpochMs = nowEpochMs,
@@ -239,7 +240,7 @@ fun AllianceScreen(
                         )
                         else -> AllianceManageTab(
                             alliance = currentAlliance, myRank = myRank, applications = applications.size,
-                            onOpen = { if (it == AlliancePage.ALLIANCE_TECH) onContributeTech() else page = it }, onSettings = { showSettings = true }, onQuit = onLeaveOrDisband
+                            onOpen = { when (it) { AlliancePage.ALLIANCE_TECH -> onContributeTech(); AlliancePage.CITADEL -> onOpenCitadel(); else -> page = it } }, onSettings = { showSettings = true }, onQuit = onLeaveOrDisband
                         )
                     }
                 }

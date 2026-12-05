@@ -184,6 +184,28 @@ class StrongholdRepository {
     suspend fun endPact(pact: AlliancePact) =
         call("end_pact", buildJsonObject { put("p_pact", pact.id) })
 
+    // ---------------------------------------------------------------- Alliance Citadel (part 141)
+
+    suspend fun myCitadel(): Result<CitadelState> = supabaseResult {
+        AllianceCitadel.parse(client.postgrest.rpc("my_citadel").decodeAs<JsonObject>())
+    }
+
+    suspend fun startCitadelJob(kind: CitadelKind, hours: Int, army: Army) =
+        call("citadel_start_job", buildJsonObject { put("p_kind", kind.key); put("p_hours", hours); put("p_troops", army.toJson()) })
+
+    suspend fun recallCitadelJob(jobId: String) = call("citadel_recall_job", buildJsonObject { put("p_job", jobId) })
+
+    suspend fun dismissCitadelJob(jobId: String) = call("citadel_dismiss_job", buildJsonObject { put("p_job", jobId) })
+
+    suspend fun queueCitadelUpgrade(target: String) = call("citadel_queue_upgrade", buildJsonObject { put("p_target", target) })
+
+    suspend fun startCitadelUpgrade(id: String) = call("citadel_start_upgrade", buildJsonObject { put("p_id", id) })
+
+    suspend fun cancelCitadelUpgrade(id: String) = call("citadel_cancel_upgrade", buildJsonObject { put("p_id", id) })
+
+    suspend fun setCitadelPreferred(kind: CitadelKind?) =
+        call("citadel_set_preferred", buildJsonObject { put("p_kind", kind?.key) })
+
     private companion object {
         const val TAG = "StrongholdRepository"
     }

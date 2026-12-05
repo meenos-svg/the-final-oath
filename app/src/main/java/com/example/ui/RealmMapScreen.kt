@@ -256,6 +256,7 @@ fun RealmMapScreen(
     onOpenTrade: () -> Unit = {},
     onSendResources: (toId: String, toName: String, food: Long, timber: Long, stone: Long, gold: Long) -> Unit = { _, _, _, _, _, _ -> },
     onWithdrawGarrison: (Stronghold) -> Unit = {},
+    onOpenCitadel: () -> Unit = {},
     onCallForAid: (String) -> Unit = {},
     onEndCallForAid: () -> Unit = {},
     realms: List<Realm> = emptyList(),
@@ -1187,6 +1188,7 @@ fun RealmMapScreen(
             onDismiss = { selectedTarget = null },
             onReinforce = { army -> onReinforceStronghold(live, army); selectedTarget = null },
             onWithdraw = { onWithdrawGarrison(live); selectedTarget = null },
+            onEnterCitadel = { selectedTarget = null; onOpenCitadel() },
             onCallForAid = { msg -> onCallForAid(msg); selectedTarget = null },
             onEndCallForAid = { onEndCallForAid(); selectedTarget = null },
             onSiege = { army ->
