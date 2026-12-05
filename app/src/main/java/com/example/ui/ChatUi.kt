@@ -273,6 +273,10 @@ private fun stamp(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefau
 private fun MessageList(lines: List<ChatLine>, myUid: String, onViewProfile: (String) -> Unit) {
     val state = rememberLazyListState()
     LaunchedEffect(lines.size) { if (lines.isNotEmpty()) state.scrollToItem(lines.size - 1) }
+    // part 143: the newest admin announcement of the last day stays pinned at the top
+    val pinned = lines.lastOrNull { it.announce && System.currentTimeMillis() - it.atMs < 24L * 3600_000L }
+    Column(Modifier.fillMaxSize()) {
+    if (pinned != null) AnnouncementCard(pinned, pinnedTop = true)
     LazyColumn(state = state, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Spacer(Modifier.size(4.dp)) }
         lines.forEachIndexed { i, l ->
@@ -280,11 +284,28 @@ private fun MessageList(lines: List<ChatLine>, myUid: String, onViewProfile: (St
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Pill(day(l.atMs), wide = false) }
             }
             item(key = l.id) {
-                if (l.system) Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) { Pill(l.body, wide = true) }
+                if (l.announce) AnnouncementCard(l, pinnedTop = false)
+                else if (l.system) Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) { Pill(l.body, wide = true) }
                 else ChatBubble(l, mine = l.senderId == myUid, onViewProfile)
             }
         }
         item { Spacer(Modifier.size(6.dp)) }
+    }
+    }
+}
+
+/** An admin announcement (part 143): crimson and gold, full width. */
+@Composable
+private fun AnnouncementCard(l: ChatLine, pinnedTop: Boolean) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = if (pinnedTop) 6.dp else 0.dp)
+            .background(Brush.verticalGradient(listOf(Color(0xFF5A1414), Color(0xFF2A0A0A))), RoundedCornerShape(10.dp))
+            .border(BorderStroke(2.dp, Brush.horizontalGradient(listOf(Color(0xFFF2C14E), Color(0xFFFFE9A8), Color(0xFFF2C14E)))), RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+    ) {
+        Text((if (pinnedTop) "📌 " else "") + "📣 ANNOUNCEMENT · ${l.name}", color = Color(0xFFF2C14E), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(l.body, color = Color(0xFFFFF4DC), fontSize = 15.sp, maxLines = if (pinnedTop) 3 else 20)
+        if (l.atMs > 0) Text(stamp(l.atMs), color = Color(0xFFC9A87A), fontSize = 11.sp, modifier = Modifier.align(Alignment.End))
     }
 }
 
@@ -334,7 +355,8 @@ private fun ChatBubble(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Un
                 Text((l.tag?.let { "($it)" } ?: "") + l.name, color = Ink, fontSize = 15.sp, modifier = Modifier.padding(start = 4.dp))
             }
             // part 137: the painted speech bubble (its tail points at the speaker; yours is mirrored and green-tinted)
-            Box(Modifier.padding(top = 2.dp).widthIn(max = 280.dp)) {
+            if (l.bubble == "ADMIN_CROWN") AdminBubble(l)   // part 143: the Royal Herald bubble, admin castles only
+            else Box(Modifier.padding(top = 2.dp).widthIn(max = 280.dp)) {
                 NineSlice(R.drawable.chat_bubble, 50, 40, 40, 70, 14.dp, Modifier.matchParentSize(), mirror = mine,
                     tint = if (mine) androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFCFE3B4), androidx.compose.ui.graphics.BlendMode.Modulate) else null)
                 Column(Modifier.padding(start = if (mine) 14.dp else 18.dp, end = if (mine) 18.dp else 14.dp, top = 10.dp, bottom = 22.dp)) {
@@ -355,6 +377,26 @@ private fun Avatar(l: ChatLine, onViewProfile: (String) -> Unit) {
         else LordAvatar(avatar = l.avatar, avatarUrl = null, size = 46.dp)
         // part 142: the sender's Decorate frame
         frameBrush(l.frame)?.let { b -> Box(Modifier.fillMaxSize().border(BorderStroke(4.dp, b), CircleShape)) }
+    }
+}
+
+/** The Royal Herald chat bubble (part 143). Painted art can replace this drawn version. */
+@Composable
+private fun AdminBubble(l: ChatLine) {
+    Box(Modifier.padding(top = 2.dp).widthIn(max = 290.dp)) {
+        Column(
+            Modifier.padding(top = 9.dp)
+                .background(Brush.verticalGradient(listOf(Color(0xFF6A1818), Color(0xFF3A0C0C))), RoundedCornerShape(12.dp))
+                .border(BorderStroke(2.5.dp, Brush.sweepGradient(listOf(Color(0xFFF2C14E), Color(0xFFFFF0B8), Color(0xFFB8862A), Color(0xFFF2C14E)))), RoundedCornerShape(12.dp))
+                .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 8.dp)
+        ) {
+            Text(l.body, color = Color(0xFFFFF4DC), fontSize = 16.sp)
+            if (l.atMs > 0) Text(stamp(l.atMs), color = Color(0xFFE0C08A), fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
+        }
+        Text("👑 ADMIN", color = Color(0xFF3A0C0C), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.TopStart).padding(start = 12.dp)
+                .background(Brush.horizontalGradient(listOf(Color(0xFFF2C14E), Color(0xFFFFE9A8))), RoundedCornerShape(6.dp))
+                .padding(horizontal = 6.dp, vertical = 1.dp))
     }
 }
 

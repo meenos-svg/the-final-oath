@@ -175,7 +175,9 @@
   ICONS.DECORATE = '<svg viewBox="0 0 40 40"><path d="M9 33V18h4v-4h4v4h6v-4h4v4h4v15z" fill="#d9c79a" stroke="#4a3a1a" stroke-width="1.4" stroke-linejoin="round"/>' +
     '<path d="M17 33v-7a3 3 0 016 0v7z" fill="#4a3a1a"/><path d="M20 4l7 6H13z" fill="#7a4ab8" stroke="#3a1e5a" stroke-width="1.2"/>' +
     '<circle cx="31" cy="9" r="3" fill="#e0603a"/><circle cx="35" cy="15" r="2" fill="#3fbf7f"/><circle cx="8" cy="10" r="2.2" fill="#5ab4e0"/></svg>';
-  // two clasped hands (Embassy, Alliance help)
+  // a gold crown on a crimson shield (Keep: Admin, part 143)
+  ICONS.ADMIN = '<svg viewBox="0 0 40 40"><path d="M8 7h24v13c0 8-6 12-12 14C14 32 8 28 8 20z" fill="#7a1a1a" stroke="#3a0a0a" stroke-width="1.4"/>' +
+    '<path d="M12 22l2-9 4 5 2-7 2 7 4-5 2 9z" fill="#f2c14e" stroke="#6a4a0a" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 24h16" stroke="#f2c14e" stroke-width="2"/></svg>';
   ICONS.EMBASSY = '<svg viewBox="0 0 40 40"><path d="M5 16l8-5 7 4 7-4 8 5-6 9-9 6-9-6z" fill="#e7b98f" stroke="#5a3a1a" stroke-width="1.3" stroke-linejoin="round"/>' +
     '<path d="M13 11l7 8 7-8" fill="none" stroke="#5a3a1a" stroke-width="1.2"/><path d="M4 15l4 9M36 15l-4 9" stroke="#2f5aa8" stroke-width="3.5" stroke-linecap="round"/></svg>';
   ICONS.HELP = ICONS.EMBASSY;
@@ -223,6 +225,7 @@
     if (d.forges) list.push({ action: "FORGE", label: "Forge", cls: "red" });
     if (d.heroes) list.push({ action: "HEROES", label: "Heroes", cls: "" });
     if (d.heroes) list.push({ action: "DECORATE", label: "Decorate", cls: "" });   // part 142: the castle only
+    if (d.admin) list.push({ action: "ADMIN", label: "Admin", cls: "red" });   // part 143: admin castles only
     if (d.embassy) list.push({ action: "EMBASSY", label: "Reinforce", cls: "" });
     if (d.embassyHelp) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });
     if (d.allianceHall) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });

@@ -174,6 +174,8 @@ internal fun decorSwatch(key: String): Brush = when (key) {
     "FROST_CITADEL" -> Brush.radialGradient(listOf(Color(0xFFCDEBFF), Color(0xFF1A2A3A)))
     "EMBER_WINGS" -> Brush.radialGradient(listOf(Color(0xFFFFA04A), Color(0xFF3A0E08)))
     "SILVER_SERAPH" -> Brush.radialGradient(listOf(Color(0xFFF2F6FF), Color(0xFF3A4458)))
+    "ADMIN_CROWN" -> Brush.radialGradient(listOf(Color(0xFFF2C14E), Color(0xFF5A1414)))
+    "PLAIN_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFEDE3C8), Color(0xFF5A5040)))
     else -> Brush.radialGradient(listOf(Color(0xFF5A5A50), Color(0xFF1A1A18)))
 }
 

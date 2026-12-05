@@ -17,7 +17,8 @@ enum class DecorKind(val key: String, val title: String, val icon: String, val s
     FRAME("FRAME", "Frames", "◎", "Around your portrait in chat"),
     MARCH("MARCH", "March", "🐎", "Your armies on the realm map"),
     CASTLE("CASTLE", "Castle", "🏰", "Your castle on the realm map"),
-    WINGS("WINGS", "Wings", "🪽", "Behind your castle on the realm map");
+    WINGS("WINGS", "Wings", "🪽", "Behind your castle on the realm map"),
+    BUBBLE("BUBBLE", "Bubbles", "💬", "Your messages in chat");
 
     companion object {
         fun of(key: String): DecorKind? = entries.firstOrNull { it.key == key }
@@ -55,7 +56,8 @@ data class DecorState(
     val items: List<DecorItem> = emptyList(),
     val score: Long = 0,
     val bonus: Map<String, Int> = emptyMap(),
-    val freeTesting: Boolean = false
+    val freeTesting: Boolean = false,
+    val isAdmin: Boolean = false
 ) {
     fun of(kind: DecorKind): List<DecorItem> = items.filter { it.kind == kind }
     fun equipped(kind: DecorKind): DecorItem? = of(kind).firstOrNull { it.equipped } ?: of(kind).firstOrNull { it.isDefault }
@@ -126,7 +128,8 @@ object Decor {
         },
         score = o["score"].num().toLong(),
         bonus = (o["bonus"] as? JsonObject)?.mapValues { it.value.num().toInt() }.orEmpty(),
-        freeTesting = o["free_testing"].bool()
+        freeTesting = o["free_testing"].bool(),
+        isAdmin = o["is_admin"].bool()
     )
 }
 

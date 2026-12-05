@@ -215,6 +215,15 @@ fun CrownfallMainShell(
     val allianceTechState by viewModel.allianceTech.collectAsStateWithLifecycle()
     var honorShopOpen by rememberSaveable { mutableStateOf(false) }
     var decorateOpen by rememberSaveable { mutableStateOf(false) }
+    var adminOpen by rememberSaveable { mutableStateOf(false) }
+    val adminState by viewModel.admin.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.loadAdmin() }
+    if (adminOpen && adminState.isAdmin) {
+        val found by viewModel.adminFound.collectAsStateWithLifecycle()
+        AdminScreen(state = adminState, found = found, onLoad = viewModel::loadAdmin, onFind = viewModel::adminFind,
+            onGive = viewModel::adminGive, onAnnounce = viewModel::adminAnnounce, onWarn = viewModel::adminWarn,
+            onMute = viewModel::adminMute, onDismiss = { adminOpen = false })
+    }
     if (decorateOpen && empire != null) {
         val decor by viewModel.decor.collectAsStateWithLifecycle()
         DecorateScreen(state = decor, empire = empire, nowMs = nowEpochMs, onLoad = viewModel::loadDecor,
@@ -692,6 +701,8 @@ fun CrownfallMainShell(
                                         onOpenTalents = { talentsOpen = true },
                                         onOpenHeroes = { heroesOpen = true },
                                         onOpenDecorate = { decorateOpen = true },
+                                        isAdmin = adminState.isAdmin,
+                                        onOpenAdmin = { adminOpen = true },
                                         onRepairWall = viewModel::repairWall,
                                         onReviveSanctuary = viewModel::reviveSanctuary,
                                         onOpenVip = { vipOpen = true },
