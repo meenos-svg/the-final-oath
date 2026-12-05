@@ -1321,3 +1321,8 @@ Most need a second Google account (a friend or a second phone).
 4. A lord with a chosen photo (custom or Google portrait) shows that photo next to all their lines, old and new; change it and it updates in chat within a few minutes.
 5. The Alliance hall's chat panel also opens on the newest message.
 
+## Hunt sheet fits the screen (issue #221, app)
+1. Tap a monster on the realm map. The sheet shows the art, power, "Possible drops (N)" folded into one line of icons, and the **Hunt** button, all on screen.
+2. Tap "Possible drops" to unfold the full list (and again to fold it). The sheet scrolls if it's taller than the screen.
+3. Same for a boss (Rally buttons) and a resource tile (Gather).
+
