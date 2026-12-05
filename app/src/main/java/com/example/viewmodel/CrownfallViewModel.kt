@@ -1370,6 +1370,22 @@ class CrownfallViewModel(
         }
     }
 
+    /** Part 152: share a report ("REPORT" / "SCOUT" with its id) or a map spot ("COORD") to a chat. */
+    fun shareToChat(target: String, kind: String, ref: String? = null, x: Long? = null, y: Long? = null, label: String? = null,
+                    note: String? = null, roomId: String? = null) {
+        runAction {
+            chatRepository.share(target, kind, ref, x, y, label, note, roomId)
+                .onSuccess { postMessage(it) }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't share that.") }
+        }
+    }
+
+    /** Part 152: fetch a report shared in chat, read-only. */
+    suspend fun sharedReport(kind: String, ref: String): Result<Any> =
+        chatRepository.sharedReport(kind, ref).map { o ->
+            if (kind == "SCOUT") com.example.data.sharedScoutReport(o) else com.example.data.sharedBattleLog(o, currentUserId)
+        }
+
     fun openDirectChatByName(name: String, onOpen: (String) -> Unit) {
         runAction {
             chatRepository.openDirectByName(name)

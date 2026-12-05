@@ -285,6 +285,8 @@ fun RealmMapScreen(
     onRallyDragon: (Dragon) -> Unit = {},
     onLoadDragonBoard: suspend (String) -> DragonBoard? = { null },
     onScoutCastle: (targetId: String, targetName: String) -> Unit = { _, _ -> },
+    /** Part 152: share a spot to a chat (x, y, label, target, note). */
+    onShareSpot: (Long, Long, String, String, String) -> Unit = { _, _, _, _, _ -> },
     hudPadding: PaddingValues = PaddingValues(0.dp),
     questsBadge: Int = 0,
     onOpenQuests: () -> Unit = {},
@@ -1241,6 +1243,12 @@ fun RealmMapScreen(
         )
     }
 
+    // part 152: "📣 Share" on a map sheet: pick a chat and a note, and the spot goes out as a card
+    var shareSpot by remember { mutableStateOf<Triple<Long, Long, String>?>(null) }
+    shareSpot?.let { (sx, sy, label) ->
+        ShareToChatDialog("$label (X:$sx Y:$sy)", onShare = { t, n -> shareSpot = null; onShareSpot(sx, sy, label, t, n) }, onDismiss = { shareSpot = null })
+    }
+
     (selectedTarget as? MapTarget.SpawnSite)?.let { site ->
         val live = spawnsHere.firstOrNull { it.id == site.spawn.id }
         if (live == null) selectedTarget = null else SpawnSheet(
@@ -1249,7 +1257,8 @@ fun RealmMapScreen(
             onGather = { selectedTarget = null; dispatchTarget = MapTarget.SpawnSite(live) },
             onRally = { ten -> selectedTarget = null; onRallyBoss(live, ten) },
             onDismiss = { selectedTarget = null },
-            lootPreview = lootPreview, onLoadLoot = onLoadLoot
+            lootPreview = lootPreview, onLoadLoot = onLoadLoot,
+            onShare = { shareSpot = Triple(live.gridX.toLong(), live.gridY.toLong(), "${live.name} Lv ${live.level}") }
         )
     }
 
@@ -1450,6 +1459,8 @@ fun RealmMapScreen(
                             style = MaterialTheme.typography.headlineSmall,
                             color = ParchmentIvory
                         )
+                        ShareChip({ shareSpot = Triple(target.coordX, target.coordY,
+                            if (target is MapTarget.PlayerCastle) (target.kingdom.allianceTag.takeIf { it.isNotBlank() }?.let { "[$it] " } ?: "") + target.name else target.name) })
                         if (target is MapTarget.PlayerCastle) {
                             Text(
                                 text = "View profile ›",

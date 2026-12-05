@@ -127,7 +127,9 @@ fun MailScreen(
     /** Part 151: your private chats (one per lord), shown first under Messages; tap opens the live thread. */
     directChats: List<com.example.data.ChatRoom> = emptyList(),
     onOpenRoom: (String) -> Unit = {},
-    onNewChat: (String) -> Unit = {}
+    onNewChat: (String) -> Unit = {},
+    /** Part 152: share a report to a chat (kind, report id, target, note). */
+    onShareReport: (String, String, String, String) -> Unit = { _, _, _, _ -> }
 ) {
     val ctx = LocalContext.current
     var folderName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -328,7 +330,8 @@ fun MailScreen(
             log = log, myUid = myUid, starred = log.id in starred,
             onStar = { Mail.toggleStar(ctx, log.id) },
             onDelete = { Mail.hide(ctx, log.id); battle = null },
-            onDismiss = { battle = null }
+            onDismiss = { battle = null },
+            onShare = { t, n -> onShareReport("REPORT", log.id, t, n) }
         )
     }
     compose?.let { (to, subject, body) ->

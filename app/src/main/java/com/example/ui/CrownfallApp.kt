@@ -368,7 +368,8 @@ fun CrownfallMainShell(
     }
     openScoutReport?.let { rep ->
         ScoutReportDialog(report = rep, myUid = viewModel.currentUserId, nowEpochMs = nowEpochMs,
-            onDismiss = { viewModel.showScoutReport(null) })
+            onDismiss = { viewModel.showScoutReport(null) },
+            onShare = { t, n -> viewModel.shareToChat(t, "SCOUT", rep.id, note = n) })
     }
     if (heroesOpen) HeroesScreen(actions = heroActions, onDismiss = { heroesOpen = false })
     if (arenaOpen) {
@@ -796,6 +797,7 @@ fun CrownfallMainShell(
                                         lootPreview = viewModel.lootPreview.collectAsStateWithLifecycle().value,
                                         onLoadLoot = viewModel::loadLootPreview,
                                         onScoutCastle = viewModel::scoutCastle,
+                                        onShareSpot = { x, y, label, t, n -> viewModel.shareToChat(t, "COORD", x = x, y = y, label = label, note = n) },
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp),
                                         questsBadge = com.example.data.Daily.badge(emp, nowEpochMs),
                                         onOpenQuests = { questsOpen = true },
@@ -872,6 +874,7 @@ fun CrownfallMainShell(
                                         directChats = chatRooms.filter { it.direct },
                                         onOpenRoom = { r -> chatStartRoom = r; chatOpen = true },
                                         onNewChat = { name -> viewModel.openDirectChatByName(name) { r -> chatStartRoom = r; chatOpen = true } },
+                                        onShareReport = { kind, ref, t, n -> viewModel.shareToChat(t, kind, ref, note = n) },
                                         onClose = { selectedTab = 0 }
                                     )
                                 }

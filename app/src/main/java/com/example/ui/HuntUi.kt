@@ -57,7 +57,9 @@ fun SpawnSheet(
     onRally: (tenMinutes: Boolean) -> Unit,
     onDismiss: () -> Unit,
     lootPreview: Map<String, List<com.example.data.LootChance>> = emptyMap(),
-    onLoadLoot: (String, Int) -> Unit = { _, _ -> }
+    onLoadLoot: (String, Int) -> Unit = { _, _ -> },
+    /** Part 152: share this spot to a chat. */
+    onShare: (() -> Unit)? = null
 ) {
     // part 138: the drop table for this spawn (tiles: what emptying it can add)
     val lootKey = when { spawn.isMonster -> "MONSTER"; spawn.isBoss -> "BOSS"; else -> "GATHER" } + ":" + spawn.level
@@ -74,7 +76,10 @@ fun SpawnSheet(
             if (art != 0) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Image(painterResource(art), spawn.name, contentScale = ContentScale.Fit, modifier = Modifier.size(130.dp).testTag("spawn_art"))
             }
-            Text(spawn.name, style = MaterialTheme.typography.headlineSmall, color = ParchmentIvory)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(spawn.name, style = MaterialTheme.typography.headlineSmall, color = ParchmentIvory, modifier = Modifier.weight(1f))
+                if (onShare != null) ShareChip(onShare)
+            }
             Text("Tile X:$gx Y:$gy • ${RealmGrid.zoneName(spawn.zone)} (Zone ${spawn.zone})", color = WeatheredAsh,
                 style = MaterialTheme.typography.bodySmall)
             val staminaLine = "Stamina $stamina / ${Stamina.MAX}" +

@@ -30,4 +30,23 @@ class ChatCoordsTest {
         val s = ChatCoords.format(206, 129)
         assertEquals(206L to 129L, ChatCoords.find(s).single().let { it.x to it.y })
     }
+
+    @Test fun colonAndBracketFormsAndBounds() {
+        assertEquals(142L to 88L, ChatCoords.find("go 142:88 now").single().let { it.x to it.y })
+        assertEquals(142L to 88L, ChatCoords.find("at [142, 88]").single().let { it.x to it.y })
+        assertTrue(ChatCoords.find("(400, 20)").isEmpty())      // off the 300-square realm
+        assertTrue(ChatCoords.find("ratio 1:2:3").isEmpty())
+    }
+
+    @Test fun parsesSharedCards() {
+        val o = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"kind":"REPORT","ref":"r1","win":true,"att":"Bull","att_tag":"TFO","def":"Yonder","def_tag":null,
+               "att_lost":1200,"def_lost":5000,"loot":90000,"x":12,"y":34,"note":"gg","type":"RAID"}""") as kotlinx.serialization.json.JsonObject
+        val c = com.example.data.ChatCard.parse(o)!!
+        assertEquals("REPORT", c.kind); assertEquals("r1", c.ref); assertTrue(c.win)
+        assertEquals("TFO", c.attTag); assertEquals(null, c.defTag); assertEquals(12L, c.x); assertEquals(5000L, c.defLost)
+        assertEquals("gg", c.note)
+        assertEquals(null, com.example.data.ChatCard.parse("""{"kind":"NOPE"}"""))
+        assertEquals("COORD", com.example.data.ChatCard.parse("""{"kind":"COORD","x":5,"y":6,"label":"Farm Lv 3"}""")!!.kind)
+    }
 }
