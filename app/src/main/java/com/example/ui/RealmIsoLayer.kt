@@ -391,12 +391,7 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
     val dw = v.spriteW; val dh = dw * art.height / art.width
     val left = cx - dw / 2; val top = cy - dh * v.anchorY
     val alpha = when { v.has(EntityVisual.LOCKED) -> 0.6f; v.has(EntityVisual.ARRIVING) -> 0.55f; else -> 1f }
-    if (wings != null) {   // part 142: spread behind the castle, joined just above its middle, with a slow glow
-        val ww = dw * 1.9f; val wh = ww * wings.height / wings.width
-        val wl = cx - ww / 2; val wt = top + dh * 0.42f - wh * 0.92f
-        drawImage(wings, IntOffset.Zero, IntSize(wings.width, wings.height), IntOffset(wl.toInt(), (wt - 6f * pulse).toInt()),
-            IntSize(ww.toInt(), wh.toInt()), alpha = alpha * (0.88f + 0.12f * pulse), filterQuality = FilterQuality.Low)
-    }
+    if (wings != null) drawFlappingWings(wings, cx, top, dw, dh, pulse, alpha)   // part 142 / 144
     drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset(left.toInt(), top.toInt()), IntSize(dw.toInt(), dh.toInt()),
         alpha = alpha, filterQuality = FilterQuality.Low)
     when (kind) {
@@ -409,6 +404,29 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
         val sr = dw * 0.55f
         drawOval(Color(0x3363B8FF), Offset(cx - sr, cy - sr * 1.15f), Size(sr * 2f, sr * 1.45f))
         drawOval(Color(0xAA9AD4FF), Offset(cx - sr, cy - sr * 1.15f), Size(sr * 2f, sr * 1.45f), style = Stroke(4f))
+    }
+}
+
+/**
+ * Wings behind a castle (Decorate): the art is split down the middle and each wing hangs off the castle's side at
+ * shoulder height, flapping from its inner edge (±9°, one beat per pulse) with a slight lift and a glow on the up-beat.
+ */
+fun DrawScope.drawFlappingWings(wings: ImageBitmap, cx: Float, top: Float, dw: Float, dh: Float, pulse: Float, alpha: Float) {
+    val flap = kotlin.math.sin(pulse * 2f * Math.PI.toFloat())
+    val ww = dw * 2.3f; val wh = ww * wings.height / wings.width; val half = ww / 2f
+    val srcHalf = wings.width / 2
+    val gap = dw * 0.30f                  // each wing's inner edge sits at the castle's side
+    val shoulderY = top + dh * 0.36f - 5f * flap
+    val pivotFrac = 0.62f                 // the pivot is 62% down the wing's inner edge
+    val wingTop = shoulderY - wh * pivotFrac
+    val a = alpha * (0.9f + 0.1f * (0.5f + 0.5f * flap))
+    for (side in intArrayOf(-1, 1)) {
+        val innerX = cx + side * gap
+        val left = if (side < 0) innerX - half else innerX
+        withTransform({ rotate(degrees = if (side < 0) 9f * flap else -9f * flap, pivot = Offset(innerX, shoulderY)) }) {
+            drawImage(wings, IntOffset(if (side < 0) 0 else srcHalf, 0), IntSize(srcHalf, wings.height),
+                IntOffset(left.toInt(), wingTop.toInt()), IntSize(half.toInt(), wh.toInt()), alpha = a, filterQuality = FilterQuality.Low)
+        }
     }
 }
 
