@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -89,7 +90,7 @@ fun DecorateScreen(
             // ---- preview
             Box(Modifier.fillMaxWidth().height(230.dp).background(Brush.verticalGradient(listOf(Color(0xFF2C3A24), Color(0xFF1A2216)))),
                 contentAlignment = Alignment.Center) {
-                if (picked != null) DecorPreview(picked, empire)
+                if (picked != null) DecorPreview(picked, empire, castleKey = state.equipped(DecorKind.CASTLE)?.key)
                 Text(tab.shows, color = DDim, fontSize = 11.sp,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(6.dp).background(Color(0xB3101114), RoundedCornerShape(8.dp))
                         .padding(horizontal = 8.dp, vertical = 2.dp))
@@ -128,7 +129,27 @@ fun DecorateScreen(
 }
 
 @Composable
-private fun DecorPreview(item: DecorItem, empire: PlayerEmpire) {
+private fun mapSprite(name: String?): androidx.compose.ui.graphics.ImageBitmap? {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    return remember(name) {
+        name?.let { n -> runCatching { ctx.assets.open("mapsprites/$n.webp").use { android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull() }
+    }
+}
+
+@Composable
+private fun DecorPreview(item: DecorItem, empire: PlayerEmpire, castleKey: String?) {
+    when (item.kind) {
+        DecorKind.CASTLE, DecorKind.WINGS -> {   // the real realm-map art, as other lords will see it
+            val castle = mapSprite(Decor.castleSprite(if (item.kind == DecorKind.CASTLE) item.key else castleKey) ?: "castle3")
+            val wings = mapSprite(if (item.kind == DecorKind.WINGS) Decor.wingsSprite(item.key) else null)
+            Box(Modifier.size(300.dp, 210.dp), contentAlignment = Alignment.BottomCenter) {
+                wings?.let { androidx.compose.foundation.Image(it, null, Modifier.align(Alignment.TopCenter).size(300.dp, 150.dp)) }
+                castle?.let { androidx.compose.foundation.Image(it, item.title, Modifier.size(190.dp, 165.dp)) }
+            }
+            return
+        }
+        else -> {}
+    }
     when (item.kind) {
         DecorKind.FRAME -> Box(contentAlignment = Alignment.Center) {
             LordAvatar(avatar = empire.avatar, avatarUrl = empire.avatarUrl, size = 120.dp)

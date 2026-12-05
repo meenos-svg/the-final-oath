@@ -281,6 +281,9 @@ data class RealmKingdom(
     val isBot: Boolean = false,
     val avatar: String = "crest:1",
     val avatarUrl: String = "",
+    /** Decorate (part 142): castle skin and wings in use, "" for none. */
+    val castleSkin: String = "",
+    val wings: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 ) {
