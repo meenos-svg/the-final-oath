@@ -131,6 +131,8 @@ fun LordProfileSheet(
     onChat: (String) -> Unit = {},
     onSetLordSkin: (LordSkin) -> Unit = {},
     onOpenRankings: () -> Unit = {},
+    /** Part 155: Stats & Bonuses. */
+    onOpenStats: () -> Unit = {},
     onSignOut: () -> Unit = {}
 ) {
     val result by produceState<Result<LordProfile>?>(initialValue = null, playerId, reloadKey) {
@@ -173,6 +175,7 @@ fun LordProfileSheet(
                     onTalents = onOpenTalents,
                     onHeroes = onOpenHeroes,
                     onRankings = onOpenRankings,
+                    onStats = onOpenStats,
                     onAvatar = onChangeAvatar,
                     onSettings = { settingsOpen = true },
                     onMail = { onMail(profile.username) },
@@ -277,7 +280,8 @@ private fun ProfileBody(
     onSettings: () -> Unit,
     onMail: () -> Unit,
     onInvite: () -> Unit,
-    onChat: () -> Unit = {}
+    onChat: () -> Unit = {},
+    onStats: () -> Unit = {}
 ) {
     val ally = myAllianceId.isNotBlank() && profile.allianceId == myAllianceId
     val nameColor = when { isMe -> CrownGold; ally -> RoyalAzure; else -> ParchmentIvory }
@@ -362,6 +366,9 @@ private fun ProfileBody(
         IdAndMotto(profile, motto, isMe, onEditMotto)
 
         // ---- bottom row: the painted action bar on your own profile; Mail / Invite on another lord's
+        if (isMe) Text("📊 Stats & Bonuses", color = CrownGold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(12.dp)).background(Color(0x99000000))
+                .clickable(onClick = onStats).padding(horizontal = 14.dp, vertical = 6.dp).testTag("profile_stats"))
         if (isMe) {
             val free = empire?.let { Lord.pointsFree(it) } ?: 0L
             ProfileActionBar(free, onRecord, onTalents, onRankings, onAvatar, onSettings)

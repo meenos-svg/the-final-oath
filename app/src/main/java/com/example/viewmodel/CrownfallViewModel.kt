@@ -765,6 +765,29 @@ class CrownfallViewModel(
     val upkeep: StateFlow<Double?> = _upkeep
     fun loadUpkeep() { viewModelScope.launch { empireRepository.myUpkeep().onSuccess { _upkeep.value = it } } }
 
+    // ---------------------------------------------------------------- estate production & bonus stats (part 155)
+    private val economyRepository = com.example.data.EconomyRepository()
+    val economy: StateFlow<com.example.data.Economy?> = com.example.data.EconomyStore.economy
+    private val _bonusStats = MutableStateFlow<com.example.data.BonusStats?>(null)
+    val bonusStats: StateFlow<com.example.data.BonusStats?> = _bonusStats
+    private var economyAt = 0L
+
+    /** Re-reads production from the server (at most every 20 s unless [force]). */
+    fun refreshEconomy(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - economyAt < 20_000) return
+        economyAt = now
+        viewModelScope.launch { economyRepository.economy().onSuccess { com.example.data.EconomyStore.state.value = it } }
+    }
+
+    fun loadBonusStats() { viewModelScope.launch { economyRepository.bonusStats().onSuccess { _bonusStats.value = it } } }
+
+    init {
+        // part 155: keep the production numbers fresh as the empire changes (buildings, research, boosts, troops)
+        viewModelScope.launch { empireState.collect { if (it is UiState.Success) refreshEconomy() } }
+    }
+
+
     // Loot (part 138): "Possible drops" by "SOURCE:level", and the Loot Log.
     private val _lootPreview = MutableStateFlow<Map<String, List<com.example.data.LootChance>>>(emptyMap())
     val lootPreview: StateFlow<Map<String, List<com.example.data.LootChance>>> = _lootPreview

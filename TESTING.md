@@ -1346,3 +1346,10 @@ Most need a second Google account (a friend or a second phone).
 7. In chat, tap another lord's portrait: View profile, Private chat (opens it in Rooms), Copy name, Block; admins also see Mute 1 h.
 8. World chat: two lines within 3 s → "World chat is in slow mode". Any chat: the same line twice within a minute → "You just said that." Alliance chat: 1 s between lines.
 9. Coordinates also work as 142:88 and [142, 88]; numbers off the map (over 299) stay plain text.
+
+## Estate production overview and Stats & Bonuses (SQL 155, app + SQL)
+1. Tap any resource on the top HUD: "Estate production" opens on that resource, with all four net rates on top. The amounts on the HUD now count up at the real rate (all bonuses, Food after upkeep).
+2. Each resource: stock, 🛡 protected (Storehouse) vs ⚠ lootable with what a raid can carry off (30%), net /hr (green, or amber when upkeep beats farms); then Base (tap for your plots and levels) + Production bonus (+% and its sources) = Gross, − Troop upkeep (with the reduction) = Net. Locked Stone/Gold say from which Castle level.
+3. Boost row: a running production boost shows its countdown; otherwise ⚡ Use (if you own one) or ⚡ Get boost (opens the Gem Shop).
+4. 🔍 See bonus sources (or Profile → 📊 Stats & Bonuses): Economy & Production, Estate Development, Military & Combat. Tap a stat to see its sources; a source at 0 offers a shortcut (Talents, VIP, Decorate, Heroes, Alliance tech, Gem Shop).
+5. Farm / Sawmill / Quarry / Gold Mine upgrade: "2,200/h → 2,600/h (+400 base)" and "(+656/h actual with your +64% bonus!)".

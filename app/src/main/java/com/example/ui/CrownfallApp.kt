@@ -301,6 +301,38 @@ fun CrownfallMainShell(
     var skillDrawerOpen by rememberSaveable { mutableStateOf(false) }
     var sanctumOpen by rememberSaveable { mutableStateOf(false) }   // part 135
     var heroesOpen by rememberSaveable { mutableStateOf(false) }
+    // part 155: estate production overview (from the HUD's resources) and Stats & Bonuses
+    var resourceSheet by remember { mutableStateOf<com.example.data.ResourceType?>(null) }
+    var statsGroup by remember { mutableStateOf<String?>(null) }
+    resourceSheet?.let { res ->
+        val eco by viewModel.economy.collectAsStateWithLifecycle()
+        val owned = (empire?.items?.get(com.example.data.GemItem.PROD_BOOST_1D.name) ?: 0L) + (empire?.items?.get(com.example.data.GemItem.PROD_BOOST_7D.name) ?: 0L)
+        ResourceOverviewSheet(eco, res, nowEpochMs, owned, onRefresh = { viewModel.refreshEconomy(force = true) },
+            onSeeSources = { resourceSheet = null; statsGroup = "ECONOMY" },
+            onUseBoost = {
+                val item = if ((empire?.items?.get(com.example.data.GemItem.PROD_BOOST_1D.name) ?: 0L) > 0) com.example.data.GemItem.PROD_BOOST_1D
+                    else com.example.data.GemItem.PROD_BOOST_7D
+                if (owned > 0) { viewModel.buyGemItem(item, useItem = true); viewModel.refreshEconomy(force = true) } else { resourceSheet = null; gemShopOpen = true }
+            },
+            onDismiss = { resourceSheet = null })
+    }
+    statsGroup?.let { g ->
+        val stats by viewModel.bonusStats.collectAsStateWithLifecycle()
+        CastleBonusStatsScreen(stats, g, onLoad = viewModel::loadBonusStats,
+            onUpgrade = { src ->
+                statsGroup = null
+                when (src) {
+                    com.example.data.StatSource.TALENTS -> talentsOpen = true
+                    com.example.data.StatSource.VIP -> vipOpen = true
+                    com.example.data.StatSource.TITLE, com.example.data.StatSource.LOOKS -> decorateOpen = true
+                    com.example.data.StatSource.HEROES -> heroesOpen = true
+                    com.example.data.StatSource.ALLIANCE -> allianceTechOpen = true
+                    com.example.data.StatSource.BOOST -> gemShopOpen = true
+                    else -> selectedTab = 0
+                }
+            },
+            onDismiss = { statsGroup = null })
+    }
     var tavernOpen by rememberSaveable { mutableStateOf(false) }
     var arenaOpen by rememberSaveable { mutableStateOf(false) }
     var expeditionOpen by rememberSaveable { mutableStateOf(false) }
@@ -338,6 +370,7 @@ fun CrownfallMainShell(
             onChat = { uid -> profileUid = null; viewModel.openDirectChat(uid, null) { r -> chatStartRoom = r; chatOpen = true } },
             onSetLordSkin = viewModel::setLordSkin,
             onOpenRankings = { profileUid = null; rankingsOpen = true },
+            onOpenStats = { profileUid = null; statsGroup = "ECONOMY" },
             onSignOut = { profileUid = null; signOutUser(credentialManager = credentialManager, scope = scope, onSignOutComplete = onSignedOut) }
         )
     }
@@ -548,7 +581,8 @@ fun CrownfallMainShell(
                         onVipClick = { vipOpen = true },
                         onGemsClick = { gemShopOpen = true },
                         onBagClick = { bagOpen = true },
-                        onShieldClick = { shieldOpen = true }
+                        onShieldClick = { shieldOpen = true },
+                        onResourceClick = { resourceSheet = it }
                     )
                     IncomingBanner(incoming, nowEpochMs) { incomingOpen = true }
                 }
