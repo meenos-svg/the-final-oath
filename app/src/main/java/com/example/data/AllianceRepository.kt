@@ -52,7 +52,8 @@ private data class MessageRow(
     @SerialName("message_type") val messageType: String = "CHAT",
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("sender_frame") val senderFrame: String? = null,
-    @SerialName("sender_bubble") val senderBubble: String? = null
+    @SerialName("sender_bubble") val senderBubble: String? = null,
+    val payload: kotlinx.serialization.json.JsonObject? = null
 )
 
 @Serializable
@@ -212,7 +213,8 @@ class AllianceRepository(
                 messageType = m.messageType,
                 createdAt = m.createdAt.toTimestamp(),
                 senderFrame = m.senderFrame,
-                senderBubble = m.senderBubble
+                senderBubble = m.senderBubble,
+                payloadJson = m.payload?.toString()
             )
         }
     }

@@ -1335,3 +1335,14 @@ Most need a second Google account (a friend or a second phone).
 5. In a private chat: 👤 opens their profile; **Hide** removes it from your list until they write again (it comes back with the new line unread).
 6. If either lord blocks the other, new lines in their private chat are refused.
 7. In any chat, tap 📍 to add your castle's coordinates; coordinates in a line (X:142 Y:88 or (142, 88)) show as gold 📍 chips. Tapping one closes Chat and centres the realm map on that spot.
+
+## Shared reports and spots in chat, quick menu, slow mode (SQL 152, app + SQL)
+1. Mail → Battle Report → open one → **📣 Share** (top right) → add a note → pick Alliance, Kingdom or World. The chat shows a card: VICTORY / DEFEAT banner, [TAG] attacker vs [TAG] defender, losses and loot, and a 📍 badge when the battle has a spot.
+2. Tap the card: the full report opens over Chat (no star/delete); Back returns to the same place in the chat. Another lord who wasn't in the battle can open it too.
+3. Tap the card's 📍 badge: Chat closes and the realm map centres on that spot.
+4. Scout reports: open one → 📣 Share → same, with a SCOUT REPORT card.
+5. Realm map: tap a castle, field or monster → 📣 Share → a LOCATION card with its name and 📍.
+6. Sharing twice within 10 s is refused ("Wait a few seconds between shares").
+7. In chat, tap another lord's portrait: View profile, Private chat (opens it in Rooms), Copy name, Block; admins also see Mute 1 h.
+8. World chat: two lines within 3 s → "World chat is in slow mode". Any chat: the same line twice within a minute → "You just said that." Alliance chat: 1 s between lines.
+9. Coordinates also work as 142:88 and [142, 88]; numbers off the map (over 299) stay plain text.

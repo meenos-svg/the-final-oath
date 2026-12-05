@@ -60,7 +60,13 @@ private fun pct(v: Double) = (if (v >= 0) "+" else "") + "%.0f".format(v) + "%"
  * why it was won or lost, each side's losses, the armies troop by troop, and every bonus that counted.
  */
 @Composable
-fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
+fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit,
+                       /** Part 152: a report opened from a chat card: no star or delete. */
+                       readOnly: Boolean = false,
+                       /** Part 152: share this report to a chat (target, note); null hides the button. */
+                       onShare: ((String, String) -> Unit)? = null) {
+    var sharing by remember { mutableStateOf(false) }
+    if (sharing && onShare != null) ShareToChatDialog("this report", onShare = { t, n -> sharing = false; onShare(t, n) }, onDismiss = { sharing = false })
     // part 116: a strike on the Ancient Wyrm has its own report
     val wyrmStrike = remember(log) { com.example.data.WyrmStrike.from(log) }
     if (wyrmStrike != null) { WyrmStrikeReport(log, wyrmStrike, onDismiss); return }
@@ -71,7 +77,9 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
     val castle = log.defenderUid.isNotBlank() && d.target == "KINGDOM"
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Column(Modifier.fillMaxSize().background(Color(0xFF14110F)).statusBarsPadding().navigationBarsPadding()) {
-            ReportTitleBar(when { harvest -> "Harvest Report"; iWon -> "Battle Victory"; else -> "Battle Defeat" }, onBack = onDismiss)
+            ReportTitleBar(when { harvest -> "Harvest Report"; iWon -> "Battle Victory"; else -> "Battle Defeat" }, onBack = onDismiss) {
+                if (onShare != null) ShareChip({ sharing = true })
+            }
             ParchmentPage {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     // ---- headline
@@ -87,7 +95,7 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                             )
                             d.defTile?.let { (x, y) -> Text("Battle Position: (X:$x Y:$y)", color = PaperBlue, fontSize = 16.sp) }
                         }
-                        ReportActions(starred, onDelete, onStar)
+                        if (!readOnly) ReportActions(starred, onDelete, onStar)
                     }
                     Text(reportStamp(log.createdAt?.toDate()?.time ?: 0L), color = PaperInk, fontSize = 14.sp,
                         modifier = Modifier.align(Alignment.End).padding(end = 16.dp))

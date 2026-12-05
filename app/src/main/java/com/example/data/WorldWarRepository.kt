@@ -259,6 +259,14 @@ private fun JsonObject?.count(key: String): Long =
     this?.get(key)?.jsonPrimitive?.longOrNull ?: 0L
 
 /** Reports are written from the attacker's side; a defender sees the battle flipped. */
+private val sharedJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; coerceInputValues = true }
+
+/** A battle report row shared into chat (shared_report, part 152) as the report screen's model. */
+fun sharedBattleLog(o: JsonObject, me: String): BattleLog = sharedJson.decodeFromJsonElement(BattleRow.serializer(), o).toBattleLog(me)
+
+/** A scout report row shared into chat (part 152). */
+fun sharedScoutReport(o: JsonObject): ScoutReport = sharedJson.decodeFromJsonElement(ScoutReport.serializer(), o)
+
 private fun BattleRow.toBattleLog(me: String): BattleLog {
     val iDefended = me.isNotBlank() && defenderId == me && attackerId != me
     val defenderTag = def?.tag ?: when (defenderKind) {

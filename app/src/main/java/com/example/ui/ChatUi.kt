@@ -101,7 +101,8 @@ private val ChatGold = Color(0xFFF1D58A)
 internal fun AllianceMessage.toLine() = ChatLine(
     id = id, senderId = senderUid.ifBlank { null }, name = senderName, tag = null, avatar = "crest:1", vip = 0,
     body = body, system = messageType != "CHAT", atMs = createdAt?.toDate()?.time ?: 0L,
-    frame = senderFrame, bubble = senderBubble   // part 146
+    frame = senderFrame, bubble = senderBubble,   // part 146
+    card = com.example.data.ChatCard.parse(payloadJson)   // part 152
 )
 
 /**
@@ -151,8 +152,27 @@ fun ChatScreen(
     val shown = ChatRules.visible(if (tab == ChatTab.ALLIANCE) allianceMsgs.map { it.toLine() } else lines, blocked)
 
     val myEmpire by viewModel.mapEmpire.collectAsStateWithLifecycle()
+    // part 152: shared report cards open here, on top of Chat (Back returns to the same spot in the chat)
+    var sharedBattle by remember { mutableStateOf<com.example.data.BattleLog?>(null) }
+    var sharedScout by remember { mutableStateOf<com.example.data.ScoutReport?>(null) }
+    val openReport: (String, String) -> Unit = { kind, ref ->
+        scope.launch {
+            viewModel.sharedReport(kind, ref)
+                .onSuccess { r -> when (r) { is com.example.data.BattleLog -> sharedBattle = r; is com.example.data.ScoutReport -> sharedScout = r } }
+                .onFailure { error = it.localizedMessage ?: "Couldn't open that report." }
+        }
+    }
+    val adminState by viewModel.admin.collectAsStateWithLifecycle()
+    val chatActions = ChatActions(
+        myUid = myUid,
+        profile = onViewProfile,
+        privateChat = { uid -> viewModel.openDirectChat(uid, null) { r -> tab = ChatTab.ROOMS; roomId = r } },
+        block = { name -> viewModel.blockUser(name) },
+        mute = if (adminState.isAdmin) ({ uid -> viewModel.adminMute(uid, 1, "Muted from chat") }) else null
+    )
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-      androidx.compose.runtime.CompositionLocalProvider(LocalChatJump provides onJumpTo) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalChatJump provides onJumpTo, LocalChatReport provides openReport,
+          LocalChatActions provides chatActions) {
         Column(Modifier.fillMaxSize().background(Color(0xFF14171C)).statusBarsPadding().navigationBarsPadding().imePadding()) {
             // ---- header
             // part 137: the painted title bar; its round back and menu buttons are tap zones
@@ -243,6 +263,12 @@ fun ChatScreen(
             }
         }
       }
+
+        sharedBattle?.let { log ->
+            BattleReportScreen(log = log, myUid = myUid, starred = false, onStar = {}, onDelete = { sharedBattle = null },
+                onDismiss = { sharedBattle = null }, readOnly = true)
+        }
+        sharedScout?.let { rep -> ScoutReportDialog(report = rep, myUid = myUid, nowEpochMs = System.currentTimeMillis(), onDismiss = { sharedScout = null }, readOnly = true) }
 
         if (menuOpen) OptionsDialog(social.incoming.size, onPick = { sheet = it; menuOpen = false; viewModel.refreshChatSocial() }, onDismiss = { menuOpen = false })
         when (sheet) {
@@ -391,6 +417,27 @@ private fun NineSlice(res: Int, l: Int, t: Int, r: Int, b: Int, border: androidx
 /** Where tapping a coordinate in a chat line goes (part 151); null leaves coordinates as plain text. */
 internal val LocalChatJump = androidx.compose.runtime.staticCompositionLocalOf<((Long, Long) -> Unit)?> { null }
 
+/** A chat line: a shared card (with its note) or the text (part 152). */
+@Composable
+internal fun ChatContent(l: ChatLine, color: Color, sizeSp: Int) {
+    val card = l.card
+    if (card == null) { ChatBody(l.body, color, sizeSp); return }
+    Column {
+        if (card.note.isNotBlank()) ChatBody(card.note, color, sizeSp)
+        ChatCardView(card)
+    }
+}
+
+/** What tapping a lord's portrait in chat offers (part 152). Null: the portrait just opens their profile. */
+internal class ChatActions(
+    val myUid: String,
+    val profile: (String) -> Unit,
+    val privateChat: (String) -> Unit,
+    val block: (String) -> Unit,
+    val mute: ((String) -> Unit)? = null
+)
+internal val LocalChatActions = androidx.compose.runtime.staticCompositionLocalOf<ChatActions?> { null }
+
 /** A chat line's text; coordinates like "X:142 Y:88" become tappable gold chips that show the spot on the map. */
 @Composable
 internal fun ChatBody(body: String, color: Color, sizeSp: Int) {
@@ -438,7 +485,7 @@ private fun ChatBubble(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Un
                 NineSlice(R.drawable.chat_bubble, 50, 40, 40, 70, 14.dp, Modifier.matchParentSize(), mirror = mine,
                     tint = if (mine) androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFCFE3B4), androidx.compose.ui.graphics.BlendMode.Modulate) else null)
                 Column(Modifier.padding(start = if (mine) 14.dp else 18.dp, end = if (mine) 18.dp else 14.dp, top = 10.dp, bottom = 22.dp)) {
-                    ChatBody(l.body, Ink, 16)
+                    ChatContent(l, Ink, 16)
                     if (l.atMs > 0) Text(stamp(l.atMs), color = InkDim, fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
                 }
             }
@@ -454,8 +501,14 @@ private fun Avatar(l: ChatLine, onViewProfile: (String) -> Unit) {
     val faces by com.example.data.ChatAvatars.faces.collectAsStateWithLifecycle()
     val face = l.senderId?.let { faces[it] }
     val avatar = face?.avatar ?: l.avatar
+    val actions = LocalChatActions.current
+    var menu by remember { mutableStateOf(false) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     Box(Modifier.size(46.dp)) {
-        Box(Modifier.fillMaxSize().clip(CircleShape).clickable(enabled = l.senderId != null) { l.senderId?.let(onViewProfile) }) {
+        Box(Modifier.fillMaxSize().clip(CircleShape).clickable(enabled = l.senderId != null) {
+            // part 152: someone else's portrait opens a quick menu; yours (or outside Chat) opens the profile
+            if (actions != null && l.senderId != actions.myUid) menu = true else l.senderId?.let(onViewProfile)
+        }.testTag("chat_avatar")) {
             // part 137: the gold-ringed shield medallion for lords without a portrait
             if (avatar.startsWith("crest")) Image(painterResource(R.drawable.chat_avatar), l.name, modifier = Modifier.fillMaxSize())
             else LordAvatar(avatar = avatar, avatarUrl = face?.url, size = 46.dp)
@@ -463,6 +516,15 @@ private fun Avatar(l: ChatLine, onViewProfile: (String) -> Unit) {
             if (art == null) frameBrush(l.frame)?.let { b -> Box(Modifier.fillMaxSize().border(BorderStroke(4.dp, b), CircleShape)) }
         }
         if (art != null) AnimatedFrameOverlay(art, 40.dp)   // part 144: animated frames reach past the portrait
+        if (actions != null && l.senderId != null) androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            val id = l.senderId
+            androidx.compose.material3.DropdownMenuItem(text = { Text("👤 View profile") }, onClick = { menu = false; actions.profile(id) })
+            androidx.compose.material3.DropdownMenuItem(text = { Text("💬 Private chat") }, onClick = { menu = false; actions.privateChat(id) },
+                modifier = Modifier.testTag("chat_menu_dm"))
+            androidx.compose.material3.DropdownMenuItem(text = { Text("⧉ Copy name") }, onClick = { menu = false; clipboard.setText(androidx.compose.ui.text.AnnotatedString(l.name)) })
+            androidx.compose.material3.DropdownMenuItem(text = { Text("🚫 Block", color = Color(0xFFC0392B)) }, onClick = { menu = false; actions.block(l.name) })
+            actions.mute?.let { mute -> androidx.compose.material3.DropdownMenuItem(text = { Text("🔇 Mute 1 h (admin)") }, onClick = { menu = false; mute(id) }) }
+        }
     }
 }
 
@@ -472,7 +534,7 @@ private fun AnimatedArtBubble(l: ChatLine, art: String, mine: Boolean) {
     Box(Modifier.padding(top = 2.dp).widthIn(min = 120.dp, max = 290.dp)) {
         AnimatedSliceBubble(art, BULL_BUBBLE_XS, BULL_BUBBLE_YS, BULL_BUBBLE_SCALE, Modifier.matchParentSize(), mirror = mine)
         Column(Modifier.padding(start = if (mine) 21.dp else 19.dp, end = if (mine) 19.dp else 21.dp, top = 19.dp, bottom = 16.dp)) {
-            ChatBody(l.body, Color(0xFFFFEBD2), 16)
+            ChatContent(l, Color(0xFFFFEBD2), 16)
             if (l.atMs > 0) Text(stamp(l.atMs), color = Color(0xFFE0A070), fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
         }
     }
@@ -488,7 +550,7 @@ private fun AdminBubble(l: ChatLine) {
                 .border(BorderStroke(2.5.dp, Brush.sweepGradient(listOf(Color(0xFFF2C14E), Color(0xFFFFF0B8), Color(0xFFB8862A), Color(0xFFF2C14E)))), RoundedCornerShape(12.dp))
                 .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 8.dp)
         ) {
-            ChatBody(l.body, Color(0xFFFFF4DC), 16)
+            ChatContent(l, Color(0xFFFFF4DC), 16)
             if (l.atMs > 0) Text(stamp(l.atMs), color = Color(0xFFE0C08A), fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
         }
         Text("👑 ADMIN", color = Color(0xFF3A0C0C), fontSize = 10.sp, fontWeight = FontWeight.Bold,

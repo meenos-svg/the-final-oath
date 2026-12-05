@@ -27,7 +27,9 @@ data class ChatMessageRow(
     @SerialName("sender_bubble") val senderBubble: String? = null,
     val kind: String = "CHAT",
     val body: String = "",
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
+    /** A shared card (part 152): battle report, scout report or map spot. */
+    val payload: kotlinx.serialization.json.JsonObject? = null
 )
 
 /** One line in any chat tab (alliance messages are converted to this too). */
@@ -46,11 +48,65 @@ data class ChatLine(
     /** The chat bubble decoration the sender had on (part 143), e.g. ADMIN_CROWN, or null. */
     val bubble: String? = null,
     /** An admin announcement (part 143): highlighted, and pinned at the top while it's fresh. */
-    val announce: Boolean = false
+    val announce: Boolean = false,
+    /** A shared report or map spot (part 152), shown as a card. */
+    val card: ChatCard? = null
 )
 
+/**
+ * A card shared into chat (part 152), built by the server from the real report: kind REPORT (battle), SCOUT or COORD.
+ * Everything to draw it is in the card, so a chat full of cards needs no extra reads; [ref] opens the full report.
+ */
+data class ChatCard(
+    val kind: String,
+    val ref: String? = null,
+    val note: String = "",
+    val x: Long? = null,
+    val y: Long? = null,
+    val label: String = "",
+    val type: String = "",
+    val win: Boolean = false,
+    val att: String = "",
+    val attTag: String? = null,
+    val def: String = "",
+    val defTag: String? = null,
+    val attLost: Long = 0,
+    val defLost: Long = 0,
+    val loot: Long = 0,
+    val target: String = "",
+    val targetTag: String? = null,
+    val power: Long = 0,
+    val keep: Int = 0,
+    val intel: Int = 1
+) {
+    companion object {
+        private fun kotlinx.serialization.json.JsonElement?.s(): String? =
+            (this as? kotlinx.serialization.json.JsonPrimitive)?.takeUnless { it is kotlinx.serialization.json.JsonNull }?.content
+        private fun kotlinx.serialization.json.JsonElement?.l(): Long? = s()?.toDoubleOrNull()?.toLong()
+
+        fun parse(o: kotlinx.serialization.json.JsonObject?): ChatCard? {
+            o ?: return null
+            val kind = o["kind"].s() ?: return null
+            if (kind !in setOf("REPORT", "SCOUT", "COORD")) return null
+            return ChatCard(
+                kind = kind, ref = o["ref"].s(), note = o["note"].s().orEmpty(),
+                x = o["x"].l(), y = o["y"].l(), label = o["label"].s().orEmpty(), type = o["type"].s().orEmpty(),
+                win = o["win"].s() == "true", att = o["att"].s().orEmpty(), attTag = o["att_tag"].s(),
+                def = o["def"].s().orEmpty(), defTag = o["def_tag"].s(), attLost = o["att_lost"].l() ?: 0,
+                defLost = o["def_lost"].l() ?: 0, loot = o["loot"].l() ?: 0, target = o["target"].s().orEmpty(),
+                targetTag = o["target_tag"].s(), power = o["power"].l() ?: 0, keep = (o["keep"].l() ?: 0).toInt(),
+                intel = (o["intel"].l() ?: 1).toInt()
+            )
+        }
+
+        fun parse(json: String?): ChatCard? = json?.takeIf { it.isNotBlank() }?.let {
+            runCatching { parse(kotlinx.serialization.json.Json.parseToJsonElement(it) as? kotlinx.serialization.json.JsonObject) }.getOrNull()
+        }
+    }
+}
+
 fun ChatMessageRow.toLine() = ChatLine(id, senderId, senderName, senderTag, senderAvatar ?: "crest:1", senderVip, body, kind == "SYSTEM", createdAt.toEpochMs(), senderFrame,
-    bubble = senderBubble, announce = kind == "ANNOUNCE")
+    bubble = senderBubble, announce = kind == "ANNOUNCE", card = ChatCard.parse(payload))
 
 @Serializable
 data class ChatPerson(
@@ -70,11 +126,14 @@ data class CoordMention(val start: Int, val end: Int, val x: Long, val y: Long)
 object ChatCoords {
     private val PATTERNS = listOf(
         Regex("""\bX\s*[:=]?\s*(\d{1,3})\s*,?\s*Y\s*[:=]?\s*(\d{1,3})\b""", RegexOption.IGNORE_CASE),
-        Regex("""\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)""")
+        Regex("""\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)"""),
+        Regex("""\[\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\]"""),
+        Regex("""(?<![\d:])(\d{1,3}):(\d{1,3})(?![\d:])""")
     )
 
     /** Coordinates written in [text], in order, never overlapping. */
-    fun find(text: String, max: Long = 999): List<CoordMention> {
+    /** Only spots on the realm (0..299) count; other numbers stay plain text. */
+    fun find(text: String, max: Long = REALM_SQUARES - 1): List<CoordMention> {
         val out = ArrayList<CoordMention>()
         PATTERNS.forEach { re ->
             re.findAll(text).forEach { m ->
@@ -172,6 +231,20 @@ class ChatRepository {
     /** Opens a private chat with a lord by name (Mail → New private chat, part 151). */
     suspend fun openDirectByName(name: String): Result<String> = supabaseResult {
         client.postgrest.rpc("open_direct_chat_by_name", buildJsonObject { put("p_name", name.trim()) }).decodeAs<String>()
+    }
+
+    /** Shares a report or a map spot to a chat (part 152); returns the server's confirmation. */
+    suspend fun share(target: String, kind: String, ref: String?, x: Long?, y: Long?, label: String?, note: String?, roomId: String? = null): Result<String> =
+        supabaseResult {
+            client.postgrest.rpc("share_to_chat", buildJsonObject {
+                put("p_target", target); put("p_kind", kind); put("p_ref", ref)
+                put("p_x", x?.toInt()); put("p_y", y?.toInt()); put("p_label", label); put("p_note", note); put("p_room", roomId)
+            }).decodeAs<String>()
+        }
+
+    /** A shared report's full row (read-only, part 152). */
+    suspend fun sharedReport(kind: String, ref: String): Result<kotlinx.serialization.json.JsonObject> = supabaseResult {
+        client.postgrest.rpc("shared_report", buildJsonObject { put("p_kind", kind); put("p_ref", ref) }).decodeAs<kotlinx.serialization.json.JsonObject>()
     }
 
     suspend fun addMembers(roomId: String, members: List<String>): Result<Int> = supabaseResult {

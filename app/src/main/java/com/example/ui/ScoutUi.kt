@@ -3,6 +3,7 @@ package com.example.ui
 import androidx.compose.foundation.BorderStroke
 import com.example.data.BuildingType
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -65,7 +66,13 @@ private fun resIcon(r: ResourceType) = when (r) {
 
 /** A full scout report on parchment. Sections the scout's Watchtower couldn't see show the intel level that unlocks them. */
 @Composable
-fun ScoutReportDialog(report: ScoutReport, myUid: String, nowEpochMs: Long, onDismiss: () -> Unit) {
+fun ScoutReportDialog(report: ScoutReport, myUid: String, nowEpochMs: Long, onDismiss: () -> Unit,
+                      /** Part 152: opened from a chat card: no star or delete. */
+                      readOnly: Boolean = false,
+                      /** Part 152: share this report to a chat (target, note). */
+                      onShare: ((String, String) -> Unit)? = null) {
+    var sharing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (sharing && onShare != null) ShareToChatDialog("this scout report", onShare = { t, n -> sharing = false; onShare(t, n) }, onDismiss = { sharing = false })
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val iWasScouted = report.targetId == myUid && report.scoutId != myUid
     val lv = report.intelLevel.toLong()
@@ -73,13 +80,13 @@ fun ScoutReportDialog(report: ScoutReport, myUid: String, nowEpochMs: Long, onDi
     val starred = androidx.compose.runtime.remember(changes) { report.id in com.example.data.Mail.starred(ctx) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Column(Modifier.fillMaxSize().background(Color(0xFF14110F)).statusBarsPadding().navigationBarsPadding()) {
-            ReportTitleBar("Scout Report", onBack = onDismiss)
+            ReportTitleBar("Scout Report", onBack = onDismiss) { if (onShare != null) ShareChip({ sharing = true }) }
             ParchmentPage {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (iWasScouted) "You Were Scouted" else "Scout Successful", color = if (iWasScouted) PaperRed else PaperInk,
                             fontSize = 24.sp, modifier = Modifier.weight(1f))
-                        ReportActions(starred,
+                        if (!readOnly) ReportActions(starred,
                             onDelete = { com.example.data.Mail.hide(ctx, report.id); onDismiss() },
                             onStar = { com.example.data.Mail.toggleStar(ctx, report.id) })
                     }

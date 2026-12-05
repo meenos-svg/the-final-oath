@@ -428,7 +428,9 @@ data class AllianceMessage(
     @ServerTimestamp val createdAt: Timestamp? = null,
     /** The sender's Decorate frame and chat bubble (part 146), or null. */
     val senderFrame: String? = null,
-    val senderBubble: String? = null
+    val senderBubble: String? = null,
+    /** A shared card (part 152), as JSON text. */
+    val payloadJson: String? = null
 ) {
     fun toCreateMap(): Map<String, Any> = mapOf(
         "allianceId" to allianceId,
