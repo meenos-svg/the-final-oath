@@ -96,7 +96,7 @@ private val TabOn = Brush.verticalGradient(listOf(Color(0xFF2E4A66), Color(0xFF1
 private val TabOff = Brush.verticalGradient(listOf(Color(0xFF242A32), Color(0xFF171B20)))
 private val ChatGold = Color(0xFFF1D58A)
 
-private fun AllianceMessage.toLine() = ChatLine(
+internal fun AllianceMessage.toLine() = ChatLine(
     id = id, senderId = senderUid.ifBlank { null }, name = senderName, tag = null, avatar = "crest:1", vip = 0,
     body = body, system = messageType != "CHAT", atMs = createdAt?.toDate()?.time ?: 0L,
     frame = senderFrame, bubble = senderBubble   // part 146
@@ -112,11 +112,13 @@ fun ChatScreen(
     startTab: ChatTab,
     inAlliance: Boolean,
     onViewProfile: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Part 147: open straight into this room (a private chat from Mail). */
+    startRoomId: String? = null
 ) {
     val myUid = viewModel.currentUserId
-    var tab by remember { mutableStateOf(startTab) }
-    var roomId by remember { mutableStateOf<String?>(null) }
+    var tab by remember { mutableStateOf(if (startRoomId != null) ChatTab.ROOMS else startTab) }
+    var roomId by remember { mutableStateOf(startRoomId) }
     val rooms by viewModel.chatRooms.collectAsStateWithLifecycle()
     val social by viewModel.chatSocial.collectAsStateWithLifecycle()
     val allianceMsgs by viewModel.allianceMessages.collectAsStateWithLifecycle()
@@ -182,8 +184,7 @@ fun ChatScreen(
                         Text(room.name, color = ChatGold, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
                         Text(room.members.joinToString(", ") { it.username }, color = Color(0xFFB0A898), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    SmallAction("＋ Add") { sheet = "ADD_MEMBERS" }
-                    Spacer(Modifier.width(6.dp))
+                    if (!room.direct) { SmallAction("＋ Add") { sheet = "ADD_MEMBERS" }; Spacer(Modifier.width(6.dp)) }
                     SmallAction("Leave") { viewModel.leaveChatRoom(room.id); roomId = null }
                 }
             }
@@ -346,6 +347,14 @@ private fun NineSlice(res: Int, l: Int, t: Int, r: Int, b: Int, border: androidx
     }
 }
 
+/** A chat line with the sender's Decorate frame and bubble, for chats outside this screen (part 147). */
+@Composable
+internal fun DecoratedChatLine(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Unit = {}) = ChatBubble(l, mine, onViewProfile)
+
+/** True when a line carries a decorated frame or bubble that the plain chat looks would drop. */
+internal fun hasChatDecor(frame: String?, bubble: String?): Boolean =
+    bubble == "ADMIN_CROWN" || com.example.data.Decor.bubbleArt(bubble) != null || com.example.data.Decor.frameArt(frame) != null
+
 @Composable
 private fun ChatBubble(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
@@ -443,7 +452,7 @@ private fun RoomList(rooms: List<ChatRoom>, onOpen: (ChatRoom) -> Unit, onCreate
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(Color(0x22000000)).clickable { onOpen(r) }.padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("⛺", fontSize = 28.sp)
+                Text(if (r.direct) "✉" else "⛺", fontSize = 28.sp)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(r.name, color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)

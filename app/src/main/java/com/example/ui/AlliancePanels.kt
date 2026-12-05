@@ -115,7 +115,10 @@ fun AllianceChatPanel(
                         "SYSTEM" -> SystemLine(msg.body, CrownGold, "◆")
                         "RALLY" -> EventBanner(msg.body, EmberCrimson, "⚔")
                         "AID" -> EventBanner(msg.body, ArcaneEmerald, "✚")
-                        else -> ChatBubble(msg, isMine, byId[msg.senderUid])
+                        // part 147: frames and bubbles from Decorate (Bullishness, Royal Herald) show here too
+                        else -> if (hasChatDecor(msg.senderFrame, msg.senderBubble))
+                            DecoratedChatLine(msg.toLine().copy(avatar = byId[msg.senderUid]?.avatar ?: "crest:1"), isMine)
+                        else ChatBubble(msg, isMine, byId[msg.senderUid])
                     }
                 }
             }

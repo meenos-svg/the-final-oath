@@ -243,13 +243,15 @@ fun CrownfallMainShell(
     var bagOpen by rememberSaveable { mutableStateOf(false) }
     var shieldOpen by rememberSaveable { mutableStateOf(false) }
     var chatOpen by rememberSaveable { mutableStateOf(false) }
+    var chatStartRoom by rememberSaveable { mutableStateOf<String?>(null) }   // part 147: a private chat opened from Mail
     if (chatOpen) {
         ChatScreen(
             viewModel = viewModel,
             startTab = if (currentAlliance != null) com.example.data.ChatTab.ALLIANCE else com.example.data.ChatTab.KINGDOM,
             inAlliance = currentAlliance != null,
-            onViewProfile = { uid -> chatOpen = false; profileUid = uid },
-            onDismiss = { chatOpen = false }
+            onViewProfile = { uid -> chatOpen = false; chatStartRoom = null; profileUid = uid },
+            onDismiss = { chatOpen = false; chatStartRoom = null },
+            startRoomId = chatStartRoom
         )
     }
     if (shieldOpen && empire != null) {
@@ -859,6 +861,7 @@ fun CrownfallMainShell(
                                         onSend = viewModel::sendMail,
                                         composeTo = mailComposeTo,
                                         onComposeConsumed = { mailComposeTo = null },
+                                        onOpenChat = { other, subject -> viewModel.openDirectChat(other, subject) { r -> chatStartRoom = r; chatOpen = true } },
                                         onClose = { selectedTab = 0 }
                                     )
                                 }

@@ -120,7 +120,9 @@ fun MailScreen(
     onSend: (to: String, subject: String, body: String, onSent: () -> Unit) -> Unit,
     composeTo: String? = null,
     onComposeConsumed: () -> Unit = {},
-    onClose: () -> Unit = {}
+    onClose: () -> Unit = {},
+    /** Part 147: open a private chat with the other lord of a letter (their id, the letter's subject). */
+    onOpenChat: (String, String) -> Unit = { _, _ -> }
 ) {
     val ctx = LocalContext.current
     var folderName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -296,7 +298,8 @@ fun MailScreen(
             item = item, myUid = myUid, nowEpochMs = nowEpochMs,
             onReply = { open = null; compose = Triple(item.senderName, Mail.replySubject(item.subject), "") },
             onDelete = { open = null; onDelete(item) },
-            onDismiss = { open = null }
+            onDismiss = { open = null },
+            onChat = { other -> open = null; onOpenChat(other, item.subject) }
         )
     }
     battle?.let { log ->
@@ -451,8 +454,11 @@ private val reportTime = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-d
 fun reportStamp(ms: Long): String = if (ms <= 0) "" else java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).format(reportTime)
 
 @Composable
-private fun LetterDialog(item: MailItem, myUid: String, nowEpochMs: Long, onReply: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
+private fun LetterDialog(item: MailItem, myUid: String, nowEpochMs: Long, onReply: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit,
+                         onChat: (String) -> Unit = {}) {
     val canReply = !item.isSystem && !item.sentBy(myUid) && item.senderId != null
+    // part 147: the other lord of a player letter, for a private chat
+    val chatWith = if (item.kind != "PLAYER") null else if (item.sentBy(myUid)) item.recipientId.ifBlank { null } else item.senderId
     val mine = item.recipientId == myUid
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -475,6 +481,9 @@ private fun LetterDialog(item: MailItem, myUid: String, nowEpochMs: Long, onRepl
         },
         dismissButton = {
             Row {
+                if (chatWith != null) TextButton(onClick = { onChat(chatWith) }, modifier = Modifier.testTag("mail_open_chat")) {
+                    Text("💬 Chat", color = CrownGold, fontWeight = FontWeight.Bold)
+                }
                 if (mine) TextButton(onClick = onDelete) { Text("Delete", color = EmberCrimson) }
                 if (canReply) TextButton(onClick = onDismiss) { Text("Close", color = WeatheredAsh) }
             }

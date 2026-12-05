@@ -1308,3 +1308,9 @@ Most need a second Google account (a friend or a second phone).
 1. With a frame and bubble in use (for example Bullishness), post in Alliance chat. Your portrait shows the frame and your line uses the bubble, as in Kingdom chat.
 2. Lines written before this change keep the plain look.
 
+## Private chats from Mail, and chat looks everywhere (SQL 147, app + SQL)
+1. Mail → open a letter from (or to) another lord → **💬 Chat**. Chat opens on that private chat with a note "… opened a private chat about "<subject>"". Write back and forth; it scrolls like any room.
+2. Open the same letter's Chat again: it goes to the same private chat, not a new one. It shows in Chat → Rooms with ✉ and the other lord's name, with no "＋ Add".
+3. A lord who blocked you (or whom you blocked) can't be opened in a private chat.
+4. With Bullishness (or the Royal Herald bubble) in use, post in World, Kingdom, a Room, a private chat, Alliance chat, and the Alliance hall's chat panel: each shows your frame and bubble.
+

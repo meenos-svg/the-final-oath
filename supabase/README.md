@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `146` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `147` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -141,3 +141,4 @@ throwaway project, never on the live game.
 | 144 | **Bullishness**: `decor_items.gift_only` (shown to every lord, locked, given from the Admin panel; free testing skips them); BULL_KEEP castle (own +1% atk, use +3% atk), BULL_WINGS (own +1% HP, use +5% rally capacity), BULL_FRAME and BULL_BUBBLE (looks only); `my_decor` returns `gift_only` |
 | 145 | `admin_give` DECOR with key `BULLISHNESS` gives the whole Bullishness set (castle, wings, frame, bubble) with one mail; days apply to each piece, 0 = permanent |
 | 146 | Alliance chat lines remember the sender's Decorate frame and chat bubble (`alliance_messages.sender_frame`, `sender_bubble`, filled on insert) so they show in Alliance chat like Kingdom chat |
+| 147 | **Private chats**: `chat_rooms.direct_key` (one room per pair of lords); `open_direct_chat(p_other, p_subject)` opens or reopens it (blocks respected, nobody else can be added); `my_chat_rooms` names a direct chat after the other lord and flags `direct` |
