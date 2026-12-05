@@ -185,8 +185,12 @@ fun CrownfallMainShell(
 
     var selectedTab by remember { mutableIntStateOf(0) }
     val mailCtx = LocalContext.current
-    val mailUnread = remember(mail, battleLogs, scoutReportsAll, messages, selectedTab) {
-        mailUnreadTotal(mailCtx, viewModel.currentUserId, mail, battleLogs, scoutReportsAll, messages)
+    // part 151: private chats count toward the Mail badge; the list refreshes every 30 s (and when Chat closes)
+    val chatRooms by viewModel.chatRooms.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { while (true) { viewModel.refreshChatRooms(); kotlinx.coroutines.delay(30_000) } }
+    val mailUnread = remember(mail, battleLogs, scoutReportsAll, messages, selectedTab, chatRooms) {
+        mailUnreadTotal(mailCtx, viewModel.currentUserId, mail, battleLogs, scoutReportsAll, messages) +
+            chatRooms.filter { it.direct }.sumOf { it.unread }
     }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -250,8 +254,10 @@ fun CrownfallMainShell(
             startTab = if (currentAlliance != null) com.example.data.ChatTab.ALLIANCE else com.example.data.ChatTab.KINGDOM,
             inAlliance = currentAlliance != null,
             onViewProfile = { uid -> chatOpen = false; chatStartRoom = null; profileUid = uid },
-            onDismiss = { chatOpen = false; chatStartRoom = null },
-            startRoomId = chatStartRoom
+            onDismiss = { chatOpen = false; chatStartRoom = null; viewModel.refreshChatRooms() },
+            startRoomId = chatStartRoom,
+            // part 151: a tapped coordinate closes chat and shows that spot on the realm map
+            onJumpTo = { x, y -> chatOpen = false; chatStartRoom = null; selectedTab = 1; com.example.data.MapJump.request.value = x to y }
         )
     }
     if (shieldOpen && empire != null) {
@@ -329,6 +335,7 @@ fun CrownfallMainShell(
             myEmpire = empire,
             armory = armoryActions,
             onMail = { name -> profileUid = null; mailComposeTo = name; selectedTab = MAIL_TAB },
+            onChat = { uid -> profileUid = null; viewModel.openDirectChat(uid, null) { r -> chatStartRoom = r; chatOpen = true } },
             onSetLordSkin = viewModel::setLordSkin,
             onOpenRankings = { profileUid = null; rankingsOpen = true },
             onSignOut = { profileUid = null; signOutUser(credentialManager = credentialManager, scope = scope, onSignOutComplete = onSignedOut) }
@@ -862,6 +869,9 @@ fun CrownfallMainShell(
                                         composeTo = mailComposeTo,
                                         onComposeConsumed = { mailComposeTo = null },
                                         onOpenChat = { other, subject -> viewModel.openDirectChat(other, subject) { r -> chatStartRoom = r; chatOpen = true } },
+                                        directChats = chatRooms.filter { it.direct },
+                                        onOpenRoom = { r -> chatStartRoom = r; chatOpen = true },
+                                        onNewChat = { name -> viewModel.openDirectChatByName(name) { r -> chatStartRoom = r; chatOpen = true } },
                                         onClose = { selectedTab = 0 }
                                     )
                                 }

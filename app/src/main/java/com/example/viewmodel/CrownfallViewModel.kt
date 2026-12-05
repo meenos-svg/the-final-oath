@@ -1370,6 +1370,14 @@ class CrownfallViewModel(
         }
     }
 
+    fun openDirectChatByName(name: String, onOpen: (String) -> Unit) {
+        runAction {
+            chatRepository.openDirectByName(name)
+                .onSuccess { id -> refreshChatRooms(); onOpen(id) }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the chat.") }
+        }
+    }
+
     fun addChatMembers(roomId: String, members: List<String>) {
         runAction {
             chatRepository.addMembers(roomId, members)

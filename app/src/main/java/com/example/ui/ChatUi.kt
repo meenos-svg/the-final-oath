@@ -114,7 +114,9 @@ fun ChatScreen(
     onViewProfile: (String) -> Unit,
     onDismiss: () -> Unit,
     /** Part 147: open straight into this room (a private chat from Mail). */
-    startRoomId: String? = null
+    startRoomId: String? = null,
+    /** Part 151: a coordinate in a chat line was tapped: close chat and show that spot on the realm map. */
+    onJumpTo: ((Long, Long) -> Unit)? = null
 ) {
     val myUid = viewModel.currentUserId
     var tab by remember { mutableStateOf(if (startRoomId != null) ChatTab.ROOMS else startTab) }
@@ -146,7 +148,9 @@ fun ChatScreen(
     }
     val shown = ChatRules.visible(if (tab == ChatTab.ALLIANCE) allianceMsgs.map { it.toLine() } else lines, blocked)
 
+    val myEmpire by viewModel.mapEmpire.collectAsStateWithLifecycle()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+      androidx.compose.runtime.CompositionLocalProvider(LocalChatJump provides onJumpTo) {
         Column(Modifier.fillMaxSize().background(Color(0xFF14171C)).statusBarsPadding().navigationBarsPadding().imePadding()) {
             // ---- header
             // part 137: the painted title bar; its round back and menu buttons are tap zones
@@ -185,7 +189,10 @@ fun ChatScreen(
                         Text(room.members.joinToString(", ") { it.username }, color = Color(0xFFB0A898), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     if (!room.direct) { SmallAction("＋ Add") { sheet = "ADD_MEMBERS" }; Spacer(Modifier.width(6.dp)) }
-                    SmallAction("Leave") { viewModel.leaveChatRoom(room.id); roomId = null }
+                    if (room.direct) {   // part 151: a private chat: see their profile, or hide it (a new message brings it back)
+                        room.members.firstOrNull { it.id != myUid }?.let { peer -> SmallAction("👤") { onViewProfile(peer.id) }; Spacer(Modifier.width(6.dp)) }
+                        SmallAction("Hide") { viewModel.leaveChatRoom(room.id); roomId = null }
+                    } else SmallAction("Leave") { viewModel.leaveChatRoom(room.id); roomId = null }
                 }
             }
             // ---- parchment page
@@ -207,9 +214,15 @@ fun ChatScreen(
                     Image(painterResource(R.drawable.chat_input), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
                     Box(Modifier.offset(x = w * (130f / 1580f), y = h * (160f / 493f)).size(w * (910f / 1580f), h * (195f / 493f)),
                         contentAlignment = Alignment.CenterStart) {
-                        if (text.isEmpty()) Text("Tap to chat", color = Color(0xFF9A9288), fontSize = 17.sp)
+                        if (text.isEmpty()) Text("Tap to chat • 📍 shares your castle", color = Color(0xFF9A9288), fontSize = 15.sp, maxLines = 1)
                         BasicTextField(text, { if (it.length <= ChatRules.MAX_BODY) text = it }, textStyle = TextStyle(color = Ink, fontSize = 17.sp),
                             cursorBrush = SolidColor(Ink), maxLines = 3, modifier = Modifier.fillMaxWidth().testTag("chat_input"))
+                    }
+                    // part 151: 📍 puts your castle's coordinates in the message (others can tap them to look)
+                    myEmpire?.let { me ->
+                        Text("📍", fontSize = 20.sp, modifier = Modifier.offset(x = w * (1040f / 1580f), y = h * (185f / 493f))
+                            .clickable { val c = com.example.data.ChatCoords.format(me.coordX, me.coordY); if (text.length + c.length + 1 <= ChatRules.MAX_BODY) text = (text.trimEnd() + " " + c).trim() }
+                            .testTag("chat_share_coords"))
                     }
                     Box(
                         Modifier.offset(x = w * (1102f / 1580f), y = h * (159f / 493f)).size(w * (387f / 1580f), h * (195f / 493f))
@@ -227,6 +240,7 @@ fun ChatScreen(
                 }
             }
         }
+      }
 
         if (menuOpen) OptionsDialog(social.incoming.size, onPick = { sheet = it; menuOpen = false; viewModel.refreshChatSocial() }, onDismiss = { menuOpen = false })
         when (sheet) {
@@ -372,6 +386,32 @@ private fun NineSlice(res: Int, l: Int, t: Int, r: Int, b: Int, border: androidx
     }
 }
 
+/** Where tapping a coordinate in a chat line goes (part 151); null leaves coordinates as plain text. */
+internal val LocalChatJump = androidx.compose.runtime.staticCompositionLocalOf<((Long, Long) -> Unit)?> { null }
+
+/** A chat line's text; coordinates like "X:142 Y:88" become tappable gold chips that show the spot on the map. */
+@Composable
+internal fun ChatBody(body: String, color: Color, sizeSp: Int) {
+    val jump = LocalChatJump.current
+    val marks = remember(body) { com.example.data.ChatCoords.find(body) }
+    if (jump == null || marks.isEmpty()) { Text(body, color = color, fontSize = sizeSp.sp); return }
+    val text = androidx.compose.ui.text.buildAnnotatedString {
+        var at = 0
+        marks.forEach { m ->
+            append(body.substring(at, m.start))
+            withLink(androidx.compose.ui.text.LinkAnnotation.Clickable("xy:${m.x}:${m.y}") { jump(m.x, m.y) }) {
+                withStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFB8860B), fontWeight = FontWeight.Bold,
+                    background = Color(0x33F2C14E), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)) {
+                    append("📍 X:${m.x} Y:${m.y}")
+                }
+            }
+            at = m.end
+        }
+        append(body.substring(at))
+    }
+    Text(text, color = color, fontSize = sizeSp.sp, modifier = Modifier.testTag("chat_body_coords"))
+}
+
 /** A chat line with the sender's Decorate frame and bubble, for chats outside this screen (part 147). */
 @Composable
 internal fun DecoratedChatLine(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Unit = {}) = ChatBubble(l, mine, onViewProfile)
@@ -396,7 +436,7 @@ private fun ChatBubble(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Un
                 NineSlice(R.drawable.chat_bubble, 50, 40, 40, 70, 14.dp, Modifier.matchParentSize(), mirror = mine,
                     tint = if (mine) androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFCFE3B4), androidx.compose.ui.graphics.BlendMode.Modulate) else null)
                 Column(Modifier.padding(start = if (mine) 14.dp else 18.dp, end = if (mine) 18.dp else 14.dp, top = 10.dp, bottom = 22.dp)) {
-                    Text(l.body, color = Ink, fontSize = 16.sp)
+                    ChatBody(l.body, Ink, 16)
                     if (l.atMs > 0) Text(stamp(l.atMs), color = InkDim, fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
                 }
             }
@@ -430,7 +470,7 @@ private fun AnimatedArtBubble(l: ChatLine, art: String, mine: Boolean) {
     Box(Modifier.padding(top = 2.dp).widthIn(min = 120.dp, max = 290.dp)) {
         AnimatedSliceBubble(art, BULL_BUBBLE_XS, BULL_BUBBLE_YS, BULL_BUBBLE_SCALE, Modifier.matchParentSize(), mirror = mine)
         Column(Modifier.padding(start = if (mine) 21.dp else 19.dp, end = if (mine) 19.dp else 21.dp, top = 19.dp, bottom = 16.dp)) {
-            Text(l.body, color = Color(0xFFFFEBD2), fontSize = 16.sp)
+            ChatBody(l.body, Color(0xFFFFEBD2), 16)
             if (l.atMs > 0) Text(stamp(l.atMs), color = Color(0xFFE0A070), fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
         }
     }
@@ -446,7 +486,7 @@ private fun AdminBubble(l: ChatLine) {
                 .border(BorderStroke(2.5.dp, Brush.sweepGradient(listOf(Color(0xFFF2C14E), Color(0xFFFFF0B8), Color(0xFFB8862A), Color(0xFFF2C14E)))), RoundedCornerShape(12.dp))
                 .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 8.dp)
         ) {
-            Text(l.body, color = Color(0xFFFFF4DC), fontSize = 16.sp)
+            ChatBody(l.body, Color(0xFFFFF4DC), 16)
             if (l.atMs > 0) Text(stamp(l.atMs), color = Color(0xFFE0C08A), fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
         }
         Text("👑 ADMIN", color = Color(0xFF3A0C0C), fontSize = 10.sp, fontWeight = FontWeight.Bold,

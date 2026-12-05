@@ -57,9 +57,43 @@ data class ChatPerson(
     val id: String = "",
     val username: String = "",
     val avatar: String? = null,
+    /** Decorate frame and alliance tag (part 151; private chat rows in Mail). */
+    val frame: String? = null,
+    val tag: String? = null,
     val power: Long = 0,
     @SerialName("last_seen_at") val lastSeenAt: String? = null
 )
+
+/** A tappable realm spot inside a chat line, e.g. "X:142 Y:88" or "(142, 88)" (part 151). */
+data class CoordMention(val start: Int, val end: Int, val x: Long, val y: Long)
+
+object ChatCoords {
+    private val PATTERNS = listOf(
+        Regex("""\bX\s*[:=]?\s*(\d{1,3})\s*,?\s*Y\s*[:=]?\s*(\d{1,3})\b""", RegexOption.IGNORE_CASE),
+        Regex("""\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)""")
+    )
+
+    /** Coordinates written in [text], in order, never overlapping. */
+    fun find(text: String, max: Long = 999): List<CoordMention> {
+        val out = ArrayList<CoordMention>()
+        PATTERNS.forEach { re ->
+            re.findAll(text).forEach { m ->
+                val x = m.groupValues[1].toLong(); val y = m.groupValues[2].toLong()
+                if (x <= max && y <= max && out.none { it.start < m.range.last + 1 && m.range.first < it.end })
+                    out += CoordMention(m.range.first, m.range.last + 1, x, y)
+            }
+        }
+        return out.sortedBy { it.start }
+    }
+
+    /** "X:142 Y:88": what the 📍 button puts in the box. */
+    fun format(x: Long, y: Long) = "X:$x Y:$y"
+}
+
+/** Map jump requests from outside the map (chat coordinate chips, part 151). The map takes and clears them. */
+object MapJump {
+    val request = kotlinx.coroutines.flow.MutableStateFlow<Pair<Long, Long>?>(null)
+}
 
 @Serializable
 data class ChatRoom(
@@ -133,6 +167,11 @@ class ChatRepository {
     /** Opens (or reopens) the private chat with another lord; returns its room id (part 147). */
     suspend fun openDirect(otherId: String, subject: String?): Result<String> = supabaseResult {
         client.postgrest.rpc("open_direct_chat", buildJsonObject { put("p_other", otherId); put("p_subject", subject) }).decodeAs<String>()
+    }
+
+    /** Opens a private chat with a lord by name (Mail → New private chat, part 151). */
+    suspend fun openDirectByName(name: String): Result<String> = supabaseResult {
+        client.postgrest.rpc("open_direct_chat_by_name", buildJsonObject { put("p_name", name.trim()) }).decodeAs<String>()
     }
 
     suspend fun addMembers(roomId: String, members: List<String>): Result<Int> = supabaseResult {
