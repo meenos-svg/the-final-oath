@@ -50,7 +50,9 @@ private data class MessageRow(
     @SerialName("sender_role") val senderRole: String = "MEMBER",
     val body: String = "",
     @SerialName("message_type") val messageType: String = "CHAT",
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("sender_frame") val senderFrame: String? = null,
+    @SerialName("sender_bubble") val senderBubble: String? = null
 )
 
 @Serializable
@@ -208,7 +210,9 @@ class AllianceRepository(
                 senderRole = m.senderRole,
                 body = m.body,
                 messageType = m.messageType,
-                createdAt = m.createdAt.toTimestamp()
+                createdAt = m.createdAt.toTimestamp(),
+                senderFrame = m.senderFrame,
+                senderBubble = m.senderBubble
             )
         }
     }

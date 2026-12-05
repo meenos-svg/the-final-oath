@@ -98,7 +98,8 @@ private val ChatGold = Color(0xFFF1D58A)
 
 private fun AllianceMessage.toLine() = ChatLine(
     id = id, senderId = senderUid.ifBlank { null }, name = senderName, tag = null, avatar = "crest:1", vip = 0,
-    body = body, system = messageType != "CHAT", atMs = createdAt?.toDate()?.time ?: 0L
+    body = body, system = messageType != "CHAT", atMs = createdAt?.toDate()?.time ?: 0L,
+    frame = senderFrame, bubble = senderBubble   // part 146
 )
 
 /**
