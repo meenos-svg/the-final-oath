@@ -58,7 +58,9 @@ data class AnimSpec(val cols: Int, val frames: Int, val fps: Float, val pingPong
     fun index(ms: Long): Int {
         if (frames <= 1) return 0
         val cycle = if (pingPong) frames * 2 - 2 else frames
-        val i = (((ms.coerceAtLeast(0L) * fps) / 1000f).toLong() % cycle).toInt()
+        // whole-number maths: clock times are epoch milliseconds, far too big for a Float to step frame by frame
+        val milliFps = kotlin.math.round(fps * 1000f).toLong()
+        val i = ((ms.coerceAtLeast(0L) * milliFps / 1_000_000L) % cycle).toInt()
         return if (i < frames) i else cycle - i
     }
 }
