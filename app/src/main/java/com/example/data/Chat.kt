@@ -66,6 +66,8 @@ data class ChatRoom(
     val id: String = "",
     val name: String = "",
     @SerialName("owner_id") val ownerId: String? = null,
+    /** A private chat between two lords (part 147): named after the other lord, no one else can join. */
+    val direct: Boolean = false,
     val members: List<ChatPerson> = emptyList(),
     @SerialName("last_body") val lastBody: String? = null,
     @SerialName("last_at") val lastAt: String? = null,
@@ -126,6 +128,11 @@ class ChatRepository {
             put("p_name", name.trim())
             put("p_members", buildJsonArray { members.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
         }).decodeAs<String>()
+    }
+
+    /** Opens (or reopens) the private chat with another lord; returns its room id (part 147). */
+    suspend fun openDirect(otherId: String, subject: String?): Result<String> = supabaseResult {
+        client.postgrest.rpc("open_direct_chat", buildJsonObject { put("p_other", otherId); put("p_subject", subject) }).decodeAs<String>()
     }
 
     suspend fun addMembers(roomId: String, members: List<String>): Result<Int> = supabaseResult {

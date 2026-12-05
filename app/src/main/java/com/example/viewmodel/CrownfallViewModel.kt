@@ -1361,6 +1361,15 @@ class CrownfallViewModel(
         }
     }
 
+    /** Part 147: a private, scrolling chat with another lord (opened from a letter). */
+    fun openDirectChat(otherId: String, subject: String?, onOpen: (String) -> Unit) {
+        runAction {
+            chatRepository.openDirect(otherId, subject)
+                .onSuccess { id -> refreshChatRooms(); onOpen(id) }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the chat.") }
+        }
+    }
+
     fun addChatMembers(roomId: String, members: List<String>) {
         runAction {
             chatRepository.addMembers(roomId, members)

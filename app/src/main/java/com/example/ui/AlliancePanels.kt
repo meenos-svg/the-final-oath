@@ -84,9 +84,18 @@ fun AllianceChatPanel(
 ) {
     var draft by remember { mutableStateOf("") }
     val byId = remember(members) { members.associateBy { it.id } }
+    // part 148: open on the newest message and follow new ones
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val lastId = messages.lastOrNull()?.id
+    val pinnedShown = overview != null && (overview.announcement.isNotBlank() || myRank >= 4)
+    androidx.compose.runtime.LaunchedEffect(lastId) {
+        if (messages.isNotEmpty()) listState.scrollToItem(messages.size - 1 + if (pinnedShown) 1 else 0)
+    }
+    androidx.compose.runtime.LaunchedEffect(messages.map { it.senderUid }.toSet()) { com.example.data.ChatAvatars.ensure(messages.map { it.senderUid }) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
@@ -115,7 +124,10 @@ fun AllianceChatPanel(
                         "SYSTEM" -> SystemLine(msg.body, CrownGold, "◆")
                         "RALLY" -> EventBanner(msg.body, EmberCrimson, "⚔")
                         "AID" -> EventBanner(msg.body, ArcaneEmerald, "✚")
-                        else -> ChatBubble(msg, isMine, byId[msg.senderUid])
+                        // part 147: frames and bubbles from Decorate (Bullishness, Royal Herald) show here too
+                        else -> if (hasChatDecor(msg.senderFrame, msg.senderBubble))
+                            DecoratedChatLine(msg.toLine().copy(avatar = byId[msg.senderUid]?.avatar ?: "crest:1"), isMine)
+                        else ChatBubble(msg, isMine, byId[msg.senderUid])
                     }
                 }
             }

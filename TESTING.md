@@ -1304,3 +1304,20 @@ Most need a second Google account (a friend or a second phone).
 2. Decorate → tap any Bullishness piece (Castle, Wings, Frames or Bubbles tab). The preview shows "Bullishness set": the animated castle with its wings, and below it your portrait in the flaming frame next to a chat line in the Bullishness bubble.
 3. Tap another piece (for example Frost Citadel). The preview shows that piece with the rest of what you're wearing.
 
+## Frames and bubbles in Alliance chat (SQL 146, app + SQL)
+1. With a frame and bubble in use (for example Bullishness), post in Alliance chat. Your portrait shows the frame and your line uses the bubble, as in Kingdom chat.
+2. Lines written before this change keep the plain look.
+
+## Private chats from Mail, and chat looks everywhere (SQL 147, app + SQL)
+1. Mail → open a letter from (or to) another lord → **💬 Chat**. Chat opens on that private chat with a note "… opened a private chat about "<subject>"". Write back and forth; it scrolls like any room.
+2. Open the same letter's Chat again: it goes to the same private chat, not a new one. It shows in Chat → Rooms with ✉ and the other lord's name, with no "＋ Add".
+3. A lord who blocked you (or whom you blocked) can't be opened in a private chat.
+4. With Bullishness (or the Royal Herald bubble) in use, post in World, Kingdom, a Room, a private chat, Alliance chat, and the Alliance hall's chat panel: each shows your frame and bubble.
+
+## Newest message first, and chosen portraits in chat (SQL 148, app + SQL)
+1. Open any chat (World, Kingdom, Alliance, a Room, a private chat): it opens on the newest message at the bottom.
+2. Stay at the bottom while someone writes: the new line scrolls into view. Scroll up into the history, then have someone write: you stay put and a "↓ 1 new" button appears; tap it to jump down.
+3. Your own message always scrolls into view.
+4. A lord with a chosen photo (custom or Google portrait) shows that photo next to all their lines, old and new; change it and it updates in chat within a few minutes.
+5. The Alliance hall's chat panel also opens on the newest message.
+

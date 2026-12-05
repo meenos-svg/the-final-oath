@@ -96,9 +96,10 @@ private val TabOn = Brush.verticalGradient(listOf(Color(0xFF2E4A66), Color(0xFF1
 private val TabOff = Brush.verticalGradient(listOf(Color(0xFF242A32), Color(0xFF171B20)))
 private val ChatGold = Color(0xFFF1D58A)
 
-private fun AllianceMessage.toLine() = ChatLine(
+internal fun AllianceMessage.toLine() = ChatLine(
     id = id, senderId = senderUid.ifBlank { null }, name = senderName, tag = null, avatar = "crest:1", vip = 0,
-    body = body, system = messageType != "CHAT", atMs = createdAt?.toDate()?.time ?: 0L
+    body = body, system = messageType != "CHAT", atMs = createdAt?.toDate()?.time ?: 0L,
+    frame = senderFrame, bubble = senderBubble   // part 146
 )
 
 /**
@@ -111,11 +112,13 @@ fun ChatScreen(
     startTab: ChatTab,
     inAlliance: Boolean,
     onViewProfile: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Part 147: open straight into this room (a private chat from Mail). */
+    startRoomId: String? = null
 ) {
     val myUid = viewModel.currentUserId
-    var tab by remember { mutableStateOf(startTab) }
-    var roomId by remember { mutableStateOf<String?>(null) }
+    var tab by remember { mutableStateOf(if (startRoomId != null) ChatTab.ROOMS else startTab) }
+    var roomId by remember { mutableStateOf(startRoomId) }
     val rooms by viewModel.chatRooms.collectAsStateWithLifecycle()
     val social by viewModel.chatSocial.collectAsStateWithLifecycle()
     val allianceMsgs by viewModel.allianceMessages.collectAsStateWithLifecycle()
@@ -181,8 +184,7 @@ fun ChatScreen(
                         Text(room.name, color = ChatGold, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
                         Text(room.members.joinToString(", ") { it.username }, color = Color(0xFFB0A898), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    SmallAction("＋ Add") { sheet = "ADD_MEMBERS" }
-                    Spacer(Modifier.width(6.dp))
+                    if (!room.direct) { SmallAction("＋ Add") { sheet = "ADD_MEMBERS" }; Spacer(Modifier.width(6.dp)) }
                     SmallAction("Leave") { viewModel.leaveChatRoom(room.id); roomId = null }
                 }
             }
@@ -272,9 +274,26 @@ private fun stamp(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefau
 @Composable
 private fun MessageList(lines: List<ChatLine>, myUid: String, onViewProfile: (String) -> Unit) {
     val state = rememberLazyListState()
-    LaunchedEffect(lines.size) { if (lines.isNotEmpty()) state.scrollToItem(lines.size - 1) }
+    // part 148: always land on the newest line. The list holds a top spacer, day pills and a bottom spacer as well,
+    // so scroll to its real last item; follow new lines unless the reader has scrolled up into the history.
+    val lastId = lines.lastOrNull()?.id
+    val itemCount = 2 + lines.size + lines.indices.count { i -> i == 0 || day(lines[i - 1].atMs) != day(lines[i].atMs) }
+    var landed by remember { mutableStateOf(false) }
+    var unseen by remember { mutableStateOf(0) }
+    LaunchedEffect(lastId) {
+        if (lines.isEmpty()) { landed = false; unseen = 0; return@LaunchedEffect }
+        val lastVisible = state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+        val nearBottom = lastVisible >= state.layoutInfo.totalItemsCount - 4
+        if (!landed || nearBottom || lines.last().senderId == myUid) {
+            state.scrollToItem(itemCount - 1); landed = true; unseen = 0
+        } else unseen++
+    }
+    // part 148: everyone's chosen portrait, for every line on screen
+    val senders = remember(lines) { lines.mapNotNull { it.senderId }.toSet() }
+    LaunchedEffect(senders) { com.example.data.ChatAvatars.ensure(senders) }
     // part 143: the newest admin announcement of the last day stays pinned at the top
     val pinned = lines.lastOrNull { it.announce && System.currentTimeMillis() - it.atMs < 24L * 3600_000L }
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
     if (pinned != null) AnnouncementCard(pinned, pinnedTop = true)
     LazyColumn(state = state, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -290,6 +309,14 @@ private fun MessageList(lines: List<ChatLine>, myUid: String, onViewProfile: (St
             }
         }
         item { Spacer(Modifier.size(6.dp)) }
+    }
+    }
+    if (unseen > 0) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        val scope = rememberCoroutineScope()
+        Text("↓ $unseen new", color = Color(0xFF2A1A08), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF1D58A))
+                .clickable { scope.launch { state.animateScrollToItem(itemCount - 1) }; unseen = 0 }
+                .padding(horizontal = 14.dp, vertical = 6.dp).testTag("chat_new_lines"))
     }
     }
 }
@@ -345,6 +372,14 @@ private fun NineSlice(res: Int, l: Int, t: Int, r: Int, b: Int, border: androidx
     }
 }
 
+/** A chat line with the sender's Decorate frame and bubble, for chats outside this screen (part 147). */
+@Composable
+internal fun DecoratedChatLine(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Unit = {}) = ChatBubble(l, mine, onViewProfile)
+
+/** True when a line carries a decorated frame or bubble that the plain chat looks would drop. */
+internal fun hasChatDecor(frame: String?, bubble: String?): Boolean =
+    bubble == "ADMIN_CROWN" || com.example.data.Decor.bubbleArt(bubble) != null || com.example.data.Decor.frameArt(frame) != null
+
 @Composable
 private fun ChatBubble(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
@@ -373,11 +408,15 @@ private fun ChatBubble(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Un
 @Composable
 private fun Avatar(l: ChatLine, onViewProfile: (String) -> Unit) {
     val art = com.example.data.Decor.frameArt(l.frame)
+    // part 148: the lord's current portrait (their chosen photo), not just what the line was written with
+    val faces by com.example.data.ChatAvatars.faces.collectAsStateWithLifecycle()
+    val face = l.senderId?.let { faces[it] }
+    val avatar = face?.avatar ?: l.avatar
     Box(Modifier.size(46.dp)) {
         Box(Modifier.fillMaxSize().clip(CircleShape).clickable(enabled = l.senderId != null) { l.senderId?.let(onViewProfile) }) {
             // part 137: the gold-ringed shield medallion for lords without a portrait
-            if (l.avatar.startsWith("crest")) Image(painterResource(R.drawable.chat_avatar), l.name, modifier = Modifier.fillMaxSize())
-            else LordAvatar(avatar = l.avatar, avatarUrl = null, size = 46.dp)
+            if (avatar.startsWith("crest")) Image(painterResource(R.drawable.chat_avatar), l.name, modifier = Modifier.fillMaxSize())
+            else LordAvatar(avatar = avatar, avatarUrl = face?.url, size = 46.dp)
             // part 142: the sender's Decorate frame
             if (art == null) frameBrush(l.frame)?.let { b -> Box(Modifier.fillMaxSize().border(BorderStroke(4.dp, b), CircleShape)) }
         }
@@ -442,7 +481,7 @@ private fun RoomList(rooms: List<ChatRoom>, onOpen: (ChatRoom) -> Unit, onCreate
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(Color(0x22000000)).clickable { onOpen(r) }.padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("⛺", fontSize = 28.sp)
+                Text(if (r.direct) "✉" else "⛺", fontSize = 28.sp)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(r.name, color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)

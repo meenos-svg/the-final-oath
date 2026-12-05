@@ -425,7 +425,10 @@ data class AllianceMessage(
     val body: String = "",
     val messageType: String = "CHAT",
     val memberUids: List<String> = emptyList(),
-    @ServerTimestamp val createdAt: Timestamp? = null
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    /** The sender's Decorate frame and chat bubble (part 146), or null. */
+    val senderFrame: String? = null,
+    val senderBubble: String? = null
 ) {
     fun toCreateMap(): Map<String, Any> = mapOf(
         "allianceId" to allianceId,

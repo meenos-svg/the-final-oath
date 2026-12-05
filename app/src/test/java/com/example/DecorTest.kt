@@ -74,4 +74,12 @@ class DecorTest {
         // never jumps by more than one frame
         seq.zipWithNext().forEach { (a, b) -> assertTrue(kotlin.math.abs(a - b) <= 1) }
     }
+
+    @Test fun animFramesStepOnRealClockTimes() {
+        val spec = com.example.data.AnimSpec(cols = 8, frames = 64, fps = 12f, pingPong = false)
+        val t0 = 1_796_500_000_000L   // an epoch time in late 2026
+        val seq = (0 until 30).map { spec.index(t0 + it * 1000L / 12 + 40) }
+        assertEquals(30, seq.toSet().size)   // a new frame every 1/12 s
+        seq.zipWithNext().forEach { (a, b) -> assertEquals((a + 1) % 64, b) }
+    }
 }
