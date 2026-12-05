@@ -35,7 +35,8 @@ object Admin {
     val DECORS = listOf("WYRMSCALE" to "Wyrmscale frame", "MOONLIT_SILVER" to "Moonlit Silver frame", "PEARL_CROWN" to "Pearl Crown frame",
         "EMBER_DRAGON" to "Ember Dragon frame", "PHANTOM_RIDERS" to "Phantom Riders march", "BANNER_GUARD" to "Banner Guard march",
         "BONE_LEGION" to "Bone Legion march", "RISE_CITADEL" to "Rise of the Citadel castle", "OBSIDIAN_BASTION" to "Obsidian Bastion castle",
-        "FROST_CITADEL" to "Frost Citadel castle", "EMBER_WINGS" to "Ember Wings", "SILVER_SERAPH" to "Silver Seraph wings")
+        "FROST_CITADEL" to "Frost Citadel castle", "EMBER_WINGS" to "Ember Wings", "SILVER_SERAPH" to "Silver Seraph wings",
+        "BULL_KEEP" to "Bullishness castle", "BULL_WINGS" to "Bullishness wings", "BULL_FRAME" to "Bullishness frame", "BULL_BUBBLE" to "Bullishness bubble")
 
     private fun JsonElement?.str(): String = (this as? JsonPrimitive)?.takeUnless { it is JsonNull }?.contentOrNull.orEmpty()
     private fun JsonElement?.num(): Double = (this as? JsonPrimitive)?.doubleOrNull ?: 0.0

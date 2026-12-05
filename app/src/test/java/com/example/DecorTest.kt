@@ -52,4 +52,26 @@ class DecorTest {
         assertEquals("Troop defense", Decor.statName("def"))
         assertEquals(5, DecorKind.entries.size)
     }
+
+    @Test fun bullishnessArt() {
+        assertEquals("skin_bull", Decor.castleSprite("BULL_KEEP"))
+        assertEquals("wings_bull", Decor.wingsSprite("BULL_WINGS"))
+        assertEquals("frame_bull", Decor.frameArt("BULL_FRAME"))
+        assertEquals("bubble_bull", Decor.bubbleArt("BULL_BUBBLE"))
+        assertNull(Decor.frameArt("WYRMSCALE"))
+        listOf("skin_bull", "wings_bull", "frame_bull", "bubble_bull").forEach { assertTrue(Decor.ANIMS.containsKey(it)) }
+    }
+
+    @Test fun animFrames() {
+        val loop = com.example.data.AnimSpec(cols = 8, frames = 64, fps = 12f, pingPong = false)
+        assertEquals(0, loop.index(0))
+        assertEquals(12, loop.index(1000))
+        assertEquals(0, loop.index(64_000L / 12 + 1))          // wraps straight back after the last frame
+        assertEquals(8, loop.rows)
+        val pp = com.example.data.AnimSpec(cols = 6, frames = 18, fps = 12f, pingPong = true)
+        val seq = (0 until 40).map { pp.index((it * 1000L + 500) / 12) }
+        assertEquals(17, seq[17]); assertEquals(16, seq[18]); assertEquals(0, seq[34]); assertEquals(1, seq[35])
+        // never jumps by more than one frame
+        seq.zipWithNext().forEach { (a, b) -> assertTrue(kotlin.math.abs(a - b) <= 1) }
+    }
 }

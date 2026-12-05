@@ -109,8 +109,9 @@ fun DrawScope.drawTeleportGhost(frame: RealmFrame, g: TeleportGhost, px: Float, 
     }
     val cx = footCx(g.gx, g.gy, g.n); val cy = footCy(g.gx, g.gy, g.n)
     val art = g.sprite?.let { frame.sprites[it] } ?: return
-    val dw = g.spriteW; val dh = dw * art.height / art.width
-    drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset((cx - dw / 2).toInt(), (cy - dh * g.anchorY).toInt()),
+    val (src, srcSize) = DecorAnimArt.cell(g.sprite, art, 0L)
+    val dw = g.spriteW; val dh = dw * srcSize.height / srcSize.width
+    drawImage(art, src, srcSize, IntOffset((cx - dw / 2).toInt(), (cy - dh * g.anchorY).toInt()),
         IntSize(dw.toInt(), dh.toInt()), alpha = 0.55f, filterQuality = FilterQuality.Low)
 }
 
@@ -236,7 +237,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                 if (gx + n < x0 || gx > x1 || gy + n < y0 || gy > y1) continue
                 val v = vis[i]
                 val art = v.sprite?.let { frame.sprites[it] }
-                if (art != null) { drawEntitySprite(painter, art, scene.kinds[i], gx, gy, n, v, pulse, v.wings?.let { frame.sprites[it] }); continue }
+                if (art != null) { drawEntitySprite(painter, art, scene.kinds[i], gx, gy, n, v, pulse, v.wings?.let { frame.sprites[it] }, nowMs); continue }
                 when (scene.kinds[i]) {
                     EntityKind.RESOURCE -> drawIsoMine(p, gx, gy, v.main, v.has(EntityVisual.DEPLETED))
                     EntityKind.MONSTER -> drawIsoMonster(p, gx, gy, v.main, bob)
@@ -373,7 +374,7 @@ fun pickEntity(frame: RealmFrame, camera: IsoCamera, w: Float, h: Float, density
  * centre, and the touches that say whose it is (your ring, an ally ring, a shield, a pennant, a siege glow).
  */
 fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: EntityKind, gx: Int, gy: Int, n: Int, v: EntityVisual, pulse: Float,
-                               wings: ImageBitmap? = null) {
+                               wings: ImageBitmap? = null, nowMs: Long = 0L) {
     val cx = footCx(gx, gy, n); val cy = footCy(gx, gy, n)
     val r = n * ISO_MAP_CONFIG.HALF_W
     if (v.has(EntityVisual.MINE)) drawIsoRing(cx, cy, r * 1.25f, Color(0x55F2C14E))
@@ -388,11 +389,15 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
         drawIsoRing(cx, cy, r * (1.35f + 0.06f * pulse), a.copy(alpha = 0.18f))
         drawIsoRing(cx, cy, r * (1.35f + 0.06f * pulse), a.copy(alpha = 0.85f - 0.35f * pulse), 4f)
     }
-    val dw = v.spriteW; val dh = dw * art.height / art.width
+    val (src, srcSize) = DecorAnimArt.cell(v.sprite, art, nowMs)   // part 144: animated skins show one frame of their sheet
+    val dw = v.spriteW; val dh = dw * srcSize.height / srcSize.width
     val left = cx - dw / 2; val top = cy - dh * v.anchorY
     val alpha = when { v.has(EntityVisual.LOCKED) -> 0.6f; v.has(EntityVisual.ARRIVING) -> 0.55f; else -> 1f }
-    if (wings != null) drawFlappingWings(wings, cx, top, dw, dh, pulse, alpha)   // part 142 / 144
-    drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset(left.toInt(), top.toInt()), IntSize(dw.toInt(), dh.toInt()),
+    if (wings != null) {
+        if (com.example.data.Decor.ANIMS.containsKey(v.wings ?: "")) drawAnimatedWings(wings, DecorAnimArt.cell(v.wings, wings, nowMs), cx, top, dw, dh, alpha)
+        else drawFlappingWings(wings, cx, top, dw, dh, pulse, alpha)   // part 142 / 144
+    }
+    drawImage(art, src, srcSize, IntOffset(left.toInt(), top.toInt()), IntSize(dw.toInt(), dh.toInt()),
         alpha = alpha, filterQuality = FilterQuality.Low)
     when (kind) {
         EntityKind.CITY, EntityKind.FORTRESS, EntityKind.CAMP ->
@@ -405,6 +410,22 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
         drawOval(Color(0x3363B8FF), Offset(cx - sr, cy - sr * 1.15f), Size(sr * 2f, sr * 1.45f))
         drawOval(Color(0xAA9AD4FF), Offset(cx - sr, cy - sr * 1.15f), Size(sr * 2f, sr * 1.45f), style = Stroke(4f))
     }
+}
+
+/**
+ * Animated wings (part 144): the frame's left half hangs off the castle's left side and its right half off the right;
+ * the art flaps on its own, so nothing is rotated.
+ */
+fun DrawScope.drawAnimatedWings(wings: ImageBitmap, cell: Pair<IntOffset, IntSize>, cx: Float, top: Float, dw: Float, dh: Float, alpha: Float) {
+    val (src, sz) = cell
+    val ww = dw * 1.9f; val wh = ww * sz.height / sz.width; val half = ww / 2f
+    val srcHalf = sz.width / 2
+    val gap = dw * 0.22f
+    val wingTop = top + dh * 0.40f - wh * 0.62f
+    drawImage(wings, src, IntSize(srcHalf, sz.height), IntOffset((cx - gap - half).toInt(), wingTop.toInt()), IntSize(half.toInt(), wh.toInt()),
+        alpha = alpha, filterQuality = FilterQuality.Low)
+    drawImage(wings, IntOffset(src.x + srcHalf, src.y), IntSize(sz.width - srcHalf, sz.height), IntOffset((cx + gap).toInt(), wingTop.toInt()),
+        IntSize(half.toInt(), wh.toInt()), alpha = alpha, filterQuality = FilterQuality.Low)
 }
 
 /**

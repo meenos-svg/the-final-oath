@@ -52,6 +52,17 @@ data class DecorItem(
     )
 }
 
+/** A sheet of animation frames, [cols] per row. Ping-pong plays forward then back, so it never jumps to the start. */
+data class AnimSpec(val cols: Int, val frames: Int, val fps: Float, val pingPong: Boolean) {
+    val rows: Int get() = (frames + cols - 1) / cols
+    fun index(ms: Long): Int {
+        if (frames <= 1) return 0
+        val cycle = if (pingPong) frames * 2 - 2 else frames
+        val i = (((ms.coerceAtLeast(0L) * fps) / 1000f).toLong() % cycle).toInt()
+        return if (i < frames) i else cycle - i
+    }
+}
+
 data class DecorState(
     val items: List<DecorItem> = emptyList(),
     val score: Long = 0,
@@ -84,6 +95,7 @@ object Decor {
         "RISE_CITADEL" -> "skin_rise"
         "OBSIDIAN_BASTION" -> "skin_obsidian"
         "FROST_CITADEL" -> "skin_frost"
+        "BULL_KEEP" -> "skin_bull"
         else -> null
     }
 
@@ -91,6 +103,7 @@ object Decor {
     fun wingsSprite(key: String?): String? = when (key) {
         "EMBER_WINGS" -> "wings_ember"
         "SILVER_SERAPH" -> "wings_seraph"
+        "BULL_WINGS" -> "wings_bull"
         else -> null
     }
 
@@ -99,10 +112,28 @@ object Decor {
         "RISE_CITADEL" -> 0xFFF2C14E
         "OBSIDIAN_BASTION" -> 0xFFE0402A
         "FROST_CITADEL" -> 0xFF6FE3FF
+        "BULL_KEEP" -> 0xFFFF6A1E
         else -> null
     }
 
     val MAP_SPRITES = listOf("skin_rise", "skin_obsidian", "skin_frost", "wings_ember", "wings_seraph")
+
+    /** Animated art (assets/decoranim/<name>.webp): a grid of frames, loaded only when someone shows it. */
+    val ANIMS = mapOf(
+        "skin_bull" to AnimSpec(cols = 8, frames = 64, fps = 12f, pingPong = false),
+        "wings_bull" to AnimSpec(cols = 6, frames = 18, fps = 12f, pingPong = true),
+        "frame_bull" to AnimSpec(cols = 8, frames = 65, fps = 12f, pingPong = false),
+        "bubble_bull" to AnimSpec(cols = 5, frames = 50, fps = 12f, pingPong = false)
+    )
+
+    /** Animated chat frame art for a frame key, or null for the drawn rings. */
+    fun frameArt(key: String?): String? = if (key == "BULL_FRAME") "frame_bull" else null
+
+    /** Animated chat bubble art for a bubble key, or null. */
+    fun bubbleArt(key: String?): String? = if (key == "BULL_BUBBLE") "bubble_bull" else null
+
+    /** The Bullishness set, given out from the Admin panel (part 144). */
+    val BULLISHNESS = listOf("BULL_KEEP", "BULL_WINGS", "BULL_FRAME", "BULL_BUBBLE")
 
     fun bonusText(stat: String, pct: Int): String = "${statName(stat)} ${if (pct >= 0) "+" else ""}$pct%"
 

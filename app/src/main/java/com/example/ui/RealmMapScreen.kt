@@ -337,7 +337,16 @@ fun RealmMapScreen(
     // Smooth movement: the game clock ticks once a second, so armies would hop. While anything is on the
     // move, redraw every frame and add the time since the last tick (same server-synced clock, just finer).
     // part 144: wings flap, so a realm with winged castles also redraws every frame
-    val moving = activeMarches.isNotEmpty() || scoutRuns.isNotEmpty() || kingdoms.any { it.wings.isNotBlank() }
+    // part 144: animated castle skins (Bullishness) too
+    val moving = activeMarches.isNotEmpty() || scoutRuns.isNotEmpty() || kingdoms.any { it.wings.isNotBlank() } ||
+        kingdoms.any { com.example.data.Decor.ANIMS.containsKey(com.example.data.Decor.castleSprite(it.castleSkin) ?: "") }
+    // part 144: animated sheets are big, so they load only when a castle on this realm shows one
+    val animNames = kingdoms.flatMap { listOfNotNull(com.example.data.Decor.castleSprite(it.castleSkin), com.example.data.Decor.wingsSprite(it.wings)) }
+        .filter { com.example.data.Decor.ANIMS.containsKey(it) }.toSet()
+    val animCtx = LocalContext.current.applicationContext
+    val animArt by produceState<Map<String, ImageBitmap>>(initialValue = emptyMap(), animNames) {
+        value = animNames.mapNotNull { n -> DecorAnimArt.load(animCtx, n)?.let { n to it } }.toMap()
+    }
     val tickWall = remember(nowEpochMs) { System.currentTimeMillis() }
     var frameWall by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(moving) {
@@ -740,7 +749,7 @@ fun RealmMapScreen(
         }
         val pickedIndex = if (demo != null) debugPicked else (ringTarget ?: selectedTarget)?.let { t -> sceneData.targets.indexOf(t) } ?: -1
         val frame = grid?.let {
-            RealmFrame(it, ground, chunkCache, decals, mapArt?.decals ?: emptyArray(), mapArt?.sprites ?: emptyMap(), sceneData.scene, sceneData.visuals, territoryData?.first, territoryData?.second ?: emptyArray(),
+            RealmFrame(it, ground, chunkCache, decals, mapArt?.decals ?: emptyArray(), (mapArt?.sprites ?: emptyMap()) + animArt, sceneData.scene, sceneData.visuals, territoryData?.first, territoryData?.second ?: emptyArray(),
                 marchVisuals, pickedIndex, ghost)
         }
         Canvas(
