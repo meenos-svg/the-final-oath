@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `149` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `151` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -144,3 +144,5 @@ throwaway project, never on the live game.
 | 147 | **Private chats**: `chat_rooms.direct_key` (one room per pair of lords); `open_direct_chat(p_other, p_subject)` opens or reopens it (blocks respected, nobody else can be added); `my_chat_rooms` names a direct chat after the other lord and flags `direct` |
 | 148 | `chat_avatars(p_ids)`: the current portrait (`avatar`, `avatar_url`) of up to 200 lords, so chat shows each lord's chosen photo next to their lines |
 | 149 | Lockdown: signed-out callers (anon key) can only run the Discord bot lookups; every other SECURITY DEFINER function in public loses EXECUTE for `anon` / PUBLIC and keeps it for signed-in players |
+| 150 | Tidy-up from the Supabase advisor: read rules use `(select auth.uid())` (checked once per query, not per row); plpgsql and volatile SQL functions get `search_path = public, extensions`. Small immutable/stable SQL helpers keep no fixed path so Postgres can still inline them |
+| 151 | Private chats as Mail threads: `open_direct_chat_by_name`; a line in a private chat brings both lords back into it (unread) and is refused if either blocked the other (`cf_direct_chat_line` trigger); `my_chat_rooms` members carry `frame` and `tag` |
