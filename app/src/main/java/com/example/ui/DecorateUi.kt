@@ -89,9 +89,18 @@ fun DecorateScreen(
             val picked = list.firstOrNull { it.key == pickedKey } ?: state.equipped(tab) ?: list.firstOrNull()
 
             // ---- preview
-            Box(Modifier.fillMaxWidth().height(230.dp).background(Brush.verticalGradient(listOf(Color(0xFF2C3A24), Color(0xFF1A2216)))),
+            Box(Modifier.fillMaxWidth().height(300.dp).background(Brush.verticalGradient(listOf(Color(0xFF2C3A24), Color(0xFF1A2216)))),
                 contentAlignment = Alignment.Center) {
-                if (picked != null) DecorPreview(picked, empire, castleKey = state.equipped(DecorKind.CASTLE)?.key)
+                // part 144: the whole look (castle with wings, portrait with frame, a chat line) with the picked piece swapped in;
+                // a piece from a set (Bullishness) shows the full set
+                if (picked != null && picked.kind != DecorKind.MARCH) {
+                    val set = Decor.setOf(picked.key)
+                    fun keyFor(k: DecorKind): String? =
+                        set?.firstOrNull { s -> state.items.any { it.key == s && it.kind == k } }
+                            ?: if (picked.kind == k) picked.key else state.equipped(k)?.key
+                    LookPreview(keyFor(DecorKind.CASTLE), keyFor(DecorKind.WINGS), keyFor(DecorKind.FRAME), keyFor(DecorKind.BUBBLE), empire,
+                        setName = if (set != null) "Bullishness set" else null)
+                } else if (picked != null) DecorPreview(picked, empire, castleKey = state.equipped(DecorKind.CASTLE)?.key)
                 Text(tab.shows, color = DDim, fontSize = 11.sp,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(6.dp).background(Color(0xB3101114), RoundedCornerShape(8.dp))
                         .padding(horizontal = 8.dp, vertical = 2.dp))
@@ -180,6 +189,63 @@ private fun DecorPreview(item: DecorItem, empire: PlayerEmpire, castleKey: Strin
                 Text(item.kind.icon, fontSize = 54.sp)
             }
             if (!item.isDefault) Text("Painted art coming soon", color = DDim, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+        }
+    }
+}
+
+/** The full look: castle and wings as the realm map draws them, then a chat line with the frame and bubble. */
+@Composable
+private fun LookPreview(castleKey: String?, wingsKey: String?, frameKey: String?, bubbleKey: String?, empire: PlayerEmpire, setName: String?) {
+    val castleName = Decor.castleSprite(castleKey) ?: "castle3"
+    val wingsName = Decor.wingsSprite(wingsKey)
+    val castleImg = if (Decor.ANIMS.containsKey(castleName)) rememberDecorAnim(castleName) else mapSprite(castleName)
+    val wingsImg = when { wingsName == null -> null; Decor.ANIMS.containsKey(wingsName) -> rememberDecorAnim(wingsName); else -> mapSprite(wingsName) }
+    val ms = rememberAnimClock()
+    val aura = Decor.skinAura(castleKey)
+    Column(Modifier.fillMaxSize().padding(top = 6.dp, bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (setName != null) Text(setName, color = DGold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().weight(1f).testTag("decor_look_castle")) {
+            val img = castleImg ?: return@Canvas
+            val (src, sz) = DecorAnimArt.cell(castleName, img, ms)
+            val dw = size.height * 0.95f * sz.width / sz.height
+            val dh = dw * sz.height / sz.width
+            val cx = size.width / 2f; val top = size.height - dh
+            aura?.let { a ->
+                val c = Color(a); val pulse = (ms % 1600L) / 1600f
+                drawOval(c.copy(alpha = 0.18f), androidx.compose.ui.geometry.Offset(cx - dw * 0.5f, size.height - dh * 0.28f),
+                    androidx.compose.ui.geometry.Size(dw, dh * 0.3f))
+                drawOval(c.copy(alpha = 0.85f - 0.35f * pulse), androidx.compose.ui.geometry.Offset(cx - dw * 0.5f, size.height - dh * 0.28f),
+                    androidx.compose.ui.geometry.Size(dw, dh * 0.3f), style = androidx.compose.ui.graphics.drawscope.Stroke(3f))
+            }
+            wingsImg?.let { w ->
+                if (Decor.ANIMS.containsKey(wingsName ?: "")) drawAnimatedWings(w, DecorAnimArt.cell(wingsName, w, ms), cx, top, dw, dh, 1f)
+                else drawFlappingWings(w, cx, top, dw, dh, (ms % 1600L) / 1600f, 1f)
+            }
+            drawImage(img, src, sz, androidx.compose.ui.unit.IntOffset((cx - dw / 2).toInt(), top.toInt()),
+                androidx.compose.ui.unit.IntSize(dw.toInt(), dh.toInt()), filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium)
+        }
+        Row(Modifier.padding(top = 10.dp, start = 16.dp, end = 16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(46.dp)) {
+                Box(Modifier.size(46.dp).clip(CircleShape)) { LordAvatar(avatar = empire.avatar, avatarUrl = empire.avatarUrl, size = 46.dp) }
+                val art = Decor.frameArt(frameKey)
+                if (art != null) AnimatedFrameOverlay(art, 40.dp)
+                else frameBrush(frameKey)?.let { b -> Box(Modifier.size(46.dp).border(BorderStroke(4.dp, b), CircleShape)) }
+            }
+            Spacer(Modifier.size(12.dp))
+            val bubbleArt = Decor.bubbleArt(bubbleKey)
+            val line = "For the realm!"
+            if (bubbleArt != null) Box(Modifier.widthIn(min = 150.dp, max = 240.dp)) {
+                AnimatedSliceBubble(bubbleArt, BULL_BUBBLE_XS, BULL_BUBBLE_YS, BULL_BUBBLE_SCALE, Modifier.matchParentSize())
+                Text(line, color = Color(0xFFFFEBD2), fontSize = 15.sp, modifier = Modifier.padding(start = 19.dp, end = 21.dp, top = 19.dp, bottom = 16.dp))
+            } else if (bubbleKey == "ADMIN_CROWN") {
+                Text(line, color = Color(0xFFFFF4DC), fontSize = 15.sp, modifier = Modifier
+                    .background(Brush.verticalGradient(listOf(Color(0xFF6A1818), Color(0xFF3A0C0C))), RoundedCornerShape(12.dp))
+                    .border(BorderStroke(2.dp, Color(0xFFF2C14E)), RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 10.dp))
+            } else {
+                Text(line, color = Color(0xFF2A2218), fontSize = 15.sp, modifier = Modifier
+                    .background(Color(0xFFEDE3C8), RoundedCornerShape(12.dp))
+                    .border(BorderStroke(1.5.dp, Color(0xFF8A6A3A)), RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 10.dp))
+            }
         }
     }
 }

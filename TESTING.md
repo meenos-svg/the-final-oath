@@ -1299,3 +1299,8 @@ Most need a second Google account (a friend or a second phone).
 6. Bubble: Use it and post a short and a long message. The bubble stretches to fit; corners, the bull head and the tail keep their shape. Your own message is mirrored.
 7. Someone without the pieces sees your castle, wings, frame and bubble the same way.
 
+## Admin set gift and full-look preview (SQL 145, app + SQL)
+1. Admin panel → Give → Decoration: the choices wrap onto several lines, with "★ Bullishness set (all 4)" first. Send it to a lord: one mail, and all four pieces unlock.
+2. Decorate → tap any Bullishness piece (Castle, Wings, Frames or Bubbles tab). The preview shows "Bullishness set": the animated castle with its wings, and below it your portrait in the flaming frame next to a chat line in the Bullishness bubble.
+3. Tap another piece (for example Frost Citadel). The preview shows that piece with the rest of what you're wearing.
+
