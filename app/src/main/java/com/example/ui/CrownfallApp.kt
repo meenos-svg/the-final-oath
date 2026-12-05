@@ -746,6 +746,7 @@ fun CrownfallMainShell(
                                         onBuildMine = viewModel::buildAllianceMine,
                                         onRallyBoss = viewModel::rallyBoss,
                                         onLaunchRally = viewModel::launchAllianceRally,
+                                        onLaunchRallyTimed = { a, b, c, d, e, f, w -> viewModel.launchAllianceRally(a, b, c, d, e, f, w) },
                                         strongholds = strongholds,
                                         pactAllianceIds = pacts.filter { it.status == "ACTIVE" }
                                             .map { it.otherAllianceId }.toSet(),
@@ -835,6 +836,10 @@ fun CrownfallMainShell(
                                         onToggleOfficer = viewModel::toggleOfficer,
                                         onTransferLeadership = viewModel::transferLeadership,
                                         onKickMember = viewModel::kickMember,
+                                        rallyActions = RallyActions(emp, eta = { viewModel.rallyJoinEta(it) },
+                                            send = { r, t, done -> viewModel.joinRallyWith(r, t, done) },
+                                            kick = { r, uid -> viewModel.kickRallyJoiner(r, uid) },
+                                            filter = { r, c, t -> viewModel.setRallyFilter(r, c, t) }),
                                         pacts = pacts,
                                         ownStronghold = strongholds.firstOrNull {
                                             emp.allianceId.isNotBlank() && it.allianceId == emp.allianceId

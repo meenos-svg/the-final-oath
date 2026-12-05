@@ -1,5 +1,24 @@
 package com.example.data
 
+/** One lord in a rally (part 154): when they reach the leader's castle (0 = there), and their troops by class. */
+data class RallyJoiner(val playerId: String, val name: String, val power: Long, val arrivesAtMs: Long, val troops: Map<String, Long>) {
+    fun arrived(nowMs: Long) = arrivesAtMs <= nowMs
+    val units: Long get() = troops.values.sum()
+
+    companion object {
+        val CLASSES = listOf("infantry", "cavalry", "archers", "mages", "siege", "pikemen")
+        fun troopsOf(o: kotlinx.serialization.json.JsonObject?): Map<String, Long> = CLASSES.mapNotNull { k ->
+            ((o?.get(k) as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull()?.toLong() ?: 0L).takeIf { it > 0 }?.let { k to it }
+        }.toMap()
+    }
+}
+
+/** Before joining a rally (part 154): march time to the leader vs muster time left, room left, march cap, shield up. */
+data class RallyEta(val etaSecs: Long, val leftSecs: Long, val room: Long, val marchCap: Long, val shield: Boolean) {
+    val late: Boolean get() = etaSecs > leftSecs
+    fun maxSend(home: Long) = minOf(home, marchCap.takeIf { it > 0 } ?: home, room.takeIf { it > 0 } ?: 0L)
+}
+
 /** What a live rally card in alliance chat offers right now (part 153). */
 enum class RallyAction { JOIN, JOINED, FULL, LEADER, MARCHING, REPORT, ENDED }
 
@@ -13,7 +32,12 @@ data class RallyCardState(
     val pooled: Long,
     val cap: Long,
     /** "Cavalry only • T3+", or null when anyone may join. */
-    val filter: String?
+    val filter: String?,
+    /** Part 154: joiners still on the road to the leader, and when you get there (0 = there / not in it). */
+    val enRoute: Int = 0,
+    val myArrivalMs: Long = 0,
+    /** You joined but won't reach the leader before the rally marches. */
+    val late: Boolean = false
 )
 
 object RallyCards {
@@ -31,7 +55,7 @@ object RallyCards {
         return parts.joinToString(" • ").ifBlank { null }
     }
 
-    private fun clock(ms: Long): String {
+    fun clock(ms: Long): String {
         val s = (ms.coerceAtLeast(0) + 999) / 1000
         return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%02d:%02d".format(s / 60, s % 60)
     }
@@ -40,8 +64,12 @@ object RallyCards {
     fun state(r: AllianceRally?, myUid: String, nowMs: Long): RallyCardState {
         if (r == null) return RallyCardState(RallyAction.ENDED, "Rally over", false, 0, 0, 0, 0, null)
         val joiners = (r.participantUids.size - 1).coerceAtLeast(0)
+        val mine = r.joiners.firstOrNull { it.playerId == myUid && it.playerId != r.leaderUid }
         val base = RallyCardState(RallyAction.ENDED, "", isPvp(r.targetType), joiners, r.maxJoiners, r.pooledUnits, r.troopCap,
-            filterText(r.allowedClasses, r.minTier))
+            filterText(r.allowedClasses, r.minTier),
+            enRoute = r.joiners.count { it.playerId != r.leaderUid && !it.arrived(nowMs) },
+            myArrivalMs = mine?.arrivesAtMs?.takeIf { it > nowMs } ?: 0L,
+            late = r.status == "GATHERING" && mine != null && mine.arrivesAtMs > r.launchAtEpochMs)
         return when (r.status) {
             "GATHERING" -> {
                 val left = r.launchAtEpochMs - nowMs

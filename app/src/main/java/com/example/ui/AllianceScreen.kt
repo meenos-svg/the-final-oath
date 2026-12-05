@@ -131,7 +131,9 @@ fun AllianceScreen(
     onApply: (Alliance, String) -> Unit = { _, _ -> },
     onCancelApplication: (AllianceApplication) -> Unit = {},
     onRespondApplication: (AllianceApplication, Boolean) -> Unit = { _, _ -> },
-    onLoadLeaderboard: suspend (String?) -> List<LeaderboardAlliance> = { emptyList() }
+    onLoadLeaderboard: suspend (String?) -> List<LeaderboardAlliance> = { emptyList() },
+    /** Part 154: rally join sheet and War Hall controls. */
+    rallyActions: RallyActions? = null
 ) {
     if (currentAlliance == null) {
         AllianceDirectoryView(
@@ -187,11 +189,12 @@ fun AllianceScreen(
                             messages = messages, currentUserId = empire.userId, onSendMessage = onSendMessage,
                             members = members, overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,
                             onEditAnnouncement = { showAnnouncement = true },
-                            rallies = rallies, onJoinRally = onJoinRally
+                            rallies = rallies, onJoinRally = onJoinRally, rallyActions = rallyActions
                         )
                         AlliancePage.WAR -> AllianceRalliesPanel(
                             empire = empire, rallies = rallies, nowEpochMs = nowEpochMs,
-                            onLaunchQuickRally = onLaunchQuickRally, onJoinRally = onJoinRally, onResolveRally = onResolveRally
+                            onLaunchQuickRally = onLaunchQuickRally, onJoinRally = onJoinRally, onResolveRally = onResolveRally,
+                            rallyActions = rallyActions
                         )
                         AlliancePage.TECH -> AllianceAidAndTechPanel(
                             empire = empire, alliance = currentAlliance, aidRequests = aidRequests,

@@ -41,4 +41,23 @@ class RallyCardsTest {
         assertEquals("Cavalry / Ranged only • T3+", RallyCards.filterText(listOf("cavalry", "archers"), 3))
         assertEquals(null, RallyCards.filterText(emptyList(), 0))
     }
+
+    @Test fun marchToLeaderAndLateWarning() {
+        val r = rally(joined = listOf("lead", "me", "b")).copy(joiners = listOf(
+            com.example.data.RallyJoiner("lead", "Bull", 500, 0, mapOf("infantry" to 100L)),
+            com.example.data.RallyJoiner("me", "Me", 100, now + 300_000, mapOf("cavalry" to 50L)),   // after the 272 s muster
+            com.example.data.RallyJoiner("b", "B", 100, now - 1, mapOf("siege" to 5L))))
+        val s = RallyCards.state(r, "me", now)
+        assertEquals(RallyAction.JOINED, s.action)
+        assertEquals(1, s.enRoute); assertTrue(s.late); assertEquals(now + 300_000, s.myArrivalMs)
+        assertEquals(false, RallyCards.state(r, "b", now).late)
+    }
+
+    @Test fun joinLimits() {
+        val e = com.example.data.RallyEta(etaSecs = 400, leftSecs = 272, room = 3000, marchCap = 5000, shield = true)
+        assertTrue(e.late)
+        assertEquals(3000, e.maxSend(10_000))
+        assertEquals(800, e.maxSend(800))
+        assertEquals(0, e.copy(room = 0).maxSend(800))
+    }
 }

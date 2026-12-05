@@ -95,7 +95,10 @@ private data class InviteRow(
 private data class ParticipantRow(
     @SerialName("player_id") val playerId: String = "",
     val power: Long = 0,
-    val players: NameOnly? = null
+    val players: NameOnly? = null,
+    // part 154: their march to the leader, and what they sent
+    @SerialName("arrives_at") val arrivesAt: String? = null,
+    @SerialName("troops_json") val troops: kotlinx.serialization.json.JsonObject? = null
 )
 
 @Serializable
@@ -231,7 +234,7 @@ class AllianceRepository(
     fun observeRallies(allianceId: String, userId: String): Flow<List<AllianceRally>> = pollingFlow(TAG, 5_000L) {
         val cutoff = System.currentTimeMillis() - 15 * 60_000L
         client.from("rallies").select(
-            Columns.raw("*, leader:players!rallies_leader_id_fkey(username), rally_participants(player_id, power, players(username))")
+            Columns.raw("*, leader:players!rallies_leader_id_fkey(username), rally_participants(player_id, power, arrives_at, troops_json, players(username))")
         ) {
             filter {
                 eq("alliance_id", allianceId)
@@ -270,9 +273,42 @@ class AllianceRepository(
                     maxJoiners = r.maxJoiners ?: 0,
                     pooledUnits = r.pooledUnits,
                     allowedClasses = r.allowedClasses.orEmpty(),
-                    minTier = r.minTier ?: 0
+                    minTier = r.minTier ?: 0,
+                    joiners = r.participants.map { pr ->
+                        RallyJoiner(pr.playerId, pr.players?.username.orEmpty(), pr.power, pr.arrivesAt.toEpochMs(), RallyJoiner.troopsOf(pr.troops))
+                    }
                 )
             }
+    }
+
+    /** Part 154: before joining, the march time to the leader, time left, room, march cap and shield. */
+    suspend fun rallyJoinEta(rallyId: String): Result<RallyEta> = supabaseResult {
+        val o = client.postgrest.rpc("rally_join_eta", buildJsonObject { put("p_rally", rallyId) }).decodeAs<kotlinx.serialization.json.JsonObject>()
+        fun n(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull()?.toLong() ?: 0L
+        RallyEta(n("eta_secs"), n("left_secs"), n("room"), n("march_cap"), (o["shield"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true")
+    }
+
+    /** Part 154: join with exactly these troops (class → count). */
+    suspend fun joinRallyWith(rallyId: String, troops: Map<String, Long>): Result<Unit> = supabaseResult {
+        rpc("join_rally", buildJsonObject {
+            put("p_rally", rallyId)
+            put("p_troops", buildJsonObject { troops.forEach { (k, v) -> if (v > 0) put(k, v) } })
+        })
+        afterChange()
+    }
+
+    /** Part 154: the leader's War Hall controls. */
+    suspend fun setRallyFilter(rallyId: String, classes: List<String>?, minTier: Int?): Result<Unit> = supabaseResult {
+        rpc("set_rally_filter", buildJsonObject {
+            put("p_rally", rallyId)
+            put("p_classes", classes?.let { cs -> kotlinx.serialization.json.buildJsonArray { cs.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } } }
+                ?: kotlinx.serialization.json.JsonNull)
+            put("p_min_tier", minTier)
+        })
+    }
+
+    suspend fun kickRallyJoiner(rallyId: String, playerId: String): Result<String> = supabaseResult {
+        client.postgrest.rpc("kick_rally_joiner", buildJsonObject { put("p_rally", rallyId); put("p_player", playerId) }).decodeAs<String>()
     }
 
     /** The battle report a finished rally produced (part 153), or null. */

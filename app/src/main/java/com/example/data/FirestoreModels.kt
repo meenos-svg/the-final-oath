@@ -470,7 +470,9 @@ data class AllianceRally(
     val maxJoiners: Int = 0,
     val pooledUnits: Long = 0L,
     val allowedClasses: List<String> = emptyList(),
-    val minTier: Int = 0
+    val minTier: Int = 0,
+    /** Part 154: everyone in the rally (leader included), their march to the leader and their troops. */
+    val joiners: List<RallyJoiner> = emptyList()
 ) {
     fun toCreateMap(): Map<String, Any> = mapOf(
         "allianceId" to allianceId,

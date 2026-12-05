@@ -168,7 +168,8 @@ fun ChatScreen(
     // part 153: live rally cards read the alliance's rally list and the game clock
     val rallies by viewModel.allianceRallies.collectAsStateWithLifecycle()
     val rallyBoard = RallyBoard(rallies, myUid, nowMs, onJoin = { viewModel.joinAllianceRally(it) },
-        onReport = { rid -> viewModel.findRallyReport(rid) { bid -> openReport("REPORT", bid) } })
+        onReport = { rid -> viewModel.findRallyReport(rid) { bid -> openReport("REPORT", bid) } },
+        actions = RallyActions(myEmpire, eta = { viewModel.rallyJoinEta(it) }, send = { r, t, done -> viewModel.joinRallyWith(r, t, done) }))
     val chatActions = ChatActions(
         myUid = myUid,
         profile = onViewProfile,

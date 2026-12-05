@@ -148,7 +148,9 @@ internal class RallyBoard(
     val myUid: String,
     val nowMs: Long,
     val onJoin: (com.example.data.AllianceRally) -> Unit,
-    val onReport: ((String) -> Unit)? = null
+    val onReport: ((String) -> Unit)? = null,
+    /** Part 154: join with chosen troops (the join sheet); null falls back to [onJoin]. */
+    val actions: RallyActions? = null
 )
 internal val LocalRallyBoard = androidx.compose.runtime.compositionLocalOf<RallyBoard?> { null }
 
@@ -161,6 +163,8 @@ internal fun RallyCardView(rallyId: String) {
     val st = com.example.data.RallyCards.state(r, board?.myUid.orEmpty(), board?.nowMs ?: System.currentTimeMillis())
     val color = if (st.pvp) Color(0xFFB8322A) else Color(0xFF7B4FC4)
     val dim = st.action == com.example.data.RallyAction.ENDED
+    var joining by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (joining && r != null && board?.actions != null) JoinRallySheet(r, board.actions, onDismiss = { joining = false })
     Column(
         Modifier.padding(top = 4.dp).widthIn(min = 220.dp, max = 270.dp).clip(RoundedCornerShape(10.dp))
             .background(Brush.verticalGradient(listOf(Color(0xFF241F1A), Color(0xFF15120F))))
@@ -196,10 +200,17 @@ internal fun RallyCardView(rallyId: String) {
                     color = WeatheredAsh, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
             }
             st.filter?.let { Text("🎯 $it", color = Color(0xFFF2C14E), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            // part 154: joiners march to the leader's castle first
+            if (st.enRoute > 0) Text("🐎 ${st.enRoute} on the way to ${r.leaderName.ifBlank { "the leader" }}", color = WeatheredAsh, fontSize = 12.sp)
+            if (st.myArrivalMs > 0) Text(
+                (if (st.late) "⚠ You arrive in " else "Your army arrives in ") +
+                    com.example.data.RallyCards.clock(st.myArrivalMs - (board?.nowMs ?: 0L)) + if (st.late) " — after it marches! Speed up." else "",
+                color = if (st.late) Color(0xFFF2A33A) else Color(0xFF8FD08C), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             val rally = r
             val label: String; val onClick: (() -> Unit)?
             when (st.action) {
-                com.example.data.RallyAction.JOIN -> { label = "⚔ Join Rally"; onClick = board?.let { b -> { b.onJoin(rally) } } }
+                com.example.data.RallyAction.JOIN -> { label = "⚔ Join Rally"
+                    onClick = board?.let { b -> { if (b.actions != null) joining = true else b.onJoin(rally) } } }
                 com.example.data.RallyAction.JOINED -> { label = "✓ Joined"; onClick = null }
                 com.example.data.RallyAction.LEADER -> { label = "👑 Your rally"; onClick = null }
                 com.example.data.RallyAction.FULL -> { label = "Rally full"; onClick = null }
