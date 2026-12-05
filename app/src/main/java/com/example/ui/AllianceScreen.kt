@@ -204,7 +204,7 @@ fun AllianceScreen(
                             myAllianceId = currentAlliance.id, myRealmId = currentAlliance.realmId, onLoad = onLoadLeaderboard
                         )
                         AlliancePage.ACTIVITY -> AllianceLogPage(overview, nowEpochMs)
-                        AlliancePage.ALLIANCE_TECH -> Unit   // opened as its own screen, never as a page
+                        AlliancePage.ALLIANCE_TECH, AlliancePage.CITADEL -> Unit   // opened as their own screens, never as a page
                         AlliancePage.TERRITORY -> AllianceTerritoryPage(overview)
                         AlliancePage.ROSTER -> if (members.isEmpty()) {
                             AllianceRosterPanel(
