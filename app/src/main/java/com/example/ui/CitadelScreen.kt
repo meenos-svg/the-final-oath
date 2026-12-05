@@ -132,7 +132,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val (building, n) = rawKey?.let { com.example.data.Plots.parse(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS", "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH", "SANCTUM") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS", "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH", "SANCTUM", "DECORATE") } ?: return
         // Extra plots on the estate ring (part 85): "FARM3" etc.
         if (n > 1) { mainHandler.post { onPlotActionCallback(building, n, act) }; return }
         mainHandler.post { onBuildingActionCallback(building, act) }
@@ -257,6 +257,7 @@ fun CitadelScreen(
     onOpenRealm: () -> Unit = {},
     onOpenTalents: () -> Unit = {},
     onOpenHeroes: () -> Unit = {},
+    onOpenDecorate: () -> Unit = {},
     onRepairWall: () -> Unit = {},
     onReviveSanctuary: () -> Unit = {},
     onOpenVip: () -> Unit = {},
@@ -312,6 +313,7 @@ fun CitadelScreen(
             "HEAL" -> { healOpen = true }
             "FORGE" -> { forgeOpen = true }   // the Blacksmith Forge's own bubble opens the Armory
             "HEROES" -> onOpenHeroes()
+            "DECORATE" -> onOpenDecorate()   // part 142
             "EMBASSY" -> { onLoadEmbassy(); help.onLoad(); embassyOpen = true }
             "HELP" -> { help.onLoad(); allianceHelpOpen = true }
             "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH" -> help.onRequest(action.removePrefix("ASKHELP_"))   // issue #186

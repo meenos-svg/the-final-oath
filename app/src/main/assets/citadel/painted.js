@@ -171,6 +171,10 @@
   ICONS.HEROES = '<svg viewBox="0 0 40 40"><path d="M9 30V17c0-7 5-12 11-12s11 5 11 12v13l-4 3H13z" fill="#b8c0c9" stroke="#2b3036" stroke-width="1.4" stroke-linejoin="round"/>' +
     '<path d="M12 19h16v4H12z" fill="#2b3036"/><path d="M20 5v25" stroke="#7d868f" stroke-width="1.4"/>' +
     '<path d="M20 5c3-4 8-4 10-1-3 0-6 1-8 4z" fill="#c0392b" stroke="#6b1a12" stroke-width="1"/></svg>';
+  // a small castle with a swirl of colour (Keep: Decorate, part 142)
+  ICONS.DECORATE = '<svg viewBox="0 0 40 40"><path d="M9 33V18h4v-4h4v4h6v-4h4v4h4v15z" fill="#d9c79a" stroke="#4a3a1a" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M17 33v-7a3 3 0 016 0v7z" fill="#4a3a1a"/><path d="M20 4l7 6H13z" fill="#7a4ab8" stroke="#3a1e5a" stroke-width="1.2"/>' +
+    '<circle cx="31" cy="9" r="3" fill="#e0603a"/><circle cx="35" cy="15" r="2" fill="#3fbf7f"/><circle cx="8" cy="10" r="2.2" fill="#5ab4e0"/></svg>';
   // two clasped hands (Embassy, Alliance help)
   ICONS.EMBASSY = '<svg viewBox="0 0 40 40"><path d="M5 16l8-5 7 4 7-4 8 5-6 9-9 6-9-6z" fill="#e7b98f" stroke="#5a3a1a" stroke-width="1.3" stroke-linejoin="round"/>' +
     '<path d="M13 11l7 8 7-8" fill="none" stroke="#5a3a1a" stroke-width="1.2"/><path d="M4 15l4 9M36 15l-4 9" stroke="#2f5aa8" stroke-width="3.5" stroke-linecap="round"/></svg>';
@@ -218,6 +222,7 @@
     if (d.researches) list.push({ action: "RESEARCH", label: d.isResearching ? "Researching" : "Research", cls: "" });
     if (d.forges) list.push({ action: "FORGE", label: "Forge", cls: "red" });
     if (d.heroes) list.push({ action: "HEROES", label: "Heroes", cls: "" });
+    if (d.heroes) list.push({ action: "DECORATE", label: "Decorate", cls: "" });   // part 142: the castle only
     if (d.embassy) list.push({ action: "EMBASSY", label: "Reinforce", cls: "" });
     if (d.embassyHelp) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });
     if (d.allianceHall) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });

@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `141` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `142` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -136,3 +136,4 @@ throwaway project, never on the live game.
 | 139 | **Production & Training Boosts**: PROD_BOOST_1D / 7D (+25% estate food, timber, stone, gold; 400 / 2,000 gems, 1-day also 20,000 Honor) and TRAIN_BOOST_1D / 7D (+30% training speed; 600 / 3,000 gems, 1-day also 30,000 Honor); stack by adding time, sit on top of the stat ceilings, can be bought into the bag |
 | 140 | **Turf fix** for the 300 x 300 realm: strongholds claim 13 x 13 squares (what the map draws), banners 5 x 5 and must touch your land, rival land can't overlap, banners plantable across the whole realm (the old tile-595 edge check is gone), new strongholds 13+ squares apart; the Alliance Mine can be built anywhere on your turf |
 | 141 | **Alliance Citadel** (stronghold phase 1): stronghold levels 1–5 upgraded by officers from the Alliance Treasury (`citadel_state`), Pending Upgrades (`citadel_upgrades`, one builds at a time, spends posted in chat); six citadel buildings (Granary, Quarry Works, Royal Mint, Lumber Hall, Drill Yard, Scouts' Lodge) opening by level, each +1% production / training per level for every member; 1 / 4 / 8 h troop jobs (`citadel_jobs`) that fill the Treasury and pay the worker Pearls (daily cap) and a Wooden / Iron / Gold box (`CITADEL_BOX` loot); 2 jobs at a time (3 at VIP 8), 20 workers per building, 24 h wait after joining, no jobs under siege, partial pay if the stronghold falls; `my_citadel`, `citadel_start_job`, `citadel_recall_job`, `citadel_queue_upgrade`, `citadel_start_upgrade`; settled every minute by the `crownfall-citadel` cron job |
+| 142 | **Decorate** (phase 1): `decor_items` catalog (avatar frames, march looks, castle skins, wings; 15 pieces), `player_decor` ownership (permanent or timed, shards), `players.decor_equipped`; own bonus (capped +5% per stat) + use bonus ride on `cf_title_pct` (atk, def, hp, march, gather, heal, rally_cap); the frame in use is written to `players.frame` and to new chat lines (`chat_messages.sender_frame`); `my_decor`, `decor_equip`; every lord gets every piece free while `cf_decor_free_testing()` is on |

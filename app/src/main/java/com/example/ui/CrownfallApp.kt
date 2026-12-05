@@ -214,6 +214,12 @@ fun CrownfallMainShell(
     var allianceTechOpen by rememberSaveable { mutableStateOf(false) }
     val allianceTechState by viewModel.allianceTech.collectAsStateWithLifecycle()
     var honorShopOpen by rememberSaveable { mutableStateOf(false) }
+    var decorateOpen by rememberSaveable { mutableStateOf(false) }
+    if (decorateOpen && empire != null) {
+        val decor by viewModel.decor.collectAsStateWithLifecycle()
+        DecorateScreen(state = decor, empire = empire, nowMs = nowEpochMs, onLoad = viewModel::loadDecor,
+            onEquip = viewModel::equipDecor, onDismiss = { decorateOpen = false })
+    }
     var allianceCitadelOpen by rememberSaveable { mutableStateOf(false) }
     if (allianceCitadelOpen && empire != null) {
         val citadel by viewModel.citadel.collectAsStateWithLifecycle()
@@ -685,6 +691,7 @@ fun CrownfallMainShell(
                                         onOpenRealm = { selectedTab = 1 },
                                         onOpenTalents = { talentsOpen = true },
                                         onOpenHeroes = { heroesOpen = true },
+                                        onOpenDecorate = { decorateOpen = true },
                                         onRepairWall = viewModel::repairWall,
                                         onReviveSanctuary = viewModel::reviveSanctuary,
                                         onOpenVip = { vipOpen = true },
