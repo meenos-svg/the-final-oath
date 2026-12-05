@@ -127,6 +127,8 @@ fun LordProfileSheet(
     myEmpire: PlayerEmpire? = null,
     armory: ArmoryActions = ArmoryActions(),
     onMail: (String) -> Unit = {},
+    /** Part 151: open a private chat with this lord (their id). */
+    onChat: (String) -> Unit = {},
     onSetLordSkin: (LordSkin) -> Unit = {},
     onOpenRankings: () -> Unit = {},
     onSignOut: () -> Unit = {}
@@ -174,6 +176,7 @@ fun LordProfileSheet(
                     onAvatar = onChangeAvatar,
                     onSettings = { settingsOpen = true },
                     onMail = { onMail(profile.username) },
+                    onChat = { onChat(profile.id) },
                     onInvite = onInvite
                 )
             }
@@ -273,7 +276,8 @@ private fun ProfileBody(
     onAvatar: () -> Unit,
     onSettings: () -> Unit,
     onMail: () -> Unit,
-    onInvite: () -> Unit
+    onInvite: () -> Unit,
+    onChat: () -> Unit = {}
 ) {
     val ally = myAllianceId.isNotBlank() && profile.allianceId == myAllianceId
     val nameColor = when { isMe -> CrownGold; ally -> RoyalAzure; else -> ParchmentIvory }
@@ -366,6 +370,7 @@ private fun ProfileBody(
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             RoundAction("⚔", "War Record", onClick = onRecord)
+            if (!profile.isBot) RoundAction("💬", "Chat", onClick = onChat)
             if (!profile.isBot) RoundAction("✉", "Mail", onClick = onMail)
             if (canInvite) RoundAction("🤝", "Invite", onClick = onInvite)
         }

@@ -1326,3 +1326,12 @@ Most need a second Google account (a friend or a second phone).
 2. Tap "Possible drops" to unfold the full list (and again to fold it). The sheet scrolls if it's taller than the screen.
 3. Same for a boss (Rally buttons) and a resource tile (Gather).
 
+
+## Private chats in Mail, Chat from profiles, coordinates in chat (SQL 151, app + SQL)
+1. Mail → Message: "💬 Private chats" lists one row per lord (portrait, frame, tag + name, last line, time, red unread count), newest first; letters follow under "✉ Letters".
+2. Tap a row: the live chat opens on the newest message with the reply bar. Back to Mail: the unread count is gone, and the Mail badge on the bottom bar drops too.
+3. "＋ Chat" → type a lord's name → the chat opens (the same one if it already exists).
+4. Tap another lord's portrait anywhere → profile → **💬 Chat** opens the private chat.
+5. In a private chat: 👤 opens their profile; **Hide** removes it from your list until they write again (it comes back with the new line unread).
+6. If either lord blocks the other, new lines in their private chat are refused.
+7. In any chat, tap 📍 to add your castle's coordinates; coordinates in a line (X:142 Y:88 or (142, 88)) show as gold 📍 chips. Tapping one closes Chat and centres the realm map on that spot.

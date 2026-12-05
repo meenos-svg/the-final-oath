@@ -65,6 +65,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -414,6 +415,14 @@ fun RealmMapScreen(
     /** Pan so square (x, y) sits in the middle of the screen, keeping the zoom. */
     fun centerOn(wx: Long, wy: Long) {
         camera = IsoCamera.lookingAt(wx + 0.5f, wy + 0.5f, camera.zoom).clamped()
+    }
+    // part 151: a coordinate tapped in chat: show that spot (after the map's own first centring)
+    val jumpReq by com.example.data.MapJump.request.collectAsState()
+    LaunchedEffect(jumpReq) {
+        val (jx, jy) = jumpReq ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(250)
+        centerOn(jx.coerceIn(0L, REALM_SQUARES), jy.coerceIn(0L, REALM_SQUARES))
+        com.example.data.MapJump.request.value = null
     }
 
     // part 100: the realm's ground, one terrain code per square (assets/realms/<realm>/terrain.bin), plus a baked
