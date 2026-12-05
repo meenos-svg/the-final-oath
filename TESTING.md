@@ -1289,3 +1289,13 @@ Most need a second Google account (a friend or a second phone).
 4. Give: Gems, a resource, an item (speed-ups, materials, shards...) or a decoration (days, or empty for permanent). They get it at once with a mail saying so; it shows in the Log.
 5. Moderate: send a warning (mail), or mute for 1 h / 1 day / 3 / 7 days. A muted lord gets "You are muted in chat until …" in kingdom and alliance chat. Lift mute works.
 6. Decorate → Bubbles: the admin account sees Royal Herald (admin only) and can Use it; its chat messages then show the gold and crimson bubble with the ADMIN tag. Other accounts don't see Royal Herald at all.
+
+## Bullishness set (SQL 144, app + SQL)
+1. Decorate → Castle, Wings, Frames and Bubbles each show a **Bullishness** piece, locked, "Get it from: Admin gift". Free testing does not unlock them.
+2. Admin panel → Give → Decoration → pick a Bullishness piece (days, or 0 for permanent) for a lord. They get a mail and the piece unlocks.
+3. Castle: Use it. The preview plays the fire-breathing bull. On the realm map the castle animates (fire, torches) with an orange glow ring, and the map keeps redrawing smoothly.
+4. Wings: Use them. They split around the castle and beat forward and back with no jump.
+5. Frame: Use it, then post in kingdom chat. Your portrait sits inside the flaming chain ring with the bull skull above it.
+6. Bubble: Use it and post a short and a long message. The bubble stretches to fit; corners, the bull head and the tail keep their shape. Your own message is mirrored.
+7. Someone without the pieces sees your castle, wings, frame and bubble the same way.
+

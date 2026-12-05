@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -140,10 +141,16 @@ private fun mapSprite(name: String?): androidx.compose.ui.graphics.ImageBitmap? 
 private fun DecorPreview(item: DecorItem, empire: PlayerEmpire, castleKey: String?) {
     when (item.kind) {
         DecorKind.CASTLE, DecorKind.WINGS -> {   // the real realm-map art, as other lords will see it
-            val castle = mapSprite(Decor.castleSprite(if (item.kind == DecorKind.CASTLE) item.key else castleKey) ?: "castle3")
-            val wings = mapSprite(if (item.kind == DecorKind.WINGS) Decor.wingsSprite(item.key) else null)
+            val castleName = Decor.castleSprite(if (item.kind == DecorKind.CASTLE) item.key else castleKey) ?: "castle3"
+            val wingsName = if (item.kind == DecorKind.WINGS) Decor.wingsSprite(item.key) else null
+            val castleAnim = Decor.ANIMS.containsKey(castleName); val wingsAnim = Decor.ANIMS.containsKey(wingsName ?: "")
+            val castle = if (castleAnim) null else mapSprite(castleName)
+            val wings = if (wingsAnim) null else mapSprite(wingsName)
             Box(Modifier.size(300.dp, 210.dp), contentAlignment = Alignment.BottomCenter) {
+                // part 144: animated sheets (Bullishness) play here as they do on the map
+                if (wingsAnim) AnimatedDecor(wingsName!!, Modifier.align(Alignment.TopCenter).size(300.dp, 138.dp))
                 wings?.let { androidx.compose.foundation.Image(it, null, Modifier.align(Alignment.TopCenter).size(300.dp, 150.dp)) }
+                if (castleAnim) AnimatedDecor(castleName, Modifier.size(170.dp, 171.dp))
                 castle?.let { androidx.compose.foundation.Image(it, item.title, Modifier.size(190.dp, 165.dp)) }
             }
             return
@@ -151,9 +158,22 @@ private fun DecorPreview(item: DecorItem, empire: PlayerEmpire, castleKey: Strin
         else -> {}
     }
     when (item.kind) {
-        DecorKind.FRAME -> Box(contentAlignment = Alignment.Center) {
-            LordAvatar(avatar = empire.avatar, avatarUrl = empire.avatarUrl, size = 120.dp)
-            frameBrush(item.key)?.let { b -> Box(Modifier.size(132.dp).border(BorderStroke(8.dp, b), CircleShape)) }
+        DecorKind.FRAME -> Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
+            val art = Decor.frameArt(item.key)
+            LordAvatar(avatar = empire.avatar, avatarUrl = empire.avatarUrl, size = if (art != null) 96.dp else 120.dp)
+            if (art != null) AnimatedFrameOverlay(art, 96.dp)
+            else frameBrush(item.key)?.let { b -> Box(Modifier.size(132.dp).border(BorderStroke(8.dp, b), CircleShape)) }
+        }
+        DecorKind.BUBBLE -> if (Decor.bubbleArt(item.key) != null) {
+            Box(Modifier.widthIn(max = 260.dp)) {
+                AnimatedSliceBubble(Decor.bubbleArt(item.key)!!, BULL_BUBBLE_XS, BULL_BUBBLE_YS, BULL_BUBBLE_SCALE, Modifier.matchParentSize())
+                Text("The herd rides at dawn.", color = Color(0xFFFFEBD2), fontSize = 16.sp,
+                    modifier = Modifier.padding(start = 19.dp, end = 21.dp, top = 22.dp, bottom = 22.dp))
+            }
+        } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(130.dp).clip(RoundedCornerShape(16.dp)).background(decorSwatch(item.key)), contentAlignment = Alignment.Center) {
+                Text(item.kind.icon, fontSize = 54.sp)
+            }
         }
         else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(130.dp).clip(RoundedCornerShape(16.dp)).background(decorSwatch(item.key)), contentAlignment = Alignment.Center) {
@@ -176,6 +196,7 @@ internal fun decorSwatch(key: String): Brush = when (key) {
     "SILVER_SERAPH" -> Brush.radialGradient(listOf(Color(0xFFF2F6FF), Color(0xFF3A4458)))
     "ADMIN_CROWN" -> Brush.radialGradient(listOf(Color(0xFFF2C14E), Color(0xFF5A1414)))
     "PLAIN_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFEDE3C8), Color(0xFF5A5040)))
+    "BULL_KEEP", "BULL_WINGS", "BULL_FRAME", "BULL_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFFF7A2A), Color(0xFF1A0806)))
     else -> Brush.radialGradient(listOf(Color(0xFF5A5A50), Color(0xFF1A1A18)))
 }
 
@@ -212,7 +233,9 @@ private fun DecorTile(item: DecorItem, selected: Boolean, onClick: () -> Unit) {
         .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) DGold else DLine), RoundedCornerShape(10.dp))
         .clickable(onClick = onClick).testTag("decor_tile_${item.key}")) {
         Box(Modifier.fillMaxSize().alpha(if (item.owned) 1f else 0.4f), contentAlignment = Alignment.Center) {
-            if (item.kind == DecorKind.FRAME) {
+            if (item.kind == DecorKind.FRAME && Decor.frameArt(item.key) != null) {
+                AnimatedDecor(Decor.frameArt(item.key)!!, Modifier.size(70.dp))
+            } else if (item.kind == DecorKind.FRAME) {
                 Box(Modifier.size(54.dp).border(BorderStroke(6.dp, frameBrush(item.key) ?: Brush.linearGradient(listOf(DGold, DGold))), CircleShape))
             } else Text(item.kind.icon, fontSize = 30.sp)
         }

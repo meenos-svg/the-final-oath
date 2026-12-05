@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `143` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `144` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -138,3 +138,4 @@ throwaway project, never on the live game.
 | 141 | **Alliance Citadel** (stronghold phase 1): stronghold levels 1–5 upgraded by officers from the Alliance Treasury (`citadel_state`), Pending Upgrades (`citadel_upgrades`, one builds at a time, spends posted in chat); six citadel buildings (Granary, Quarry Works, Royal Mint, Lumber Hall, Drill Yard, Scouts' Lodge) opening by level, each +1% production / training per level for every member; 1 / 4 / 8 h troop jobs (`citadel_jobs`) that fill the Treasury and pay the worker Pearls (daily cap) and a Wooden / Iron / Gold box (`CITADEL_BOX` loot); 2 jobs at a time (3 at VIP 8), 20 workers per building, 24 h wait after joining, no jobs under siege, partial pay if the stronghold falls; `my_citadel`, `citadel_start_job`, `citadel_recall_job`, `citadel_queue_upgrade`, `citadel_start_upgrade`; settled every minute by the `crownfall-citadel` cron job |
 | 142 | **Decorate** (phase 1): `decor_items` catalog (avatar frames, march looks, castle skins, wings; 15 pieces), `player_decor` ownership (permanent or timed, shards), `players.decor_equipped`; own bonus (capped +5% per stat) + use bonus ride on `cf_title_pct` (atk, def, hp, march, gather, heal, rally_cap); the frame in use is written to `players.frame` and to new chat lines (`chat_messages.sender_frame`); `my_decor`, `decor_equip`; every lord gets every piece free while `cf_decor_free_testing()` is on |
 | 143 | **Admin panel**: `admins` by account id (the owner is added live, not in this file), `admin_log`, `player_mutes`; `my_admin`, `admin_find_players`, `admin_give` (gems, resources, loot items, decorations, with a mail), `admin_announce` (pinned ANNOUNCE line in kingdom chat), `admin_warn`, `admin_mute` (kingdom and alliance chat, checked on insert); Decorate gets a BUBBLE slot with the admin-only Royal Herald bubble (`chat_messages.sender_bubble`) |
+| 144 | **Bullishness**: `decor_items.gift_only` (shown to every lord, locked, given from the Admin panel; free testing skips them); BULL_KEEP castle (own +1% atk, use +3% atk), BULL_WINGS (own +1% HP, use +5% rally capacity), BULL_FRAME and BULL_BUBBLE (looks only); `my_decor` returns `gift_only` |
