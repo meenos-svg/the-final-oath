@@ -1360,3 +1360,10 @@ Most need a second Google account (a friend or a second phone).
 3. The card shows "🐎 1 on the way" and "Your army arrives in m:ss" (amber "⚠ … after it marches" if late).
 4. Alliance → War: each rally lists everyone: 👑 leader, ✓ arrived, 🐎 m:ss, ⚠ late; troops by class. The leader sees **Send home** (troops and stamina back) and **🎯 Troop rules** (classes + lowest tier); a join that breaks the rules is refused.
 5. When the muster ends, anyone still on the road is sent home and alliance chat says so; the rally fights with the leader's attack bonuses.
+
+## Estate production overview and Stats & Bonuses (SQL 155, app + SQL)
+1. Tap any resource on the top HUD: "Estate production" opens on that resource, with all four net rates on top. The amounts on the HUD now count up at the real rate (all bonuses, Food after upkeep).
+2. Each resource: stock, 🛡 protected (Storehouse) vs ⚠ lootable with what a raid can carry off (30%), net /hr (green, or amber when upkeep beats farms); then Base (tap for your plots and levels) + Production bonus (+% and its sources) = Gross, − Troop upkeep (with the reduction) = Net. Locked Stone/Gold say from which Castle level.
+3. Boost row: a running production boost shows its countdown; otherwise ⚡ Use (if you own one) or ⚡ Get boost (opens the Gem Shop).
+4. 🔍 See bonus sources (or Profile → 📊 Stats & Bonuses): Economy & Production, Estate Development, Military & Combat. Tap a stat to see its sources; a source at 0 offers a shortcut (Talents, VIP, Decorate, Heroes, Alliance tech, Gem Shop).
+5. Farm / Sawmill / Quarry / Gold Mine upgrade: "2,200/h → 2,600/h (+400 base)" and "(+656/h actual with your +64% bonus!)".

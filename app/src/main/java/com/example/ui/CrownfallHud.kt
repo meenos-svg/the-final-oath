@@ -57,6 +57,8 @@ import com.example.data.Alliance
 import com.example.data.GameCatalog
 import com.example.data.PlayerEmpire
 import com.example.data.ResourceType
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.example.data.formatCompact
 import com.example.data.formatCountdown
 import com.example.ui.theme.ArcaneEmerald
@@ -97,10 +99,14 @@ fun CrownfallTopResourceHud(
     onVipClick: () -> Unit = {},
     onGemsClick: () -> Unit = {},
     onBagClick: () -> Unit = {},
-    onShieldClick: () -> Unit = {}
+    onShieldClick: () -> Unit = {},
+    /** Part 155: tap a resource for its production overview. */
+    onResourceClick: (ResourceType) -> Unit = {}
 ) {
+    // part 155: count up with the server's real rates (all bonuses, Food after upkeep) once they're known
+    val economy by com.example.data.EconomyStore.economy.collectAsState()
     val pending = if (empire != null) {
-        GameCatalog.accruedPendingResources(empire, alliance, nowEpochMs, perResourceLastHarvestMs)
+        GameCatalog.accruedPendingResources(empire, alliance, nowEpochMs, perResourceLastHarvestMs, economy?.hudRates())
     } else null
     val honor = empire?.honor ?: 0L
     val level = com.example.data.Lord.level(honor)
@@ -166,8 +172,14 @@ fun CrownfallTopResourceHud(
                         (empire?.stone ?: 0L) + (pending?.stone ?: 0L), (empire?.gold ?: 0L) + (pending?.gold ?: 0L)
                     )
                     RES_TEXT_X.forEachIndexed { i, (x0, x1) ->
-                        HudText(formatCompact(amounts[i]), w * ((x0 + x1) / 2f / RES_W), h * (292f / RES_H), w * ((x1 - x0) / RES_W), h * (150f / RES_H),
+                        HudText(formatCompact(amounts[i].coerceAtLeast(0)), w * ((x0 + x1) / 2f / RES_W), h * (292f / RES_H), w * ((x1 - x0) / RES_W), h * (150f / RES_H),
                             11.sp, GildedHighlight, Modifier.testTag("hud_res_$i"))
+                    }
+                    // part 155: each icon + amount is a button to that resource's overview
+                    val slots = listOf(0f to 490f, 490f to 880f, 880f to 1265f, 1265f to RES_W)
+                    slots.forEachIndexed { i, (x0, x1) ->
+                        Box(Modifier.offset(x = w * (x0 / RES_W)).width(w * ((x1 - x0) / RES_W)).fillMaxHeight()
+                            .clickable { onResourceClick(ResourceType.entries[i]) }.testTag("hud_res_tap_$i"))
                     }
                 }
                 // ---- power, VIP, gems, peace shield

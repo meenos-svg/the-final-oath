@@ -334,13 +334,15 @@ object GameCatalog {
         alliance: Alliance?,
         resourceType: ResourceType,
         nowEpochMs: Long,
-        perResourceLastHarvestMs: Map<ResourceType, Long> = emptyMap()
+        perResourceLastHarvestMs: Map<ResourceType, Long> = emptyMap(),
+        /** Part 155: the server's real hourly rates (Food after upkeep); without them, the local estimate. */
+        rates: Map<ResourceType, Long>? = null
     ): Long {
         val baseLastMs = if (empire.lastHarvestEpochMs <= 0L) nowEpochMs else empire.lastHarvestEpochMs
         val overrideMs = perResourceLastHarvestMs[resourceType] ?: 0L
         val effectiveLastMs = max(baseLastMs, overrideMs)
         val elapsedSec = ((nowEpochMs - effectiveLastMs).coerceAtLeast(0L) / 1000.0).coerceAtMost(36_000.0)   // plots hold 10 hours (part 56)
-        val hourlyRate = hourlyRateFor(empire, alliance, resourceType)
+        val hourlyRate = rates?.get(resourceType) ?: hourlyRateFor(empire, alliance, resourceType)
         val mult = elapsedSec / 3600.0   // rates are real per-hour figures (part 47)
         return (hourlyRate * mult).roundToLong()
     }
@@ -349,12 +351,13 @@ object GameCatalog {
         empire: PlayerEmpire,
         alliance: Alliance?,
         nowEpochMs: Long,
-        perResourceLastHarvestMs: Map<ResourceType, Long> = emptyMap()
+        perResourceLastHarvestMs: Map<ResourceType, Long> = emptyMap(),
+        rates: Map<ResourceType, Long>? = null
     ): ResourceCost = ResourceCost(
-        food = accruedForResource(empire, alliance, ResourceType.FOOD, nowEpochMs, perResourceLastHarvestMs),
-        timber = accruedForResource(empire, alliance, ResourceType.TIMBER, nowEpochMs, perResourceLastHarvestMs),
-        stone = accruedForResource(empire, alliance, ResourceType.STONE, nowEpochMs, perResourceLastHarvestMs),
-        gold = accruedForResource(empire, alliance, ResourceType.GOLD, nowEpochMs, perResourceLastHarvestMs)
+        food = accruedForResource(empire, alliance, ResourceType.FOOD, nowEpochMs, perResourceLastHarvestMs, rates),
+        timber = accruedForResource(empire, alliance, ResourceType.TIMBER, nowEpochMs, perResourceLastHarvestMs, rates),
+        stone = accruedForResource(empire, alliance, ResourceType.STONE, nowEpochMs, perResourceLastHarvestMs, rates),
+        gold = accruedForResource(empire, alliance, ResourceType.GOLD, nowEpochMs, perResourceLastHarvestMs, rates)
     )
 
     fun marchDurationMs(

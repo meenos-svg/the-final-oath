@@ -23,6 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -113,6 +115,16 @@ fun BuildingUpgradeScreen(
                             Text(b.now, color = UText, fontSize = 14.sp)
                             if (b.nextGain != null) Text("  ${b.nextGain}", color = UGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
+                    }
+                    // part 155: a resource plot's next level, before and after your production bonus
+                    com.example.data.GameCatalog.resourceTypeFor(building)?.let { res ->
+                        val eco by com.example.data.EconomyStore.economy.collectAsState()
+                        val baseGain = com.example.data.GameCatalog.yieldBase(res, level + 1) - com.example.data.GameCatalog.yieldBase(res, level)
+                        val pct = eco?.of(res)?.bonusPct
+                        Text("${"%,d".format(com.example.data.GameCatalog.yieldBase(res, level))}/h → ${"%,d".format(com.example.data.GameCatalog.yieldBase(res, level + 1))}/h (+${"%,d".format(baseGain)} base)",
+                            color = UText, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                        if (pct != null && pct != 0.0) Text("(+${"%,d".format(plotUpgradeGain(baseGain, pct))}/h actual with your ${com.example.data.EconomyFormat.pct(pct)} bonus!)",
+                            color = UGreen, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("upgrade_effective_gain"))
                     }
 
                     Section("REQUIREMENTS")
