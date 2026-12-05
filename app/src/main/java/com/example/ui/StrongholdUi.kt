@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.Research
 import com.example.data.ResearchType
@@ -86,7 +89,8 @@ fun StrongholdSheet(
     onCallForAid: (String) -> Unit,
     onEndCallForAid: () -> Unit,
     onSiege: (Army) -> Unit,
-    onRally: () -> Unit
+    onRally: () -> Unit,
+    onEnterCitadel: (() -> Unit)? = null
 ) {
     val isOurs = empire.allianceId.isNotBlank() && stronghold.allianceId == empire.allianceId
     val canReinforce = isOurs || isPactAlly || stronghold.callForAid
@@ -134,6 +138,12 @@ fun StrongholdSheet(
                 }
             }
 
+            if (isOurs && onEnterCitadel != null) {
+                Button(onClick = onEnterCitadel, modifier = Modifier.fillMaxWidth().testTag("stronghold_enter_citadel"),
+                    colors = ButtonDefaults.buttonColors(containerColor = CrownGold, contentColor = BurnishedCharcoal)) {
+                    Text("Enter the Citadel · Lv ${stronghold.level}")
+                }
+            }
             val wallFrac = stronghold.durability.toFloat() / stronghold.maxDurability.toFloat()
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

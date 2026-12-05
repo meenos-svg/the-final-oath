@@ -1965,6 +1965,47 @@ class CrownfallViewModel(
         )
     }
 
+    // ---------------------------------------------------------------- Alliance Citadel (part 141)
+    private val _citadel = MutableStateFlow<com.example.data.CitadelState?>(null)
+    val citadel: StateFlow<com.example.data.CitadelState?> = _citadel
+
+    fun loadCitadel() {
+        viewModelScope.launch {
+            strongholdRepository.myCitadel()
+                .onSuccess { _citadel.value = it }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not open the citadel.") }
+        }
+    }
+
+    private fun citadelAction(done: String?, fail: String, block: suspend () -> Result<Unit>) {
+        runAction {
+            block().onSuccess { if (done != null) postMessage(done) }
+                .onFailure { postMessage(it.localizedMessage ?: fail) }
+            strongholdRepository.myCitadel().onSuccess { _citadel.value = it }
+        }
+    }
+
+    fun startCitadelJob(kind: com.example.data.CitadelKind, hours: Int, army: Army) =
+        citadelAction("Your troops set off to work at the ${kind.title}.", "Could not start the job.") {
+            strongholdRepository.startCitadelJob(kind, hours, army)
+        }
+    fun recallCitadelJob(jobId: String) =
+        citadelAction("Your troops are coming home.", "Could not recall the job.") { strongholdRepository.recallCitadelJob(jobId) }
+    fun dismissCitadelJob(jobId: String) =
+        citadelAction(null, "Could not collect.") { strongholdRepository.dismissCitadelJob(jobId) }
+    fun queueCitadelUpgrade(target: String) =
+        citadelAction("Added to Pending Upgrades.", "Could not add the upgrade.") { strongholdRepository.queueCitadelUpgrade(target) }
+    fun startCitadelUpgrade(id: String) =
+        citadelAction("Upgrade started. The spend is posted in alliance chat.", "Could not start the upgrade.") {
+            strongholdRepository.startCitadelUpgrade(id)
+        }
+    fun cancelCitadelUpgrade(id: String) =
+        citadelAction("Removed from Pending Upgrades.", "Could not remove the upgrade.") { strongholdRepository.cancelCitadelUpgrade(id) }
+    fun setCitadelPreferred(kind: com.example.data.CitadelKind?) =
+        citadelAction(if (kind == null) "Marker cleared." else "${kind.title} marked as the Treasury's need.", "Could not set the marker.") {
+            strongholdRepository.setCitadelPreferred(kind)
+        }
+
     fun withdrawGarrison(stronghold: Stronghold) {
         runAction {
             strongholdRepository.withdrawGarrison(stronghold)

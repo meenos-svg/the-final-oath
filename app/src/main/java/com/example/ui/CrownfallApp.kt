@@ -214,6 +214,17 @@ fun CrownfallMainShell(
     var allianceTechOpen by rememberSaveable { mutableStateOf(false) }
     val allianceTechState by viewModel.allianceTech.collectAsStateWithLifecycle()
     var honorShopOpen by rememberSaveable { mutableStateOf(false) }
+    var allianceCitadelOpen by rememberSaveable { mutableStateOf(false) }
+    if (allianceCitadelOpen && empire != null) {
+        val citadel by viewModel.citadel.collectAsStateWithLifecycle()
+        AllianceCitadelScreen(
+            state = citadel, empire = empire, nowMs = nowEpochMs, onLoad = viewModel::loadCitadel,
+            onStartJob = viewModel::startCitadelJob, onRecall = viewModel::recallCitadelJob, onCollect = viewModel::dismissCitadelJob,
+            onQueue = viewModel::queueCitadelUpgrade, onStartUpgrade = viewModel::startCitadelUpgrade,
+            onCancelUpgrade = viewModel::cancelCitadelUpgrade, onSetPreferred = viewModel::setCitadelPreferred,
+            onDismiss = { allianceCitadelOpen = false }
+        )
+    }
     var bagOpen by rememberSaveable { mutableStateOf(false) }
     var shieldOpen by rememberSaveable { mutableStateOf(false) }
     var chatOpen by rememberSaveable { mutableStateOf(false) }
@@ -715,6 +726,7 @@ fun CrownfallMainShell(
                                         onOpenTrade = viewModel::loadTradeStatus,
                                         onSendResources = viewModel::sendResources,
                                         onWithdrawGarrison = viewModel::withdrawGarrison,
+                                        onOpenCitadel = { allianceCitadelOpen = true },
                                         onCallForAid = viewModel::callForAid,
                                         onEndCallForAid = viewModel::endCallForAid,
                                         realms = realms,
@@ -786,6 +798,7 @@ fun CrownfallMainShell(
                                         onRequestAid = viewModel::requestAllianceAid,
                                         onDonateAid = viewModel::donateAllianceAid,
                                         onContributeTech = { allianceTechOpen = true },
+                                        onOpenCitadel = { allianceCitadelOpen = true },
                                         allianceTech = allianceTechState,
                                         onLoadTech = viewModel::loadAllianceTech,
                                         onInviteLord = viewModel::inviteLord,

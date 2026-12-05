@@ -74,7 +74,9 @@ enum class AlliancePage(val title: String) {
     HOME("View Alliance"), CHAT("Alliance Messages"), WAR("Rallies & War"), TECH("Alliance Help"),
     PACTS("Pacts"), RANKINGS("Other Alliances"), ACTIVITY("Alliance Log"), TERRITORY("Territory"), ROSTER("Members & Permissions"),
     /** Not a page: the Technology tile opens the Alliance Tech screen directly. */
-    ALLIANCE_TECH("Alliance Tech")
+    ALLIANCE_TECH("Alliance Tech"),
+    /** Not a page: opens the Alliance Citadel screen (part 141). */
+    CITADEL("Alliance Citadel")
 }
 
 /** Alliance level: every alliance tech level counts as one (4 techs x 10 levels = 40). */
@@ -245,6 +247,8 @@ fun AllianceHallTab(
         }
         PictureTile("Rallies & War", R.drawable.banner_battle, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).height(64.dp),
             "hall_war", wide = true, badge = activeRallies) { onOpen(AlliancePage.WAR) }
+        PictureTile("Alliance Citadel", R.drawable.acit_estate, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).height(64.dp),
+            "hall_citadel", wide = true) { onOpen(AlliancePage.CITADEL) }
 
         // ---- icon tiles
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
