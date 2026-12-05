@@ -2,6 +2,8 @@ package com.example.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,9 +64,22 @@ private fun DropLine(icon: String, label: String, amount: String, rarity: Int, r
  */
 @Composable
 fun PossibleDrops(list: List<LootChance>?, modifier: Modifier = Modifier) {
+    // issue #221: folded by default (a one-line strip of icons) so the Hunt / Rally / Gather buttons stay in view
+    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     Column(modifier.fillMaxWidth().testTag("possible_drops")) {
-        Text("Possible drops", color = CrownGold, fontSize = 15.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Color(0x22000000))
+            .clickable { open = !open }.padding(horizontal = 8.dp, vertical = 6.dp).testTag("drops_toggle"),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text("Possible drops" + (list?.let { " (${it.size})" } ?: ""), color = CrownGold, fontSize = 15.sp,
+                fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(8.dp))
+            if (!open && list != null) Text(list.take(8).joinToString(" ") { Loot.icon(it.item) }, fontSize = 14.sp, maxLines = 1,
+                modifier = Modifier.weight(1f))
+            else Spacer(Modifier.weight(1f))
+            Text(if (open) "▾ Hide" else "▸ Show", color = WeatheredAsh, fontSize = 12.sp)
+        }
         if (list == null) { Text("Reading the drop table…", color = WeatheredAsh, fontSize = 12.sp); return@Column }
+        if (!open) return@Column
         val first = list.filter { it.first }
         val mvp = list.filter { it.mvp }
         val main = list.filter { !it.first && !it.mvp }

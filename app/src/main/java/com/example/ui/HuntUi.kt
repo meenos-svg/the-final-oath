@@ -1,6 +1,7 @@
 package com.example.ui
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,10 +67,12 @@ fun SpawnSheet(
     val gx = spawn.gridX.toLong(); val gy = spawn.gridY.toLong()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = ForgedIron) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // issue #221: the sheet scrolls, and the art is smaller, so the action button is never pushed off the screen
+        Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val art = spawnArt(spawn)
             if (art != 0) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Image(painterResource(art), spawn.name, contentScale = ContentScale.Fit, modifier = Modifier.size(190.dp).testTag("spawn_art"))
+                Image(painterResource(art), spawn.name, contentScale = ContentScale.Fit, modifier = Modifier.size(130.dp).testTag("spawn_art"))
             }
             Text(spawn.name, style = MaterialTheme.typography.headlineSmall, color = ParchmentIvory)
             Text("Tile X:$gx Y:$gy • ${RealmGrid.zoneName(spawn.zone)} (Zone ${spawn.zone})", color = WeatheredAsh,
