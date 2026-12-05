@@ -2006,6 +2006,26 @@ class CrownfallViewModel(
             strongholdRepository.setCitadelPreferred(kind)
         }
 
+    // ---------------------------------------------------------------- Decorate (part 142)
+    private val decorRepository = com.example.data.DecorRepository()
+    private val _decor = MutableStateFlow<com.example.data.DecorState?>(null)
+    val decor: StateFlow<com.example.data.DecorState?> = _decor
+
+    fun loadDecor() {
+        viewModelScope.launch {
+            decorRepository.load().onSuccess { _decor.value = it }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not open Decorate.") }
+        }
+    }
+
+    fun equipDecor(kind: com.example.data.DecorKind, key: String?) {
+        runAction {
+            decorRepository.equip(kind, key)
+                .onSuccess { _decor.value = it; postMessage("Decoration changed.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not use that decoration.") }
+        }
+    }
+
     fun withdrawGarrison(stronghold: Stronghold) {
         runAction {
             strongholdRepository.withdrawGarrison(stronghold)

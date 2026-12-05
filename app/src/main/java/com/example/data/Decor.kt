@@ -1,0 +1,120 @@
+package com.example.data
+
+import io.github.jan.supabase.postgrest.postgrest
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.put
+
+/** The four Decorate slots (part 142). */
+enum class DecorKind(val key: String, val title: String, val icon: String, val shows: String) {
+    FRAME("FRAME", "Frames", "◎", "Around your portrait in chat"),
+    MARCH("MARCH", "March", "🐎", "Your armies on the realm map"),
+    CASTLE("CASTLE", "Castle", "🏰", "Your castle on the realm map"),
+    WINGS("WINGS", "Wings", "🪽", "Behind your castle on the realm map");
+
+    companion object {
+        fun of(key: String): DecorKind? = entries.firstOrNull { it.key == key }
+    }
+}
+
+data class DecorItem(
+    val key: String,
+    val kind: DecorKind,
+    val title: String,
+    val blurb: String,
+    val ownStat: String?,
+    val ownPct: Int,
+    val useStat: String?,
+    val usePct: Int,
+    val use2Stat: String?,
+    val use2Pct: Int,
+    val score: Int,
+    val source: String,
+    val isDefault: Boolean,
+    val owned: Boolean,
+    val permanent: Boolean,
+    val untilMs: Long?,
+    val shards: Int,
+    val equipped: Boolean
+) {
+    val ownText: String? get() = if (ownStat != null && ownPct != 0) Decor.bonusText(ownStat, ownPct) else null
+    val useTexts: List<String> get() = listOfNotNull(
+        if (useStat != null && usePct != 0) Decor.bonusText(useStat, usePct) else null,
+        if (use2Stat != null && use2Pct != 0) Decor.bonusText(use2Stat, use2Pct) else null
+    )
+}
+
+data class DecorState(
+    val items: List<DecorItem> = emptyList(),
+    val score: Long = 0,
+    val bonus: Map<String, Int> = emptyMap(),
+    val freeTesting: Boolean = false
+) {
+    fun of(kind: DecorKind): List<DecorItem> = items.filter { it.kind == kind }
+    fun equipped(kind: DecorKind): DecorItem? = of(kind).firstOrNull { it.equipped } ?: of(kind).firstOrNull { it.isDefault }
+    fun ownedCount(kind: DecorKind): Int = of(kind).count { it.owned }
+}
+
+object Decor {
+    /** Stats a decoration can raise, in the order the window lists them. */
+    val STATS = listOf("atk", "def", "hp", "march", "gather", "heal", "rally_cap")
+
+    fun statName(stat: String): String = when (stat) {
+        "atk" -> "Troop attack"
+        "def" -> "Troop defense"
+        "hp" -> "Troop HP"
+        "march" -> "March speed"
+        "gather" -> "Gathering speed"
+        "heal" -> "Healing speed"
+        "rally_cap" -> "Rally capacity"
+        else -> stat
+    }
+
+    fun bonusText(stat: String, pct: Int): String = "${statName(stat)} ${if (pct >= 0) "+" else ""}$pct%"
+
+    // ------------------------------------------------------------ parsing
+    private fun JsonElement?.str(): String = (this as? JsonPrimitive)?.takeUnless { it is JsonNull }?.contentOrNull.orEmpty()
+    private fun JsonElement?.num(): Double = (this as? JsonPrimitive)?.doubleOrNull ?: 0.0
+    private fun JsonElement?.bool(): Boolean = (this as? JsonPrimitive)?.booleanOrNull ?: false
+
+    fun parse(o: JsonObject): DecorState = DecorState(
+        items = (o["items"] as? JsonArray).orEmpty().mapNotNull { el ->
+            val i = el as? JsonObject ?: return@mapNotNull null
+            val kind = DecorKind.of(i["kind"].str()) ?: return@mapNotNull null
+            DecorItem(
+                key = i["key"].str(), kind = kind, title = i["title"].str(), blurb = i["blurb"].str(),
+                ownStat = i["own_stat"].str().ifBlank { null }, ownPct = i["own_pct"].num().toInt(),
+                useStat = i["use_stat"].str().ifBlank { null }, usePct = i["use_pct"].num().toInt(),
+                use2Stat = i["use2_stat"].str().ifBlank { null }, use2Pct = i["use2_pct"].num().toInt(),
+                score = i["score"].num().toInt(), source = i["source"].str(), isDefault = i["is_default"].bool(),
+                owned = i["owned"].bool(), permanent = i["permanent"].bool(),
+                untilMs = i["until"].str().takeIf { it.isNotBlank() }?.toEpochMs()?.takeIf { it > 0 },
+                shards = i["shards"].num().toInt(), equipped = i["equipped"].bool()
+            )
+        },
+        score = o["score"].num().toLong(),
+        bonus = (o["bonus"] as? JsonObject)?.mapValues { it.value.num().toInt() }.orEmpty(),
+        freeTesting = o["free_testing"].bool()
+    )
+}
+
+class DecorRepository {
+    private val client get() = SupabaseProvider.client
+
+    suspend fun load(): Result<DecorState> = supabaseResult {
+        Decor.parse(client.postgrest.rpc("my_decor").decodeAs<JsonObject>())
+    }
+
+    suspend fun equip(kind: DecorKind, key: String?): Result<DecorState> = supabaseResult {
+        val r = Decor.parse(client.postgrest.rpc("decor_equip", buildJsonObject { put("p_kind", kind.key); put("p_key", key) }).decodeAs<JsonObject>())
+        GameSignals.poke()
+        r
+    }
+}

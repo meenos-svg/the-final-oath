@@ -353,6 +353,8 @@ private fun Avatar(l: ChatLine, onViewProfile: (String) -> Unit) {
         // part 137: the gold-ringed shield medallion for lords without a portrait
         if (l.avatar.startsWith("crest")) Image(painterResource(R.drawable.chat_avatar), l.name, modifier = Modifier.fillMaxSize())
         else LordAvatar(avatar = l.avatar, avatarUrl = null, size = 46.dp)
+        // part 142: the sender's Decorate frame
+        frameBrush(l.frame)?.let { b -> Box(Modifier.fillMaxSize().border(BorderStroke(4.dp, b), CircleShape)) }
     }
 }
 

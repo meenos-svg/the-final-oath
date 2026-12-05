@@ -1261,3 +1261,14 @@ Most need a second Google account (a friend or a second phone).
 8. Officer: in a building, "★ Treasury needs this" makes it glow on the map and top the Jobs list; "Queue Lv 2" adds a building upgrade (needs the stronghold at that level).
 9. While the stronghold is under siege, no new jobs start. If it falls, running jobs end and pay for the time worked.
 10. Production buffs: each open building adds +1% per level to its resource for every member (Drill Yard: training speed).
+
+## Decorate (SQL 142, app + SQL)
+
+1. Tap your Castle in the estate: a new Decorate bubble sits next to Heroes. It opens the Decorate window.
+2. Testing build: every lord owns every piece for free (a note at the bottom says so). The header shows your Overall Score.
+3. Tabs: Frames, March, Castle, Wings, each with owned / total. Tap a piece: preview at the top, its own and use bonuses below.
+4. Frames: the preview shows your portrait inside the frame. Press Use: the button turns to "In use" and the tile gets a tick.
+5. Send a message in kingdom or alliance chat: your portrait in chat now wears the frame (new messages only).
+6. Use a march look, castle skin or wings: it's saved and its use bonus counts (the realm map art comes in phase 2).
+7. Bonuses: owning pieces adds up to +5% per stat; the piece in use in each slot adds its use bonus (e.g. Moonlit Silver +3% march speed). Check march times get a little shorter with Moonlit Silver or Phantom Riders in use.
+8. Pick the default piece (Iron Oath, Standard Host, Classic Keep) to go back to no decoration.
