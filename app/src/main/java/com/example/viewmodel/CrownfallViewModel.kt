@@ -1380,6 +1380,43 @@ class CrownfallViewModel(
         }
     }
 
+    /** Part 154: march time to the leader, time left, room, march cap, shield, for the join sheet. */
+    suspend fun rallyJoinEta(rallyId: String): Result<com.example.data.RallyEta> = allianceRepository.rallyJoinEta(rallyId)
+
+    /** Part 154: join a rally with exactly these troops. */
+    fun joinRallyWith(rally: AllianceRally, troops: Map<String, Long>, onDone: () -> Unit = {}) {
+        runAction {
+            allianceRepository.joinRallyWith(rally.id, troops)
+                .onSuccess { postMessage("Your army marches to ${rally.leaderName.ifBlank { "the leader" }}'s castle."); onDone() }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not join the rally.") }
+        }
+    }
+
+    fun setRallyFilter(rally: AllianceRally, classes: List<String>?, minTier: Int?) {
+        runAction {
+            allianceRepository.setRallyFilter(rally.id, classes, minTier)
+                .onSuccess { postMessage("Rally rules updated.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not change the rally rules.") }
+        }
+    }
+
+    fun kickRallyJoiner(rally: AllianceRally, playerId: String) {
+        runAction {
+            allianceRepository.kickRallyJoiner(rally.id, playerId)
+                .onSuccess { postMessage(it) }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not send them home.") }
+        }
+    }
+
+    /** Part 153: the battle report a finished rally produced. */
+    fun findRallyReport(rallyId: String, onFound: (String) -> Unit) {
+        viewModelScope.launch {
+            allianceRepository.rallyReportId(rallyId)
+                .onSuccess { id -> if (id != null) onFound(id) else postMessage("That rally's report isn't ready yet.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't find the report.") }
+        }
+    }
+
     /** Part 152: fetch a report shared in chat, read-only. */
     suspend fun sharedReport(kind: String, ref: String): Result<Any> =
         chatRepository.sharedReport(kind, ref).map { o ->

@@ -1346,3 +1346,17 @@ Most need a second Google account (a friend or a second phone).
 7. In chat, tap another lord's portrait: View profile, Private chat (opens it in Rooms), Copy name, Block; admins also see Mute 1 h.
 8. World chat: two lines within 3 s → "World chat is in slow mode". Any chat: the same line twice within a minute → "You just said that." Alliance chat: 1 s between lines.
 9. Coordinates also work as 142:88 and [142, 88]; numbers off the map (over 299) stay plain text.
+
+## Live rally cards in alliance chat (SQL 153, app + SQL; war rallies steps 1–2)
+1. Sound a rally (boss or castle). Alliance chat (Chat → Alliance, and the Alliance hall's chat) shows a card from you: crimson ⚔ WAR RALLY or purple 🐉 BOSS RALLY, "Gathering 04:59" counting down every second, leader → target, 📍 target chip, fill bar "troops / cap • Joiners 0/5".
+2. Another member taps **⚔ Join Rally**: their army joins; on everyone's card the bar and joiner count go up within a few seconds and their button reads "✓ Joined". Your own card reads "👑 Your rally".
+3. When the cap or the joiner slots are full, the button reads "Rally full" and the server refuses more joins.
+4. When it marches: "Marching 01:18" and **👁 Watch on map** (centres the map on the target). After the battle: **📜 View battle report** opens the report over Chat.
+5. A cancelled rally's card dims to "Rally disbanded".
+
+## War rallies: march to the leader, join sheet, War Hall (SQL 154, app + SQL; steps 3–4)
+1. Realm map → enemy castle / bastion / Citadel → Declare War: pick 5, 10, 30 or 60 minutes (a war rally warns it drops your shield).
+2. Another member taps ⚔ Join Rally (chat card or Alliance → War): the join sheet shows march time to the leader next to the muster time left (red + "⚡ … speed up" if late), room left and march cap, sliders only for the classes the leader allows, capped at min(march cap, room). A war rally with your shield up needs the "drops your Peace Shield" box ticked. Dispatch.
+3. The card shows "🐎 1 on the way" and "Your army arrives in m:ss" (amber "⚠ … after it marches" if late).
+4. Alliance → War: each rally lists everyone: 👑 leader, ✓ arrived, 🐎 m:ss, ⚠ late; troops by class. The leader sees **Send home** (troops and stamina back) and **🎯 Troop rules** (classes + lowest tier); a join that breaks the rules is refused.
+5. When the muster ends, anyone still on the road is sent home and alliance chat says so; the rally fights with the leader's attack bonuses.

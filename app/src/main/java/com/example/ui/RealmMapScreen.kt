@@ -249,6 +249,8 @@ fun RealmMapScreen(
         targetY: Long,
         targetPower: Long
     ) -> Unit,
+    /** Part 154: sound a rally with a muster timer (seconds: 300, 600, 1800 or 3600). */
+    onLaunchRallyTimed: ((String, String, String, Long, Long, Long, Int) -> Unit)? = null,
     strongholds: List<Stronghold> = emptyList(),
     pactAllianceIds: Set<String> = emptySet(),
     onFoundStronghold: (x: Long, y: Long) -> Unit = { _, _ -> },
@@ -418,6 +420,9 @@ fun RealmMapScreen(
     fun centerOn(wx: Long, wy: Long) {
         camera = IsoCamera.lookingAt(wx + 0.5f, wy + 0.5f, camera.zoom).clamped()
     }
+    // part 154: a rally waiting for its muster timer (type, id, name, x, y, power)
+    var pendingRally by remember { mutableStateOf<List<Any>?>(null) }
+    fun askRally(type: String, id: String, name: String, x: Long, y: Long, power: Long) { pendingRally = listOf(type, id, name, x, y, power) }
     // part 151: a coordinate tapped in chat: show that spot (after the map's own first centring)
     val jumpReq by com.example.data.MapJump.request.collectAsState()
     LaunchedEffect(jumpReq) {
@@ -1077,7 +1082,7 @@ fun RealmMapScreen(
                 if (hostile && !resource && t !is MapTarget.CampSite && !visiting && alliance != null)
                     add(RingAction("📯", "Declare War", "ring_rally") {
                         ringTarget = null
-                        onLaunchRally(tType, t.id, t.name, t.coordX, t.coordY, t.power)
+                        askRally(tType, t.id, t.name, t.coordX, t.coordY, t.power)
                     })
                 if (isOwn) add(RingAction("🏰", "My Castle", "ring_home") { ringTarget = null })
             }
@@ -1221,7 +1226,7 @@ fun RealmMapScreen(
                 selectedTarget = null
             },
             onRally = {
-                onLaunchRally("STRONGHOLD", live.id, live.displayName, live.coordX, live.coordY, live.defensePower(0L))
+                askRally("STRONGHOLD", live.id, live.displayName, live.coordX, live.coordY, live.defensePower(0L))
                 selectedTarget = null
             }
         )
@@ -1241,6 +1246,18 @@ fun RealmMapScreen(
             banners = banners.filter { it.realmId.isBlank() || it.realmId == shownRealmId }, spawns = spawnsHere, dragon = dragonHere,
             view = view, onGo = { x, y -> centerOn(x, y) }, onDismiss = { overviewOpen = false }
         )
+    }
+
+    // part 154: sounding a rally first asks for the muster timer (5 / 10 / 30 / 60 minutes)
+    pendingRally?.let { pr ->
+        MusterDialog(pr[2] as String, pvp = com.example.data.RallyCards.isPvp(pr[0] as String), shieldUp = empire.shieldUntilEpochMs > nowEpochMs,
+            onPick = { secs ->
+                pendingRally = null
+                val timed = onLaunchRallyTimed
+                if (timed != null) timed(pr[0] as String, pr[1] as String, pr[2] as String, pr[3] as Long, pr[4] as Long, pr[5] as Long, secs)
+                else onLaunchRally(pr[0] as String, pr[1] as String, pr[2] as String, pr[3] as Long, pr[4] as Long, pr[5] as Long)
+            },
+            onDismiss = { pendingRally = null })
     }
 
     // part 152: "📣 Share" on a map sheet: pick a chat and a note, and the spot goes out as a card
@@ -1295,7 +1312,7 @@ fun RealmMapScreen(
             onWithdraw = { onWithdrawLandmark(live); selectedTarget = null },
             onOpenCourt = { selectedTarget = null; onOpenRoyalCourt() },
             onRally = {
-                onLaunchRally("LANDMARK", live.id, live.name, live.coordX, live.coordY, live.defenseEstimate)
+                askRally("LANDMARK", live.id, live.name, live.coordX, live.coordY, live.defenseEstimate)
                 selectedTarget = null
             }
         )
@@ -1604,7 +1621,7 @@ fun RealmMapScreen(
                                         is MapTarget.CampSite -> "CAMP"
                                         else -> "BASTION"
                                     }
-                                    onLaunchRally(
+                                    askRally(
                                         tType, target.id, target.name,
                                         target.coordX, target.coordY, target.power
                                     )
