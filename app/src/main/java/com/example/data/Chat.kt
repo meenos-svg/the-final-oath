@@ -87,7 +87,7 @@ data class ChatCard(
         fun parse(o: kotlinx.serialization.json.JsonObject?): ChatCard? {
             o ?: return null
             val kind = o["kind"].s() ?: return null
-            if (kind !in setOf("REPORT", "SCOUT", "COORD")) return null
+            if (kind !in setOf("REPORT", "SCOUT", "COORD", "RALLY")) return null
             return ChatCard(
                 kind = kind, ref = o["ref"].s(), note = o["note"].s().orEmpty(),
                 x = o["x"].l(), y = o["y"].l(), label = o["label"].s().orEmpty(), type = o["type"].s().orEmpty(),

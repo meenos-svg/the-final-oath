@@ -80,7 +80,11 @@ fun AllianceChatPanel(
     overview: com.example.data.AllianceOverview? = null,
     myRank: Int = 1,
     nowEpochMs: Long = 0L,
-    onEditAnnouncement: () -> Unit = {}
+    onEditAnnouncement: () -> Unit = {},
+    /** Part 153: live rally cards. */
+    rallies: List<com.example.data.AllianceRally> = emptyList(),
+    onJoinRally: (com.example.data.AllianceRally) -> Unit = {},
+    rallyActions: RallyActions? = null
 ) {
     var draft by remember { mutableStateOf("") }
     val byId = remember(members) { members.associateBy { it.id } }
@@ -120,6 +124,13 @@ fun AllianceChatPanel(
             } else {
                 items(messages, key = { it.id }) { msg ->
                     val isMine = msg.senderUid == currentUserId
+                    // part 153: a rally with a live card shows the card, not the old banner
+                    if (msg.payloadJson != null && com.example.data.ChatCard.parse(msg.payloadJson) != null) {
+                        androidx.compose.runtime.CompositionLocalProvider(LocalRallyBoard provides RallyBoard(rallies, currentUserId,
+                            if (nowEpochMs > 0) nowEpochMs else System.currentTimeMillis(), onJoinRally, actions = rallyActions)) {
+                            DecoratedChatLine(msg.toLine().copy(avatar = byId[msg.senderUid]?.avatar ?: "crest:1"), isMine)
+                        }
+                    } else
                     when (msg.messageType) {
                         "SYSTEM" -> SystemLine(msg.body, CrownGold, "◆")
                         "RALLY" -> EventBanner(msg.body, EmberCrimson, "⚔")
@@ -259,8 +270,12 @@ fun AllianceRalliesPanel(
     nowEpochMs: Long,
     onLaunchQuickRally: (String, String, String, Long, Long, Long) -> Unit,
     onJoinRally: (AllianceRally) -> Unit,
-    onResolveRally: (AllianceRally) -> Unit
+    onResolveRally: (AllianceRally) -> Unit,
+    /** Part 154: War Hall: join sheet, roster, the leader's send-home and troop rules. */
+    rallyActions: RallyActions? = null
 ) {
+    var joinSheet by remember { mutableStateOf<AllianceRally?>(null) }
+    joinSheet?.let { r -> if (rallyActions != null) JoinRallySheet(r, rallyActions, onDismiss = { joinSheet = null }) }
     val bastions = remember { GameCatalog.worldNpcNodes.filter { it.targetType == "BASTION" } }
 
     LazyColumn(
@@ -360,7 +375,8 @@ fun AllianceRalliesPanel(
                             .clip(RoundedCornerShape(3.dp))
                     )
                     Spacer(Modifier.height(4.dp))
-                    Text(
+                    if (rally.joiners.isNotEmpty()) RallyRoster(rally, empire.userId, nowEpochMs, rallyActions)
+                    else Text(
                         text = rally.participantSummary,
                         style = MaterialTheme.typography.bodySmall,
                         color = WeatheredAsh,
@@ -374,7 +390,7 @@ fun AllianceRalliesPanel(
                             if (!joined) {
                                 GildedButton(
                                     text = "Join Rally",
-                                    onClick = { onJoinRally(rally) },
+                                    onClick = { if (rallyActions != null) joinSheet = rally else onJoinRally(rally) },
                                     modifier = Modifier.weight(1f)
                                 )
                             }

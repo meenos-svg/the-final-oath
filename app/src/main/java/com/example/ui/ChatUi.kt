@@ -100,7 +100,7 @@ private val ChatGold = Color(0xFFF1D58A)
 
 internal fun AllianceMessage.toLine() = ChatLine(
     id = id, senderId = senderUid.ifBlank { null }, name = senderName, tag = null, avatar = "crest:1", vip = 0,
-    body = body, system = messageType != "CHAT", atMs = createdAt?.toDate()?.time ?: 0L,
+    body = body, system = messageType != "CHAT" && com.example.data.ChatCard.parse(payloadJson) == null, atMs = createdAt?.toDate()?.time ?: 0L,
     frame = senderFrame, bubble = senderBubble,   // part 146
     card = com.example.data.ChatCard.parse(payloadJson)   // part 152
 )
@@ -119,7 +119,9 @@ fun ChatScreen(
     /** Part 147: open straight into this room (a private chat from Mail). */
     startRoomId: String? = null,
     /** Part 151: a coordinate in a chat line was tapped: close chat and show that spot on the realm map. */
-    onJumpTo: ((Long, Long) -> Unit)? = null
+    onJumpTo: ((Long, Long) -> Unit)? = null,
+    /** The shared game clock (part 153: rally card countdowns). */
+    nowMs: Long = System.currentTimeMillis()
 ) {
     val myUid = viewModel.currentUserId
     var tab by remember { mutableStateOf(if (startRoomId != null) ChatTab.ROOMS else startTab) }
@@ -163,6 +165,11 @@ fun ChatScreen(
         }
     }
     val adminState by viewModel.admin.collectAsStateWithLifecycle()
+    // part 153: live rally cards read the alliance's rally list and the game clock
+    val rallies by viewModel.allianceRallies.collectAsStateWithLifecycle()
+    val rallyBoard = RallyBoard(rallies, myUid, nowMs, onJoin = { viewModel.joinAllianceRally(it) },
+        onReport = { rid -> viewModel.findRallyReport(rid) { bid -> openReport("REPORT", bid) } },
+        actions = RallyActions(myEmpire, eta = { viewModel.rallyJoinEta(it) }, send = { r, t, done -> viewModel.joinRallyWith(r, t, done) }))
     val chatActions = ChatActions(
         myUid = myUid,
         profile = onViewProfile,
@@ -172,7 +179,7 @@ fun ChatScreen(
     )
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
       androidx.compose.runtime.CompositionLocalProvider(LocalChatJump provides onJumpTo, LocalChatReport provides openReport,
-          LocalChatActions provides chatActions) {
+          LocalChatActions provides chatActions, LocalRallyBoard provides rallyBoard) {
         Column(Modifier.fillMaxSize().background(Color(0xFF14171C)).statusBarsPadding().navigationBarsPadding().imePadding()) {
             // ---- header
             // part 137: the painted title bar; its round back and menu buttons are tap zones
