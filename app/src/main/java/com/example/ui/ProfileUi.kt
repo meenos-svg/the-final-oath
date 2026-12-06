@@ -207,6 +207,7 @@ fun LordProfileSheet(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     NotificationSettings()
+                    AutoRallySettings()   // part 168
                     // part 105: Sign out lives here now (the War tab is gone)
                     Spacer(Modifier.height(14.dp))
                     TextButton(onClick = { settingsOpen = false; onSignOut() }, modifier = Modifier.fillMaxWidth().testTag("sign_out_button")) {

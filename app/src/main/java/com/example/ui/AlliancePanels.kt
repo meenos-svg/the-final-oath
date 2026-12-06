@@ -283,6 +283,7 @@ fun AllianceRalliesPanel(
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { ObsidianCard { AutoRallySettings() } }   // part 168
         item {
             ObsidianCard(highlightBorder = WarCrimson.copy(alpha = 0.7f)) {
                 Text("SOUND A WAR RALLY", style = MaterialTheme.typography.titleSmall, color = CrownGold)
