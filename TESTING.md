@@ -1388,3 +1388,7 @@ Most need a second Google account (a friend or a second phone).
 1. Send a raid at a castle, then have that lord teleport before it lands: the army disappears from the map, its troops are home at once, and you get a "Target moved" letter with the old coordinates.
 2. Same when the target's wall burns down and it is driven to the Outer Borderlands.
 3. Reinforcements to an ally who teleports still arrive (they follow the castle).
+
+## Resource top-up never blocks battles (SQL 159, SQL only)
+1. Resources still tick up every few minutes with the app closed.
+2. During a busy war (stress test), the `crownfall-accrue` job never fails with a deadlock.

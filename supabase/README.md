@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `158` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `158` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `159` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `159` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -154,3 +154,4 @@ throwaway project, never on the live game.
 | 156 | Open Realm Migration: `game_config` (+ `admin_set_config`: gem cost 60,000, min castle 6, cooldown 168 h); `realms.status` / `max_population` / `migration_power_cap` (+ `admin_set_realm`); `migration_logs`; `realm_directory` (number, age, status, population, king, top lords and alliances); `realm_migration_check` (the checklist: price or Realm Passage, realm open, castle level, no alliance, all troops home and no threats, hospital kept, cooldown, resources above Storehouse protection forfeited); `migrate_realm(p_realm, p_pay, p_accept_forfeit)` re-checks under the row lock and moves all-or-nothing (the free first move and auto-leave-alliance are gone); `admin_give` ITEM `REALM_PASSAGE` |
 | 157 | Faster battles (found by the stress-test bot war): `cf_battle_buffs` computes only the battle part of `cf_stat_snapshot` (identical numbers) for `cf_sim_buffs`; `research_want_nodes` caches `cf_stat_weight` so `cf_rstat` is a lookup (rebuilt by a trigger on `research_nodes`; run `cf_rebuild_rstat()` if `cf_stat_weight` changes); `resolve_due_battles` lets one caller work at a time (advisory lock, the old body is `cf_resolve_due_battles_work`), ending the app-vs-tick deadlocks; `alliances.member_count` may exceed 30 |
 | 158 | Armies turn back when their target castle moves (teleport, or driven to the Outer Borderlands when its wall burns down): `trg_target_moved` on `players` recalls every raid marching at the old spot (troops home, a "Target moved" letter for real lords). Reinforcements and rallies are untouched |
+| 159 | The 5-minute resource top-up (`cf_accrue_active`) skips any castle that's busy (`FOR UPDATE SKIP LOCKED`, id order) instead of waiting, so it can't deadlock with battles; skipped castles are topped up next run |
