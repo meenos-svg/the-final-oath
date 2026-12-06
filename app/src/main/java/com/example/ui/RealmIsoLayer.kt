@@ -92,6 +92,20 @@ class RealmFrame(
 class TeleportGhost(val gx: Int, val gy: Int, val n: Int, val ok: BooleanArray, val sprite: String?, val spriteW: Float, val anchorY: Float)
 
 /** Green / red diamonds under the footprint, then the castle at half strength. World space. */
+/**
+ * Part 164: "a bigger-looking realm". Every sprite is drawn to fit its own footprint (a castle sits on its 2 x 2 base
+ * instead of spilling over the neighbours), so the ground between things shows and the map reads larger.
+ */
+fun fitSpriteW(kind: EntityKind, spriteW: Float, n: Int): Float {
+    val base = n * ISO_MAP_CONFIG.TILE_WIDTH
+    val k = when (kind) {
+        EntityKind.CITY, EntityKind.FORTRESS, EntityKind.CAMP -> 1.0f
+        EntityKind.RESOURCE, EntityKind.MONSTER -> 1.1f
+        else -> 1.05f
+    }
+    return kotlin.math.min(spriteW, base * k)
+}
+
 fun DrawScope.drawTeleportGhost(frame: RealmFrame, g: TeleportGhost, px: Float, pulse: Float) {
     val good = Color(0xFF3FD07A); val bad = Color(0xFFE0402A)
     for (dy in 0 until g.n) for (dx in 0 until g.n) {
@@ -110,7 +124,7 @@ fun DrawScope.drawTeleportGhost(frame: RealmFrame, g: TeleportGhost, px: Float, 
     val cx = footCx(g.gx, g.gy, g.n); val cy = footCy(g.gx, g.gy, g.n)
     val art = g.sprite?.let { frame.sprites[it] } ?: return
     val (src, srcSize) = DecorAnimArt.cell(g.sprite, art, 0L)
-    val dw = g.spriteW; val dh = dw * srcSize.height / srcSize.width
+    val dw = fitSpriteW(EntityKind.CITY, g.spriteW, g.n); val dh = dw * srcSize.height / srcSize.width
     drawImage(art, src, srcSize, IntOffset((cx - dw / 2).toInt(), (cy - dh * g.anchorY).toInt()),
         IntSize(dw.toInt(), dh.toInt()), alpha = 0.55f, filterQuality = FilterQuality.Low)
 }
@@ -404,13 +418,19 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
         drawIsoRing(cx, cy, r * (1.05f + 0.08f * pulse), v.accent.copy(alpha = 0.8f - 0.4f * pulse), 5f, painter.runeDash)
     }
     if (v.has(EntityVisual.BESIEGED)) drawIsoRing(cx, cy, r * (1.2f + pulse * 0.3f), Color(0xFFE0402A).copy(alpha = 0.6f * (1f - pulse)), 4f)
-    drawIsoRing(cx, cy + 4f, v.spriteW * 0.36f, Color(0x2E000000))
+    val dw = fitSpriteW(kind, v.spriteW, n)
+    // part 164: castles and camps stand on a visible stone base, like a plot of their own
+    if (kind == EntityKind.CITY || kind == EntityKind.FORTRESS || kind == EntityKind.CAMP) {
+        drawFootDiamond(painter.path, gx, gy, n, 0.98f, Color(0x4A2A2219))
+        drawFootDiamond(painter.path, gx, gy, n, 0.98f, Color(0x80C9B48A), strokeWorld = 3f)
+    }
+    drawIsoRing(cx, cy + 4f, dw * 0.36f, Color(0x2E000000))
     v.aura?.let { a ->   // part 142: a castle skin's glow ring, like the references
         drawIsoRing(cx, cy, r * (1.35f + 0.06f * pulse), a.copy(alpha = 0.18f))
         drawIsoRing(cx, cy, r * (1.35f + 0.06f * pulse), a.copy(alpha = 0.85f - 0.35f * pulse), 4f)
     }
     val (src, srcSize) = DecorAnimArt.cell(v.sprite, art, nowMs)   // part 144: animated skins show one frame of their sheet
-    val dw = v.spriteW; val dh = dw * srcSize.height / srcSize.width
+    val dh = dw * srcSize.height / srcSize.width
     val left = cx - dw / 2; val top = cy - dh * v.anchorY
     val alpha = when { v.has(EntityVisual.LOCKED) -> 0.6f; v.has(EntityVisual.ARRIVING) -> 0.55f; else -> 1f }
     if (wings != null) {
