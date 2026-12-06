@@ -267,7 +267,7 @@ fun RealmMapScreen(
     homeEmpire: PlayerEmpire = empire,
     camps: List<VisitorCamp> = emptyList(),
     onSelectRealm: (String) -> Unit = {},
-    onMigrateRealm: (realmId: String, realmName: String) -> Unit = { _, _ -> },
+    onMigrateRealm: (realmId: String, realmName: String, useItem: Boolean, acceptForfeit: Boolean) -> Unit = { _, _, _, _ -> },
     allianceMembers: List<com.example.data.AllianceMemberInfo> = emptyList(),
     teleportInvites: List<com.example.data.TeleportInvite> = emptyList(),
     onLoadTeleportInvites: () -> Unit = {},
@@ -365,7 +365,7 @@ fun RealmMapScreen(
     var dispatchTarget by remember { mutableStateOf<MapTarget?>(null) }
     var scoutConfirm by remember { mutableStateOf<MapTarget.PlayerCastle?>(null) }
     var realmsOpen by remember { mutableStateOf(false) }
-    var migrateTarget by remember { mutableStateOf<Realm?>(null) }   // Realm Passage (part 125)
+    var browserOpen by remember { mutableStateOf(false) }   // part 156: realm browser + migration checklist
     var overviewOpen by remember { mutableStateOf(false) }   // part 98
     var searchOpen by remember { mutableStateOf(false) }     // part 101
     var gotoOpen by remember { mutableStateOf(false) }
@@ -1160,47 +1160,21 @@ fun RealmMapScreen(
                         realms = realms, shownRealmId = shownRealmId, homeRealmId = homeRealmId,
                         campRealmId = myCamp?.realmId, onSelectRealm = { onSelectRealm(it); realmsOpen = false }
                     )
-                    val others = realms.filter { it.id != homeRealmId }
-                    if (others.isNotEmpty()) {
-                        Text("MOVE YOUR CASTLE", style = MaterialTheme.typography.labelMedium, color = CrownGold)
-                        others.forEach { r ->
-                            androidx.compose.material3.OutlinedButton(
-                                onClick = { migrateTarget = r },
-                                border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.7f)),
-                                modifier = Modifier.fillMaxWidth().testTag("migrate_${r.id}")
-                            ) { Text("Move to ${r.name}", color = ParchmentIvory) }
-                        }
-                    }
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = { browserOpen = true; realmsOpen = false },
+                        border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.7f)),
+                        modifier = Modifier.fillMaxWidth().testTag("realm_browse")
+                    ) { Text("🌍 Browse realms & move castle", color = ParchmentIvory) }
                 }
             },
             confirmButton = { androidx.compose.material3.TextButton(onClick = { realmsOpen = false }) { Text("Close", color = CrownGold) } }
         )
     }
-    migrateTarget?.let { r ->
-        val free = homeEmpire.keepLevel <= 6
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { migrateTarget = null },
-            containerColor = ForgedIron,
-            title = { Text("Move to ${r.name}?", color = CrownGold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Your castle moves to open ground in the outer lands of ${r.name}, with an 8-hour shield.", color = ParchmentIvory)
-                    Text("• Cost: " + if (free) "free (once, while your Castle is level 6 or lower)" else "💎 2,000 Gems", color = ParchmentIvory)
-                    Text("• Every march, garrison, camp and reinforcement must be home first.", color = WeatheredAsh)
-                    if (homeEmpire.allianceId.isNotBlank()) Text(
-                        "• You leave your alliance" + if (homeEmpire.allianceRole == "LEADER") ": the next officer becomes leader (or it disbands if you're alone)." else ".",
-                        color = EmberCrimson)
-                    Text("• You can move realms once every 7 days.", color = WeatheredAsh)
-                }
-            },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
-                    onMigrateRealm(r.id, r.name); migrateTarget = null; realmsOpen = false
-                }, modifier = Modifier.testTag("migrate_confirm")) { Text("Move", color = CrownGold) }
-            },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { migrateTarget = null }) { Text("Cancel", color = WeatheredAsh) } }
-        )
-    }
+    if (browserOpen) RealmBrowserScreen(
+        onViewMap = { onSelectRealm(it) },
+        onMigrate = { id, name, useItem, accept -> onMigrateRealm(id, name, useItem, accept) },
+        onDismiss = { browserOpen = false }
+    )
     if (gotoOpen) {
         GoToDialog(
             onGo = { x, y -> gotoOpen = false; centerOn(x, y) },

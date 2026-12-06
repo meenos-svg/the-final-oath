@@ -908,9 +908,9 @@ class CrownfallViewModel(
         }
     }
 
-    fun migrateRealm(realmId: String, realmName: String) {
+    fun migrateRealm(realmId: String, realmName: String, useItem: Boolean = false, acceptForfeit: Boolean = false) {
         runAction {
-            empireRepository.migrateRealm(realmId)
+            empireRepository.migrateRealm(realmId, useItem, acceptForfeit)
                 .onSuccess {
                     _viewedRealmId.value = null; empireRepository.setViewedRealm(null)
                     postMessage("Your castle now stands in $realmName. An 8-hour shield guards your arrival.")

@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `155` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `155` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `156` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `156` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -151,3 +151,4 @@ throwaway project, never on the live game.
 | 153 | Rally cards (war rallies step 1): `rallies.troop_cap` / `max_joiners` (`cf_rally_slots`: 5 + 1 per 5 Alliance Hall levels, max 10) fixed at sounding, `pooled_units` kept live; sounding a rally posts a RALLY card in alliance chat; joins check slots and the leader's filter (`allowed_classes`, `min_tier`); `set_rally_filter`, `kick_rally_joiner` (troops and stamina back) |
 | 154 | War rallies the spec's way: joiners march to the leader's castle (`rally_participants.arrives_at`, `cf_rally_travel`; `rally_join_eta` before sending); stragglers still on the road when the rally marches are sent home with troops and stamina (`cf_rally_stragglers` trigger); the rally fights with the leader's attack bonuses; muster timers 5 / 10 / 30 / 60 min; the old "WAR RALLY!" text line is replaced by the live card |
 | 155 | Estate production overview and bonus stats, read from the game's own functions: `my_economy` (per resource: plots, base, bonus % by source via `cf_prod_parts`, gross = the tick's formula, Food upkeep raw/cut/effective, net, stock, protected vs lootable, what a raid can take, boost timer); `my_bonus_stats` (Economy / Development / Military from `cf_stat_snapshot`, with per-source parts; anything not itemised shows as "other") |
+| 156 | Open Realm Migration: `game_config` (+ `admin_set_config`: gem cost 60,000, min castle 6, cooldown 168 h); `realms.status` / `max_population` / `migration_power_cap` (+ `admin_set_realm`); `migration_logs`; `realm_directory` (number, age, status, population, king, top lords and alliances); `realm_migration_check` (the checklist: price or Realm Passage, realm open, castle level, no alliance, all troops home and no threats, hospital kept, cooldown, resources above Storehouse protection forfeited); `migrate_realm(p_realm, p_pay, p_accept_forfeit)` re-checks under the row lock and moves all-or-nothing (the free first move and auto-leave-alliance are gone); `admin_give` ITEM `REALM_PASSAGE` |

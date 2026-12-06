@@ -267,8 +267,8 @@ class EmpireRepository(
     }
 
     /** Realm Passage (part 125): move the castle to another realm. */
-    suspend fun migrateRealm(realmId: String, useItem: Boolean = false): Result<PlayerEmpire> = supabaseResult {
-        act("migrate_realm", buildJsonObject { put("p_realm", realmId); put("p_pay", if (useItem) "ITEM" else "GEMS") })
+    suspend fun migrateRealm(realmId: String, useItem: Boolean = false, acceptForfeit: Boolean = false): Result<PlayerEmpire> = supabaseResult {
+        act("migrate_realm", buildJsonObject { put("p_realm", realmId); put("p_pay", if (useItem) "ITEM" else "GEMS"); put("p_accept_forfeit", acceptForfeit) })
     }
 
     /** Buy and use a Gem Shop item. [arg]: {"march_id": ...}, {"rally_id": ...} or {"x": .., "y": ..}. */
