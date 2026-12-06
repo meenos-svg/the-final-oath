@@ -1392,3 +1392,10 @@ Most need a second Google account (a friend or a second phone).
 ## Resource top-up never blocks battles (SQL 159, SQL only)
 1. Resources still tick up every few minutes with the app closed.
 2. During a busy war (stress test), the `crownfall-accrue` job never fails with a deadlock.
+
+## Bots: strength 1–5, fair information, bot count per realm (SQL 160, app + SQL)
+1. Admin panel → Bots: tap 1–5 for every realm's default strength; the line under it explains the level.
+2. Per realm: pick Default or 1–5, type a bot count, Apply. "N bots added, M retired" shows, and the realm's bot count updates. New bots have fresh names, castle levels near the realm's lords, and join small bot alliances (8 at most).
+3. Lower the count: the weakest bots that are at home disappear; a bot leader hands the alliance to another member (or the empty alliance closes).
+4. Level 1 bots act rarely and misjudge targets often (they sometimes lose); level 5 bots act about every 25 minutes and rarely misjudge.
+5. Hermit bots never raid or fight for landmarks; they only gather.

@@ -112,6 +112,7 @@ fun AdminScreen(
                     ModerateSection(lord, onWarn, onMute)
                 }
                 AdminMigrationSection()   // part 156
+                AdminBotsSection()        // part 160
                 if (state.mutes.isNotEmpty()) Section("Muted now") {
                     state.mutes.forEach { (name, until) -> Text("$name · until ${fmt(until)}", color = AText, fontSize = 13.sp) }
                 }
