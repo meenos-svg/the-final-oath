@@ -85,26 +85,32 @@ BEGIN
   RETURN n;
 END $$;
 
-CREATE OR REPLACE FUNCTION cf_stress_war(p_n int) RETURNS jsonb
+DROP FUNCTION IF EXISTS cf_stress_war(int);
+CREATE OR REPLACE FUNCTION cf_stress_war(p_n int, p_x int DEFAULT NULL, p_y int DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE b players; v_target text; sent int := 0; failed int := 0; t0 timestamptz := clock_timestamp(); r record;
 BEGIN
-  -- keep the war going: troops back up, no shields, resources ticking (as if these lords were online)
+  -- never wait on a castle that's in a battle (no deadlocks with the resolver); one row at a time
   FOR r IN SELECT id FROM players WHERE home_realm_id = 'stress-1' ORDER BY random() LIMIT p_n LOOP
+    PERFORM 1 FROM players WHERE id = r.id FOR UPDATE SKIP LOCKED;
+    CONTINUE WHEN NOT FOUND;
     PERFORM cf_accrue_player(r.id);
   END LOOP;
-  UPDATE players p SET shield_until = NULL, starter_shield_until = NULL,
+  -- walls repaired, fires out, no shields, troops topped up (castles never driven off mid-test)
+  UPDATE players SET wall_hp_cur = NULL, fire_until = NULL, shield_until = NULL, starter_shield_until = NULL,
          infantry = GREATEST(infantry, cf_tq(cf_bot_troop_target(keep_level), 'infantry')),
          cavalry  = GREATEST(cavalry,  cf_tq(cf_bot_troop_target(keep_level), 'cavalry')),
          archers  = GREATEST(archers,  cf_tq(cf_bot_troop_target(keep_level), 'archers')),
          siege    = GREATEST(siege,    cf_tq(cf_bot_troop_target(keep_level), 'siege'))
-   WHERE home_realm_id = 'stress-1' AND (shield_until > now() OR starter_shield_until > now()
-         OR infantry + cavalry + archers + siege < cf_unit_count(cf_bot_troop_target(keep_level)) * 0.5);
-
+   WHERE id IN (SELECT id FROM players WHERE home_realm_id = 'stress-1'
+                  AND (wall_hp_cur IS NOT NULL OR fire_until IS NOT NULL OR shield_until > now() OR starter_shield_until > now()
+                       OR infantry + cavalry + archers + siege < cf_unit_count(cf_bot_troop_target(keep_level)) * 0.5)
+                ORDER BY id FOR UPDATE SKIP LOCKED);
+  -- optional focus: attackers within 40 squares of (p_x, p_y), so a watcher there sees the fighting
   FOR b IN SELECT * FROM players p WHERE home_realm_id = 'stress-1'
+             AND (p_x IS NULL OR (abs(p.pos_x / 14 - p_x) <= 40 AND abs(p.pos_y / 14 - p_y) <= 40))
              AND (SELECT count(*) FROM marches m WHERE m.player_id = p.id AND m.status IN ('MARCHING', 'ARRIVED', 'RETURNING')) < 2
            ORDER BY random() LIMIT p_n LOOP
-    -- a nearby castle of another alliance
     SELECT e.id::text INTO v_target FROM players e
      WHERE e.home_realm_id = 'stress-1' AND e.alliance_id IS DISTINCT FROM b.alliance_id
      ORDER BY abs(e.pos_x - b.pos_x) + abs(e.pos_y - b.pos_y) + random() * 1400 LIMIT 1;
@@ -114,7 +120,7 @@ BEGIN
   RETURN jsonb_build_object('sent', sent, 'failed', failed, 'ms', round(extract(epoch FROM clock_timestamp() - t0) * 1000));
 END $$;
 
-REVOKE ALL ON FUNCTION cf_stress_seed(int), cf_stress_war(int) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION cf_stress_seed(int), cf_stress_war(int, int, int) FROM PUBLIC, anon, authenticated;
 
 -- ===== cleanup (run when done) =====
 -- SELECT cron.unschedule('stress-war');
@@ -124,5 +130,5 @@ REVOKE ALL ON FUNCTION cf_stress_seed(int), cf_stress_war(int) FROM PUBLIC, anon
 -- DELETE FROM players WHERE home_realm_id = 'stress-1';
 -- DELETE FROM alliances WHERE realm_id = 'stress-1';
 -- DELETE FROM realms WHERE id = 'stress-1';
--- DROP FUNCTION cf_stress_seed(int), cf_stress_war(int);
+-- DROP FUNCTION cf_stress_seed(int), cf_stress_war(int, int, int);
 -- policy and bot_leaderboard filters can stay (harmless once stress-1 is gone)
