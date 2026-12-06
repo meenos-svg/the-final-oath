@@ -31,8 +31,8 @@ class RealmLayoutRepository {
             districts = o.arr("districts").map { DistrictInfo(it["slot"].int(), it["name"].str().orEmpty(), it["cap"].int(),
                 it["lords"].int(), it["bots"].int(), it["ruler"].str()) },
             gates = o.arr("gates").map { DistrictGate(it["code"].str().orEmpty(), it["name"].str().orEmpty(), it["a"].int(), it["b"].int(),
-                it["level"].int(), it["x"].int(), it["y"].int(), it["state"].str() ?: "OPEN", it["holder"].str()) },
+                it["level"].int(), it["x"].int(), it["y"].int(), it["state"].str() ?: "OPEN", it["holder"].str(), it["id"].str().orEmpty(), it["siege"].str()) },
             capitals = o.arr("capitals").map { DistrictCapital(it["id"].str().orEmpty(), it["name"].str().orEmpty(), it["kind"].str().orEmpty(),
-                it["slot"].int(), it["x"].int(), it["y"].int(), it["holder"].str()) })
+                it["slot"].int(), it["x"].int(), it["y"].int(), it["holder"].str(), it["siege"].str()) })
     }
 }

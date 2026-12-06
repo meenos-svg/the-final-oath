@@ -450,7 +450,9 @@ fun LandmarkSheet(
     onReinforce: (Army) -> Unit,
     onWithdraw: () -> Unit,
     onOpenCourt: () -> Unit = {},
-    onRally: () -> Unit = {}
+    onRally: () -> Unit = {},
+    /** part 171: the siege box of a district gate / Keep / Grand Fortress */
+    districtExtra: (@Composable () -> Unit)? = null
 ) {
     val myGarrison = landmark.garrisonOf(empire.userId)
     val travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, landmark.coordX, landmark.coordY, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY))
@@ -495,7 +497,7 @@ fun LandmarkSheet(
             if (landmark.kind == "CITADEL") {
                 GildedButton(text = "Royal Court", icon = Icons.Filled.Star, onClick = onOpenCourt, modifier = Modifier.fillMaxWidth())
             }
-            Text(payout, style = MaterialTheme.typography.bodyMedium, color = GildedHighlight)
+            if (districtExtra != null) districtExtra() else Text(payout, style = MaterialTheme.typography.bodyMedium, color = GildedHighlight)
             Text(
                 if (landmark.isHeld) "Defense ~${formatCompact(landmark.defenseEstimate)} • garrison ${formatCompact(landmark.garrisonPower)} + palisade"
                 else "Guardians ${formatCompact(landmark.guardianPower)}. Defeat them to claim it for your alliance; your survivors stay as its garrison.",

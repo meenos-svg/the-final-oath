@@ -188,6 +188,18 @@ fun CrownfallMainShell(
     val myApplications by viewModel.myApplications.collectAsStateWithLifecycle()
     val nowEpochMs by viewModel.nowEpochMs.collectAsStateWithLifecycle()
     if (incomingOpen) IncomingDialog(incoming, nowEpochMs) { incomingOpen = false }
+    // part 171: new and migrating lords pick their district (once, in their first day in a realm)
+    var districtChoices by remember { mutableStateOf<com.example.data.DistrictChoices?>(null) }
+    val homeRealmKey = (empireState as? UiState.Success)?.data?.homeRealmId
+    LaunchedEffect(homeRealmKey) {
+        if (homeRealmKey.isNullOrBlank()) return@LaunchedEffect
+        com.example.data.DistrictWarRepository().choices()
+            .onSuccess { c -> if (c != null && c.pickUntilMs > System.currentTimeMillis()) districtChoices = c }
+    }
+    districtChoices?.let { c ->
+        DistrictPickerDialog(c, onPick = { slot, name, keep -> viewModel.chooseDistrict(slot, name, keep); districtChoices = null },
+            onLater = { districtChoices = null })
+    }
     val perResourceLastHarvestMs by viewModel.perResourceLastHarvestMs.collectAsStateWithLifecycle()
     val snackbarMsg by viewModel.snackbarMessage.collectAsStateWithLifecycle()
     val mail by viewModel.mail.collectAsStateWithLifecycle()

@@ -291,6 +291,11 @@ class EmpireRepository(
         act("answer_teleport_invite", buildJsonObject { put("p_invite", inviteId); put("p_accept", accept) })
     }
 
+    /** Part 171: in your first day in a realm, move to another outer district (or keep your spot). */
+    suspend fun chooseDistrict(slot: Int): Result<PlayerEmpire> = supabaseResult {
+        act("choose_district", buildJsonObject { put("p_slot", slot) })
+    }
+
     /** Realm Passage (part 125): move the castle to another realm. */
     suspend fun migrateRealm(realmId: String, useItem: Boolean = false, acceptForfeit: Boolean = false): Result<PlayerEmpire> = supabaseResult {
         act("migrate_realm", buildJsonObject { put("p_realm", realmId); put("p_pay", if (useItem) "ITEM" else "GEMS"); put("p_accept_forfeit", acceptForfeit) })

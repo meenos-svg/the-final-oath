@@ -27,6 +27,8 @@ data class Landmark(
     val garrisons: List<LandmarkGarrison>
 ) {
     val isHeld: Boolean get() = holderAllianceId.isNotBlank()
+    /** part 171: a district gate, Capital Keep or Grand Fortress (drawn by the district layer, fought over in sieges) */
+    val isDistrict: Boolean get() = kind in DistrictRules.DISTRICT_KINDS
     val garrisonPower: Long get() = garrisons.sumOf { it.troopPower }
 
     /** Same as the server: guardians when unclaimed, otherwise garrison + 400 palisade (before defense tech). */

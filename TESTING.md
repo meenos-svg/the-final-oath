@@ -1472,3 +1472,17 @@ Most need a second Google account (a friend or a second phone).
 4. Send a march into another district: the march line bends through the gate(s), and the avatar and timer follow that path.
 5. Open the realm overview (minimap): wall lines, coloured gate dots (green open, gold held, red sealed) and district names; tap a gate to jump there.
 6. Admin (SQL): seal a gate, wait ~2 minutes or reopen the map: its dot turns red and new marches route around it.
+
+## Districts, Step 3: the District War engine (SQL 171, app + SQL)
+Nothing changes until an admin launches a realm: `SELECT admin_district_launch('realm-1', true)` from the admin's account (or ask Claude).
+1. Before launch: gates and capitals show on the map; tapping one opens its sheet with "The District Wars haven't begun". Attacking it is refused (Fortified Peace).
+2. Launch: everyone gets the mail "The District Wars begin"; Kingdom and District chat get the Herald line; every gate turns red (sealed). Marching to another district says "The way is shut…".
+3. Chat → District tab: only lords in your district see what you write there.
+4. As R4/R5, tap your district's Capital Keep → "⚔ Declare a siege". Your alliance chat and the District chat announce it; a war banner shows on the map with "window opens in 59:xx". Another district's Keep is refused while gates are sealed.
+5. Attacking before the window opens is refused. When it opens (1 h later), the banner turns red. Beat the guardians (60k), and the banner counts "held mm:ss / 30:00".
+6. After 30 min held in a row the siege is won: Kingdom chat says "[TAG] is now the Ruling House of …". The district panel (tap the district name under X / Y) shows the ruler; the R5 can name a Marshal, Steward and Warden.
+7. Members living in that district get +15% production and +5% attack (Stats screen, "title" line).
+8. Another alliance gathering in your district adds 2% to the tax pool; it is shared among your members there every hour.
+9. Day 8: "The Border Wars begin": border gates turn green and can be besieged; Grand Fortresses too. Day 22: Imperial Gates.
+10. A brand-new lord (or one who migrated in) gets "Choose your district" with lords per district; the emptiest is suggested. "Decide later" keeps the offer for 24 h.
+11. Undo: `SELECT admin_district_launch('realm-1', false)` cancels open sieges and reopens every gate.

@@ -24,10 +24,13 @@ object Districts {
 
 /** Part 171: the district layout of one realm, from realm_layout (gates and capitals with their state). */
 data class DistrictGate(val code: String, val name: String, val a: Int, val b: Int, val level: Int, val x: Int, val y: Int,
-                        val state: String, val holderTag: String?) {
+                        val state: String, val holderTag: String?,
+                        /** part 171: its landmark id (attacks, garrisons) and open siege (DECLARED / ACTIVE) */
+                        val id: String = "", val siege: String? = null) {
     val open: Boolean get() = state == "OPEN"
 }
-data class DistrictCapital(val id: String, val name: String, val kind: String, val slot: Int, val x: Int, val y: Int, val holderTag: String?)
+data class DistrictCapital(val id: String, val name: String, val kind: String, val slot: Int, val x: Int, val y: Int, val holderTag: String?,
+                           val siege: String? = null)
 data class DistrictInfo(val slot: Int, val name: String, val cap: Int, val lords: Int, val bots: Int, val rulerTag: String?)
 data class RealmLayout(val phase: String, val launched: Boolean, val districts: List<DistrictInfo>,
                        val gates: List<DistrictGate>, val capitals: List<DistrictCapital>) {
