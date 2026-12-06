@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `168` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `168` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `169` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `169` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -164,3 +164,4 @@ throwaway project, never on the live game.
 | 166 | World care packs: from the Admin panel send a Squire's Bundle, Knight's Provision, Warden's Coffer or Oathbound Treasury to every real lord in a realm (or every realm). Crated resources, speed-ups, gems (materials and hero items in higher tiers), delivered as mail opening with a saying of the Oath (picked or random) plus an optional note. Double-send guard (same pack, same realm, 1 minute); logged |
 | 167 | Gifts in mail: `mail.attachments` + `claimed_at`; `claim_mail_gift` puts the gift in the bag once; a letter with an unclaimed gift can't be deleted. Care packs now arrive as a gift to claim instead of straight into the bag |
 | 168 | Auto-join rallies: `players.auto_rally` / `auto_rally_pct` (10–100% of home troops) / `auto_rally_shield`; `set_auto_rally`, `my_auto_rally`. A deferred trigger on new rallies sends opted-in alliance members in (biggest first) within march size, rally room and slots; castle rallies are skipped while shielded unless allowed; each join sends a mail |
+| 169 | The realm is nine times bigger: 900 x 900 map squares (12,600 units, 5,400-tile grid). Every stored position moves to the same place on the bigger map once (square s -> 3s + 1); the Citadel, turrets, Black Soil and wyrm move to the new centre (+300) at their old size; zones x3; land masks read at a third of the scale (18-square sea edge); marches twice as fast per tile (crossing takes 1.5x as long); monsters and tiles x4, bosses x2, Closed realms stop spawning; `map_spawns_box` for area loading. Functions are patched from their live text (every pattern must match). Apply right after the app update merges |

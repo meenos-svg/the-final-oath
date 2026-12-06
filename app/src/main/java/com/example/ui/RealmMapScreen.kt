@@ -394,7 +394,7 @@ fun RealmMapScreen(
     // part 159: tell the castle loader where we're looking (map squares)
     val viewSquare = IsoMath.worldToGrid(camera.centerX, camera.centerY)
     LaunchedEffect(viewSquare.first / 10, viewSquare.second / 10, shownRealmId) {
-        com.example.data.MapView.center.value = viewSquare.first.coerceIn(0, 299) to viewSquare.second.coerceIn(0, 299)
+        com.example.data.MapView.center.value = viewSquare.first.coerceIn(0, 899) to viewSquare.second.coerceIn(0, 899)
     }
     val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id, spawnsHere, wyrmHere?.id) {
         listOfNotNull(dragonHere?.let { MapTarget.DragonSite(it) }, wyrmHere?.let { MapTarget.WyrmSite(it) }) +
@@ -634,8 +634,12 @@ fun RealmMapScreen(
     }
     // occupancy: every footprint tile points at its entity
     // decals keep clear of everything standing on the map, so they're placed after the footprints are registered
-    val decals = remember(sceneData, grid) {
-        grid?.let { sceneData.scene.register(it); com.example.data.RealmDecals.place(it) }
+    remember(sceneData, grid) { grid?.let { sceneData.scene.register(it) }; Unit }
+    // part 169: scenery is placed once per realm, off the main thread, from the terrain alone (810,000 squares);
+    // the draw loop skips any decal under something standing on the map
+    val decals by produceState<com.example.data.DecalSet?>(initialValue = null, grid) {
+        val g = grid ?: return@produceState
+        value = withContext(Dispatchers.Default) { runCatching { com.example.data.RealmDecals.place(RealmTiles(g.terrain)) }.getOrNull() }
     }
 
     /** Alliance territory: fortresses claim 13 x 13, held landmarks 7 x 7, banners their own squares. */
@@ -686,7 +690,7 @@ fun RealmMapScreen(
         var reason: String? = null
         for (dy in 0 until n) for (dx in 0 until n) {
             val x = (sx + dx).toInt(); val y = (sy + dy).toInt()
-            if (x < 6 || y < 6 || x > 293 || y > 293) { ok[dy * n + dx] = false; reason = reason ?: "Too close to the edge of the realm."; continue }
+            if (x < 18 || y < 18 || x > 881 || y > 881) { ok[dy * n + dx] = false; reason = reason ?: "Too close to the edge of the realm."; continue }
             if (g != null && g.isBlocked(x, y)) { ok[dy * n + dx] = false; reason = reason ?: "Can't land on water, lava or mountains."; continue }
             if (g != null) {
                 var hit = false

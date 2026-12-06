@@ -48,10 +48,10 @@ class RoyalCourtTest {
 
     @Test
     fun `black soil is the 29 by 29 square marsh round the citadel`() {
-        // part 103: squares 137-165, map units 1918..2323
-        assertTrue(BlackSoil.contains(151 * 14.0, 151 * 14.0)); assertTrue(BlackSoil.contains(1918.0, 2323.0))
-        assertFalse(BlackSoil.contains(1917.0, 2100.0)); assertFalse(BlackSoil.contains(2100.0, 2324.0))
-        assertTrue(BlackSoil.containsSquare(137, 165)); assertFalse(BlackSoil.containsSquare(136, 150))
+        // part 103 / 169: squares 437-465, map units 6118..6523 (the centre of the 900 x 900 realm)
+        assertTrue(BlackSoil.contains(451 * 14.0, 451 * 14.0)); assertTrue(BlackSoil.contains(6118.0, 6523.0))
+        assertFalse(BlackSoil.contains(6117.0, 6300.0)); assertFalse(BlackSoil.contains(6300.0, 6524.0))
+        assertTrue(BlackSoil.containsSquare(437, 465)); assertFalse(BlackSoil.containsSquare(436, 450))
         assertEquals(1_000_000L, BlackSoil.GARRISON_CAP)
     }
 }

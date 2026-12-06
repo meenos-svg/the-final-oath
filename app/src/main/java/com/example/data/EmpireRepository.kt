@@ -826,8 +826,8 @@ class EmpireRepository(
         act(
             "relocate_kingdom",
             buildJsonObject {
-                put("p_x", (newX.coerceIn(0L, 99L) * SERVER_MAP_SCALE).toInt())
-                put("p_y", (newY.coerceIn(0L, 99L) * SERVER_MAP_SCALE).toInt())
+                put("p_x", (newX.coerceIn(0L, REALM_SQUARES - 1) * SERVER_MAP_SCALE).toInt())
+                put("p_y", (newY.coerceIn(0L, REALM_SQUARES - 1) * SERVER_MAP_SCALE).toInt())
             }
         )
         Unit

@@ -1,4 +1,5 @@
 """Bake each realm's ground into assets/realms/<realm>/terrain.bin for the isometric map (part 100).
+Part 169: the realm is 900 x 900 squares now; the app and the server read this 300 x 300 file at a third of the scale.
 
 One byte per map square, row by row (index = y * 300 + x), 90,000 bytes:
   0 grass  1 meadow  2 forest  3 dirt/sand  4 snow

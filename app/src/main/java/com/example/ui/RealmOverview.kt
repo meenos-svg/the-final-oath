@@ -198,12 +198,12 @@ fun RealmOverview(
 
                 if (showZones) {
                     val c = toScreen(REALM_CENTER.toFloat(), REALM_CENTER.toFloat())
-                    listOf(100f to 0.10f, 55f to 0.16f, 20f to 0.24f).forEach { (r, a) ->
+                    listOf(300f to 0.10f, 165f to 0.16f, 60f to 0.24f).forEach { (r, a) ->
                         drawCircle(Color(0xFF7CE36A).copy(alpha = a), r * sq, c)
                         drawCircle(Color(0xFFB8F5A8).copy(alpha = 0.7f), r * sq, c, style = Stroke(1.5f * density))
                     }
-                    listOf(Triple(118f, "Zone 1 · Tiles Lv 1-3", 0f), Triple(78f, "Zone 2 · Tiles Lv 2-5", 0f),
-                        Triple(38f, "Zone 3 · Tiles Lv 4-6", 0f), Triple(10f, "Zone 4 · Tiles Lv 5-7", 0f)).forEach { (r, t, _) ->
+                    listOf(Triple(354f, "Zone 1 · Tiles Lv 1-3", 0f), Triple(234f, "Zone 2 · Tiles Lv 2-5", 0f),
+                        Triple(114f, "Zone 3 · Tiles Lv 4-6", 0f), Triple(30f, "Zone 4 · Tiles Lv 5-7", 0f)).forEach { (r, t, _) ->
                         label(measurer, t, toScreen(REALM_CENTER + r * 0.72f, REALM_CENTER - r * 0.72f), Color(0xFFE9FFD9), 11)
                     }
                 }

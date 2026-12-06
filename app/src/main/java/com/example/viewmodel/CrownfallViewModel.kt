@@ -355,11 +355,16 @@ class CrownfallViewModel(
         dispatchMarch("REINFORCE", "LANDMARK", landmark.id, landmark.name, landmark.coordX, landmark.coordY, army)
     }
 
-    /** Monsters, rally bosses and resource tiles of the realm on screen (part 57). */
+    /**
+     * Monsters, rally bosses and resource tiles of the realm on screen (part 57). Part 169: loaded for the area
+     * around the map view (every rally boss stays), re-centred each time the view crosses a 25-square step.
+     */
     val spawns: StateFlow<List<com.example.data.WorldSpawn>> =
-        combine(_viewedRealmId, empireState) { viewed, state -> viewed ?: (state as? UiState.Success)?.data?.homeRealmId }
-            .distinctUntilChanged()
-            .flatMapLatest { realm -> if (realm.isNullOrBlank()) flowOf(emptyList()) else spawnRepository.observeSpawns(realm) }
+        combine(
+            combine(_viewedRealmId, empireState) { viewed, state -> viewed ?: (state as? UiState.Success)?.data?.homeRealmId }.distinctUntilChanged(),
+            com.example.data.MapView.center.map { c -> c?.let { com.example.data.MapView.step(it) } }.distinctUntilChanged()
+        ) { realm, c -> realm to c }
+            .flatMapLatest { (realm, c) -> if (realm.isNullOrBlank()) flowOf(emptyList()) else spawnRepository.observeSpawns(realm, c) }
             .catch { error -> Log.w(TAG, "Error observing spawns", error); emit(emptyList()) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 

@@ -113,9 +113,9 @@ data class RoyalCourt(
  * part 103). No castles, shields, banners or spawns.
  */
 object BlackSoil {
-    const val FIRST_SQUARE = 137
-    const val LAST_SQUARE = 165
-    fun contains(x: Double, y: Double) = x in 1918.0..2323.999 && y in 1918.0..2323.999
+    const val FIRST_SQUARE = 437   // part 169: the throne complex moved to the new centre (+300)
+    const val LAST_SQUARE = 465
+    fun contains(x: Double, y: Double) = x in 6118.0..6523.999 && y in 6118.0..6523.999
     fun containsSquare(x: Int, y: Int) = x in FIRST_SQUARE..LAST_SQUARE && y in FIRST_SQUARE..LAST_SQUARE
     const val GARRISON_CAP = 1_000_000L
 }

@@ -23,6 +23,10 @@ object MapView {
         (c.second - RADIUS).coerceAtLeast(0).toLong() * SERVER_MAP_SCALE,
         (c.second + RADIUS + 1).toLong() * SERVER_MAP_SCALE)
 
+    /** Part 169: the centre snapped to a [RELOAD_AFTER] grid, so area loads restart only when the view really moves. */
+    fun step(c: Pair<Int, Int>): Pair<Int, Int> =
+        (c.first / RELOAD_AFTER * RELOAD_AFTER + RELOAD_AFTER / 2) to (c.second / RELOAD_AFTER * RELOAD_AFTER + RELOAD_AFTER / 2)
+
     fun far(a: Pair<Int, Int>?, b: Pair<Int, Int>): Boolean =
         a == null || kotlin.math.abs(a.first - b.first) >= RELOAD_AFTER || kotlin.math.abs(a.second - b.second) >= RELOAD_AFTER
 }

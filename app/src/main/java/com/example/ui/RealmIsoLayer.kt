@@ -225,20 +225,32 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
             }
         }
         val dec = frame.decals
-        var nextDecal = 0
+        // part 169: walk only the depth rows and x-range on screen (rows are sorted by gx); skip scenery under anything
+        // standing on the map (decals are placed once per realm, so they don't know where castles are)
+        var nextRow = if (dec == null) 0 else (x0 + y0 - 8).coerceIn(0, dec.rows)
+        val lastRow = if (dec == null) -1 else (x1 + y1 + 12).coerceIn(0, dec.rows - 1)
         fun drawDecalsUpTo(depth: Float) {
             if (dec == null) return
             val order = dec.drawOrder
-            while (nextDecal < order.size && dec.depth(order[nextDecal]) + 0.5f <= depth) {
-                val i = order[nextDecal++]
-                val dx = dec.gx[i]; val dy = dec.gy[i]
-                if (dx < x0 - 2 || dx > x1 + 6 || dy < y0 - 2 || dy > y1 + 6) continue
-                val art = frame.decalArt.getOrNull(dec.sprite[i]) ?: continue
-                val dw = dec.width[i]; val dh = dw * art.height / art.width
-                val ay = RealmDecals.anchorY(dec.sprite[i])
-                val wx = IsoMath.worldX(dx, dy); val wy = IsoMath.worldY(dx, dy)
-                drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset((wx - dw / 2).toInt(), (wy - dh * ay).toInt()),
-                    IntSize(dw.toInt(), dh.toInt()), filterQuality = FilterQuality.Low)
+            val upTo = if (depth >= Float.MAX_VALUE / 2) lastRow else minOf(lastRow, kotlin.math.floor(depth - 0.5f).toInt())
+            while (nextRow <= upTo) {
+                val d = nextRow++
+                var k = dec.firstAtOrRight(d, x0 - 2f); val end = dec.rowStart[d + 1]
+                while (k < end) {
+                    val i = order[k++]
+                    val dx = dec.gx[i]; val dy = dec.gy[i]
+                    if (dx > x1 + 6) break
+                    if (dy < y0 - 2 || dy > y1 + 6) continue
+                    val tx = dx.toInt(); val ty = dy.toInt()
+                    if (grid.entityAt(tx, ty) >= 0 || grid.entityAt(tx + 1, ty) >= 0 || grid.entityAt(tx, ty + 1) >= 0 ||
+                        grid.entityAt(tx - 1, ty) >= 0 || grid.entityAt(tx, ty - 1) >= 0) continue
+                    val art = frame.decalArt.getOrNull(dec.sprite[i]) ?: continue
+                    val dw = dec.width[i]; val dh = dw * art.height / art.width
+                    val ay = RealmDecals.anchorY(dec.sprite[i])
+                    val wx = IsoMath.worldX(dx, dy); val wy = IsoMath.worldY(dx, dy)
+                    drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset((wx - dw / 2).toInt(), (wy - dh * ay).toInt()),
+                        IntSize(dw.toInt(), dh.toInt()), filterQuality = FilterQuality.Low)
+                }
             }
         }
         if (tier != LodTier.STRATEGIC) {
