@@ -62,6 +62,18 @@ class DecorTest {
         listOf("skin_bull", "wings_bull", "frame_bull", "bubble_bull").forEach { assertTrue(Decor.ANIMS.containsKey(it)) }
     }
 
+    @Test fun crownedHeartArt() {
+        assertEquals("skin_heart", Decor.castleSprite("HEART_KEEP"))
+        assertEquals("wings_heart", Decor.wingsSprite("HEART_WINGS"))
+        assertEquals("frame_heart", Decor.frameArt("HEART_FRAME"))
+        assertEquals("bubble_heart", Decor.bubbleArt("HEART_BUBBLE"))
+        listOf("skin_heart", "wings_heart", "frame_heart", "bubble_heart").forEach { assertTrue(Decor.ANIMS.containsKey(it)) }
+        assertEquals(Decor.CROWNED_HEART, Decor.setOf("HEART_FRAME"))
+        assertEquals("Crowned Heart", Decor.setName("HEART_WINGS"))
+        assertEquals("Bullishness", Decor.setName("BULL_KEEP"))
+        assertNull(Decor.setOf("FROST_CITADEL"))
+    }
+
     @Test fun animFrames() {
         val loop = com.example.data.AnimSpec(cols = 8, frames = 64, fps = 12f, pingPong = false)
         assertEquals(0, loop.index(0))
