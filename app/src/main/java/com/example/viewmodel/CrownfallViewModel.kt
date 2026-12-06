@@ -913,6 +913,15 @@ class CrownfallViewModel(
         }
     }
 
+    /** Part 171: the district picker for new and migrating lords. */
+    fun chooseDistrict(slot: Int, name: String, keep: Boolean) {
+        runAction {
+            empireRepository.chooseDistrict(slot)
+                .onSuccess { e -> postMessage(if (keep) "You stay in $name." else "Your castle now stands in $name at X:${e.coordX} Y:${e.coordY}.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't move districts.") }
+        }
+    }
+
     fun migrateRealm(realmId: String, realmName: String, useItem: Boolean = false, acceptForfeit: Boolean = false) {
         runAction {
             empireRepository.migrateRealm(realmId, useItem, acceptForfeit)

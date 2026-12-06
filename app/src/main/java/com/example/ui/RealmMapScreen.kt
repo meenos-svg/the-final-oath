@@ -140,6 +140,7 @@ import com.example.data.RealmScene
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToLong
 
@@ -334,7 +335,7 @@ fun RealmMapScreen(
     val myCamp = camps.firstOrNull { it.ownerUid == empire.userId }
     val campHere = myCamp?.takeIf { it.realmId == shownRealmId }
     val campsHere = camps.filter { it.realmId == shownRealmId }
-    val landmarksHere = landmarks.filter { it.realmId == shownRealmId }
+    val landmarksHere = landmarks.filter { it.realmId == shownRealmId && !it.isDistrict }   // part 171: gates and capitals draw as district sites
     val dragonRealm = dragons.firstOrNull { it.realmId == shownRealmId }
     val dragonHere = dragonRealm?.takeIf { it.isAlive }
     val strongholdsHere = strongholds.filter { it.realmId.isBlank() || it.realmId == shownRealmId }
@@ -416,6 +417,18 @@ fun RealmMapScreen(
             kotlinx.coroutines.delay(120_000L)
         }
     }
+    // part 171: the District War: phase clock and sieges (refreshed every 20 s)
+    val warRepo = remember { com.example.data.DistrictWarRepository() }
+    var warReload by remember { mutableStateOf(0) }
+    val warStatus by produceState(com.example.data.DistrictWarStatus.NONE, shownRealmId, warReload) {
+        val id = shownRealmId.ifBlank { "realm-1" }
+        while (true) {
+            warRepo.status(id).onSuccess { value = it }
+            kotlinx.coroutines.delay(20_000L)
+        }
+    }
+    var districtPanelSlot by remember { mutableStateOf<Int?>(null) }
+    val warScope = androidx.compose.runtime.rememberCoroutineScope()
     val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id, spawnsHere, wyrmHere?.id, realmLayout) {
         realmLayout.gates.map { MapTarget.DistrictSite(it, null) } +
         realmLayout.capitals.filter { it.kind != "THRONE" }.map { MapTarget.DistrictSite(null, it) } +
@@ -598,15 +611,15 @@ fun RealmMapScreen(
             level = t.wyrm.level, hp = t.wyrm.hpFraction, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR)
         is MapTarget.DistrictSite -> if (t.gate != null) {
             val g = t.gate
-            val col = when (g.state) { "SEALED" -> EmberCrimson; "HELD" -> CrownGold; else -> Color(0xFF8FD18A) }
+            val col = when { g.siege != null -> Color(0xFFFF7A50); g.state == "SEALED" -> EmberCrimson; g.state == "HELD" -> CrownGold; else -> Color(0xFF8FD18A) }
             EntityVisual(Color(0xFF6B655E), col,
-                label = g.name + when (g.state) { "SEALED" -> " · sealed"; "HELD" -> " [${g.holderTag ?: "?"}]"; else -> " · open" },
+                label = (if (g.siege != null) "⚔ " else "") + g.name + when (g.state) { "SEALED" -> " · sealed"; "HELD" -> " [${g.holderTag ?: "?"}]"; else -> " · open" },
                 pin = PinGlyph.LANDMARK, n1 = if (g.level == 2) 70 else 52, flags = EntityVisual.MAJOR,
                 sprite = if (mapArt?.sprites?.containsKey("gate") == true) "gate" else null, spriteW = 520f, anchorY = 0.70f)
         } else {
             val c = t.capital!!
-            EntityVisual(Color(0xFF2B2630), if (c.holderTag != null) CrownGold else Color(0xFFB48CFF),
-                label = c.name + (c.holderTag?.let { " [$it]" } ?: ""), pin = PinGlyph.LANDMARK,
+            EntityVisual(Color(0xFF2B2630), if (c.siege != null) Color(0xFFFF7A50) else if (c.holderTag != null) CrownGold else Color(0xFFB48CFF),
+                label = (if (c.siege != null) "⚔ " else "") + c.name + (c.holderTag?.let { " [$it]" } ?: ""), pin = PinGlyph.LANDMARK,
                 n1 = if (c.kind == "GRAND_FORTRESS") 90 else 70, flags = EntityVisual.MAJOR,
                 sprite = if (c.kind == "GRAND_FORTRESS") "obsidian" else "bastion", spriteW = if (c.kind == "GRAND_FORTRESS") 480f else 440f, anchorY = 0.72f)
         }
@@ -972,6 +985,9 @@ fun RealmMapScreen(
                 MapToolButton("🔎", "Search", "map_search") { searchOpen = true }
                 if (realms.size > 1) MapToolButton("🌍", "Realms", "map_realms") { realmsOpen = true }
             }
+            // part 171: my alliance's sieges
+            DistrictWarBanner(warStatus, nowEpochMs, onClick = { districtPanelSlot = warStatus.mySlot.takeIf { it > 0 } ?: 1 },
+                modifier = Modifier.align(Alignment.CenterHorizontally))
             // Coordinates of the middle of the screen, a go-to search, and Return home
             val (cxw, cyw) = if (canvasSize.width > 0) screenToWorld(Offset(canvasSize.width / 2f, canvasSize.height / 2f), canvasSize)
                 else empire.coordX to empire.coordY
@@ -999,8 +1015,10 @@ fun RealmMapScreen(
                         Text("X:${cxw.coerceIn(0L, REALM_SQUARES)}   Y:${cyw.coerceIn(0L, REALM_SQUARES)}", color = ParchmentIvory, fontSize = 17.sp,
                             fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
                         // part 170: the district the view is over
-                        Text(com.example.data.Districts.nameAt(cxw.coerceIn(0L, REALM_SQUARES - 1), cyw.coerceIn(0L, REALM_SQUARES - 1)),
-                            color = CrownGold, fontSize = 11.sp, modifier = Modifier.testTag("map_district"))
+                        Text(com.example.data.Districts.nameAt(cxw.coerceIn(0L, REALM_SQUARES - 1), cyw.coerceIn(0L, REALM_SQUARES - 1)) + " ›",
+                            color = CrownGold, fontSize = 11.sp, modifier = Modifier.testTag("map_district").clickable {
+                                districtPanelSlot = com.example.data.Districts.slot(cxw.coerceIn(0L, REALM_SQUARES - 1), cyw.coerceIn(0L, REALM_SQUARES - 1))
+                            })
                     }
                 }
                 Spacer(Modifier.width(8.dp))
@@ -1284,6 +1302,13 @@ fun RealmMapScreen(
         )
     }
 
+    // part 171: a district's panel (tap the district name under X / Y, or the war banner)
+    districtPanelSlot?.let { slot ->
+        DistrictPanelSheet(realmId = shownRealmId.ifBlank { "realm-1" }, slot = slot, status = warStatus, phoneNowMs = nowEpochMs,
+            myAllianceTag = empire.allianceTag.ifBlank { alliance?.tag.orEmpty() }, amLeader = empire.allianceRole == "LEADER",
+            members = allianceMembers, onJump = { x, y -> centerOn(x, y); districtPanelSlot = null }, onDismiss = { districtPanelSlot = null })
+    }
+
     // part 154: sounding a rally first asks for the muster timer (5 / 10 / 30 / 60 minutes)
     pendingRally?.let { pr ->
         MusterDialog(pr[2] as String, pvp = com.example.data.RallyCards.isPvp(pr[0] as String), shieldUp = empire.shieldUntilEpochMs > nowEpochMs,
@@ -1459,8 +1484,32 @@ fun RealmMapScreen(
         onSetCosmetics = onSetCosmetics, onDismiss = { wyrmOpen = false }
     )
 
-    // part 171: a gate or district capital: what it is and who holds it (sieges come with the District War engine)
-    (selectedTarget as? MapTarget.DistrictSite)?.let { site ->
+    // part 171: a gate or district capital is a landmark: the landmark sheet with its siege box
+    val districtLm = (selectedTarget as? MapTarget.DistrictSite)?.let { site ->
+        val id = site.gate?.id ?: site.capital?.id
+        landmarks.firstOrNull { it.id == id && it.isDistrict }
+    }
+    districtLm?.let { live ->
+        val friendly = live.isHeld && empire.allianceId.isNotBlank() &&
+            (live.holderAllianceId == empire.allianceId || live.holderAllianceId in pactAllianceIds)
+        LandmarkSheet(
+            landmark = live, empire = empire, alliance = alliance, isFriendly = friendly,
+            onDismiss = { selectedTarget = null },
+            onAttack = { army -> onAttackLandmark(live, army); selectedTarget = null },
+            onReinforce = { army -> onReinforceLandmark(live, army); selectedTarget = null },
+            onWithdraw = { onWithdrawLandmark(live); selectedTarget = null },
+            districtExtra = {
+                DistrictSiegeSection(live, warStatus, nowEpochMs, onDeclare = {
+                    warScope.launch {
+                        warRepo.declare(live.id)
+                            .onSuccess { notice = "Siege declared on ${live.name}: the window opens in 1 hour." to (System.currentTimeMillis() + 6000L); warReload++ }
+                            .onFailure { notice = (it.localizedMessage ?: "Couldn't declare the siege.") to (System.currentTimeMillis() + 6000L) }
+                    }
+                })
+            }
+        )
+    }
+    (selectedTarget as? MapTarget.DistrictSite)?.takeIf { districtLm == null }?.let { site ->
         val names = com.example.data.Districts.NAMES
         val lines = site.gate?.let { g ->
             listOf("Joins ${names.getOrElse(g.a) { "?" }} and ${names.getOrElse(g.b) { "?" }}.",

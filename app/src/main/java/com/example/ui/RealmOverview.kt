@@ -138,9 +138,9 @@ fun RealmOverview(
         buildList {
             // part 171: gates and capitals, tap to jump there
             layout.gates.forEach { add(OverviewMark(it.x.toFloat(), it.y.toFloat(), it.name,
-                when (it.state) { "SEALED" -> "Sealed"; "HELD" -> "Held by [${it.holderTag ?: "?"}]"; else -> "Open" })) }
+                when (it.state) { "SEALED" -> "Sealed"; "HELD" -> "Held by [${it.holderTag ?: "?"}]"; else -> "Open" } + (if (it.siege != null) " · ⚔ siege" else ""))) }
             layout.capitals.filter { it.kind != "THRONE" }.forEach { add(OverviewMark(it.x.toFloat(), it.y.toFloat(), it.name,
-                it.holderTag?.let { t -> "Held by [$t]" } ?: "Unclaimed")) }
+                (it.holderTag?.let { t -> "Held by [$t]" } ?: "Unclaimed") + (if (it.siege != null) " · ⚔ siege" else ""))) }
             me?.let { add(OverviewMark(it.coordX.toFloat(), it.coordY.toFloat(), "Your castle", "Castle Lv ${it.keepLevel}")) }
             kingdoms.filter { it.ownerUid != myUid && myAllianceId.isNotBlank() && it.allianceId == myAllianceId }.forEach {
                 add(OverviewMark(it.coordX.toFloat(), it.coordY.toFloat(), it.lordName, "[${it.allianceTag}] · Castle Lv ${it.keepLevel}"))
@@ -211,7 +211,7 @@ fun RealmOverview(
                     seg(300f, 300f, 600f, 300f); seg(600f, 300f, 600f, 600f); seg(600f, 600f, 300f, 600f); seg(300f, 600f, 300f, 300f)
                     layout.gates.forEach { g ->
                         val c = toScreen(g.x + 0.5f, g.y + 0.5f)
-                        val col = when (g.state) { "SEALED" -> Color(0xFFE0614F); "HELD" -> Color(0xFFF2C14E); else -> Color(0xFF8FD18A) }
+                        val col = when { g.siege != null -> Color(0xFFFF7A50); g.state == "SEALED" -> Color(0xFFE0614F); g.state == "HELD" -> Color(0xFFF2C14E); else -> Color(0xFF8FD18A) }
                         drawCircle(Color(0xFF14100C), (if (g.level == 2) 7f else 5.5f) * density, c)
                         drawCircle(col, (if (g.level == 2) 5f else 4f) * density, c)
                     }

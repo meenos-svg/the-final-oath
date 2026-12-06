@@ -10,7 +10,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** The four chat tabs. Rooms are private group chats. */
-enum class ChatTab(val label: String) { WORLD("World"), KINGDOM("Kingdom"), ALLIANCE("Alliance"), ROOMS("Rooms") }
+enum class ChatTab(val label: String) { WORLD("World"), KINGDOM("Kingdom"), DISTRICT("District"), ALLIANCE("Alliance"), ROOMS("Rooms") }
 
 @Serializable
 data class ChatMessageRow(
@@ -198,6 +198,7 @@ class ChatRepository {
                 when (tab) {
                     ChatTab.WORLD -> eq("channel", "WORLD")
                     ChatTab.KINGDOM -> { eq("channel", "REALM"); eq("realm_id", realmId) }
+                    ChatTab.DISTRICT -> { eq("channel", "DISTRICT"); eq("realm_id", realmId) }   // part 171: the server shows only your district
                     else -> { eq("channel", "ROOM"); eq("room_id", roomId ?: "") }
                 }
             }
@@ -208,7 +209,7 @@ class ChatRepository {
 
     suspend fun send(tab: ChatTab, body: String, roomId: String?): Result<Unit> = supabaseResult {
         client.postgrest.rpc("send_chat", buildJsonObject {
-            put("p_channel", when (tab) { ChatTab.WORLD -> "WORLD"; ChatTab.KINGDOM -> "REALM"; else -> "ROOM" })
+            put("p_channel", when (tab) { ChatTab.WORLD -> "WORLD"; ChatTab.KINGDOM -> "REALM"; ChatTab.DISTRICT -> "DISTRICT"; else -> "ROOM" })
             put("p_body", body.trim())
             if (roomId != null) put("p_room", roomId)
         }); Unit

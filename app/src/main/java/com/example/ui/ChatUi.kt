@@ -195,7 +195,7 @@ fun ChatScreen(
             }
             // ---- 2x2 tabs
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf(ChatTab.WORLD, ChatTab.KINGDOM, ChatTab.ALLIANCE, ChatTab.ROOMS).forEach { t ->
+                listOf(ChatTab.WORLD, ChatTab.KINGDOM, ChatTab.DISTRICT, ChatTab.ALLIANCE, ChatTab.ROOMS).forEach { t ->
                     val unread = if (t == ChatTab.ROOMS) rooms.sumOf { it.unread } else 0
                     val on = t == tab
                     Box(
@@ -203,7 +203,7 @@ fun ChatScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         NineSlice(if (on) R.drawable.chat_tab_on else R.drawable.chat_tab_off, 44, 44, 44, 44, 14.dp, Modifier.matchParentSize())
-                        Text(t.label, color = if (on) Color(0xFFFFF2C4) else Color(0xFFD8D2C4), fontSize = 15.sp, fontFamily = FontFamily.Serif,
+                        Text(t.label, color = if (on) Color(0xFFFFF2C4) else Color(0xFFD8D2C4), fontSize = 13.sp, fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.Bold, maxLines = 1,
                             style = TextStyle(shadow = androidx.compose.ui.graphics.Shadow(if (on) Color(0xFF7A4A00) else Color.Black, blurRadius = 6f)))
                         if (unread > 0) Dot(unread, Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 4.dp))
