@@ -1425,3 +1425,11 @@ Most need a second Google account (a friend or a second phone).
 3. As admin: the closed realm still shows (grey) in the browser; "Move here" says "<realm> is not open yet."
 4. Set it back to Open: players see it again and new lords can start there. Stress Test now shows as Closed.
 5. Map: dragon castle wings fade out at the tips instead of ending in a straight cut.
+
+## World care packs (SQL 166, app + SQL)
+1. Admin panel → World care packs: pick a tier; its contents show under the chips.
+2. Pick "Every realm" or one realm (each shows its count of real lords).
+3. Saying: Random, or tap "Pick next ›" to step through the 12 sayings; optional note.
+4. Send care pack → confirm dialog names the pack and how many lords → Send. "<Pack> sent to N lords in <realm>."
+5. Each lord gets mail "🛡️ Knight's Provision" opening with the saying in quotes, "— The Final Oath", the contents and the note; crates, speed-ups and gems are in their bag. Bots get nothing.
+6. Sending the same pack to the same realm again within a minute is refused; the Log shows the send.
