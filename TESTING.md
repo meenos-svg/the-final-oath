@@ -1383,3 +1383,8 @@ Most need a second Google account (a friend or a second phone).
 2. Research screens, Stats & Bonuses and Estate production show the same values as before.
 3. An alliance can grow past 30 members (up to its cap of 50 + alliance tech).
 4. Battles still resolve with the app open or closed (the 30 s server tick or any open app does the work, one at a time).
+
+## Armies turn back when the target moves (SQL 158, SQL only)
+1. Send a raid at a castle, then have that lord teleport before it lands: the army disappears from the map, its troops are home at once, and you get a "Target moved" letter with the old coordinates.
+2. Same when the target's wall burns down and it is driven to the Outer Borderlands.
+3. Reinforcements to an ally who teleports still arrive (they follow the castle).
