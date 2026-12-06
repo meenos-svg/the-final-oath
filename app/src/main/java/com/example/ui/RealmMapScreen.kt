@@ -949,8 +949,13 @@ fun RealmMapScreen(
                         contentAlignment = Alignment.Center
                     ) { Text("🔍", fontSize = 15.sp) }
                     Spacer(Modifier.width(10.dp))
-                    Text("X:${cxw.coerceIn(0L, REALM_SQUARES)}   Y:${cyw.coerceIn(0L, REALM_SQUARES)}", color = ParchmentIvory, fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+                    Column {
+                        Text("X:${cxw.coerceIn(0L, REALM_SQUARES)}   Y:${cyw.coerceIn(0L, REALM_SQUARES)}", color = ParchmentIvory, fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+                        // part 170: the district the view is over
+                        Text(com.example.data.Districts.nameAt(cxw.coerceIn(0L, REALM_SQUARES - 1), cyw.coerceIn(0L, REALM_SQUARES - 1)),
+                            color = CrownGold, fontSize = 11.sp, modifier = Modifier.testTag("map_district"))
+                    }
                 }
                 Spacer(Modifier.width(8.dp))
                 Row(
@@ -1100,7 +1105,7 @@ fun RealmMapScreen(
             CastleRing(
                 center = Offset(c.x, c.y - (if (t is MapTarget.PlayerCastle) 22f else 10f) * density),
                 title = t.name + if (shielded) "  🛡 shielded" else if (isAlly) "  (ally)" else "",
-                coords = "X: ${t.coordX}, Y: ${t.coordY}",
+                coords = "X: ${t.coordX}, Y: ${t.coordY} · ${com.example.data.Districts.nameAt(t.coordX, t.coordY)}",   // part 170
                 actions = actions,
                 onDismiss = { ringTarget = null }
             )
@@ -1124,7 +1129,7 @@ fun RealmMapScreen(
         DispatchScreen(
             empire = empire, targetName = t.name,
             targetLine = when (t) {
-                is MapTarget.PlayerCastle -> "Keep Lv ${t.kingdom.keepLevel} • X:${t.coordX} Y:${t.coordY}"
+                is MapTarget.PlayerCastle -> "Keep Lv ${t.kingdom.keepLevel} • X:${t.coordX} Y:${t.coordY} • ${com.example.data.Districts.nameAt(t.coordX, t.coordY)}"
                 is MapTarget.NpcSite -> "Lv ${t.node.level} • X:${t.coordX} Y:${t.coordY}"
                 is MapTarget.SpawnSite -> "Tile X:${t.spawn.gridX} Y:${t.spawn.gridY}" +
                     if (t.spawn.isMonster) " • weak to ${com.example.data.Monsters.weakness(t.spawn.level).displayName}" else ""

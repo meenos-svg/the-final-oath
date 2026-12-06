@@ -1456,3 +1456,11 @@ Most need a second Google account (a friend or a second phone).
 5. Precise teleport: squares 18-881 work; the edge and water are refused. Chat coordinates up to 899 are tappable.
 6. Strongholds, banners and expeditions can be placed across the whole map; zone teleport passes still need Castle 10 / 16 / 22.
 7. Everyone got the mail "The realm has grown" with their new X / Y.
+
+## Districts, Step 1 (SQL 170, app + SQL)
+1. Realm map: under X / Y the pill shows the district you're looking at (Northwatch, Frostcrag, Duskmarsh, Sunspire, The Crownlands).
+2. Tap a castle: its ring and info show its district; your profile shows yours.
+3. Anyone whose castle stood on a new wall got a mail "Your castle moved" with the new spot, in the same district.
+4. Send a march into another district: it arrives later than a straight line would (it goes through the gates); same-district marches are unchanged.
+5. Precise teleport onto a wall line (e.g. X:450 Y:100) is refused like water.
+6. Admin (SQL): `UPDATE border_gates SET state='SEALED' WHERE realm_id='realm-1'` then a march across districts says "The way is shut…"; set them back to OPEN.
