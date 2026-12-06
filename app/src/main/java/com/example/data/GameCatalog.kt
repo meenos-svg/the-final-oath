@@ -368,7 +368,8 @@ object GameCatalog {
         alliance: Alliance?,
         cartographyPct: Long = 0L
     ): Long {
-        val dist = hypot((toX - fromX).toDouble(), (toY - fromY).toDouble())
+        val dist = DistrictGeometry.routeLength(fromX + 0.5f, fromY + 0.5f, toX + 0.5f, toY + 0.5f, RealmLayout.DEFAULT.gates).toDouble()
+        // part 171: between districts the march goes through the gates (as the server times it)
         // part 54: distance in tiles / (speed x (1 + march speed bonus) x 0.01), at speed 120 (TroopRoster.travelMs scales to the army)
         // part 57 / 96: the map is an 1800 x 1800 tile grid, 6 tiles to one map square
         val bonus = cartographyPct / 100.0   // alliance march speed comes from the server snapshot (part 117)

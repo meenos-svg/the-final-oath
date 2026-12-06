@@ -57,6 +57,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -205,6 +207,15 @@ sealed interface MapTarget {
         override val coordX: Long = spawn.posX / com.example.data.SERVER_MAP_SCALE
         override val coordY: Long = spawn.posY / com.example.data.SERVER_MAP_SCALE
         override val power: Long = spawn.power
+    }
+
+    /** Part 171: a district gate or capital (Keep / Grand Fortress). */
+    data class DistrictSite(val gate: com.example.data.DistrictGate?, val capital: com.example.data.DistrictCapital?) : MapTarget {
+        override val id: String = gate?.let { "gate:" + it.code } ?: ("cap:" + capital!!.id)
+        override val name: String = gate?.name ?: capital!!.name
+        override val coordX: Long = (gate?.x ?: capital!!.x).toLong()
+        override val coordY: Long = (gate?.y ?: capital!!.y).toLong()
+        override val power: Long = 0
     }
 
     data class NpcSite(val node: WorldNpcNode) : MapTarget {
@@ -396,7 +407,18 @@ fun RealmMapScreen(
     LaunchedEffect(viewSquare.first / 10, viewSquare.second / 10, shownRealmId) {
         com.example.data.MapView.center.value = viewSquare.first.coerceIn(0, 899) to viewSquare.second.coerceIn(0, 899)
     }
-    val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id, spawnsHere, wyrmHere?.id) {
+    // part 171: the realm's districts, gates and capitals (refreshed every 2 minutes)
+    val layoutRepo = remember { com.example.data.RealmLayoutRepository() }
+    val realmLayout by produceState(com.example.data.RealmLayout.DEFAULT, shownRealmId) {
+        val id = shownRealmId.ifBlank { "realm-1" }
+        while (true) {
+            layoutRepo.load(id).onSuccess { value = it }
+            kotlinx.coroutines.delay(120_000L)
+        }
+    }
+    val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id, spawnsHere, wyrmHere?.id, realmLayout) {
+        realmLayout.gates.map { MapTarget.DistrictSite(it, null) } +
+        realmLayout.capitals.filter { it.kind != "THRONE" }.map { MapTarget.DistrictSite(null, it) } +
         listOfNotNull(dragonHere?.let { MapTarget.DragonSite(it) }, wyrmHere?.let { MapTarget.WyrmSite(it) }) +
         spawnsHere.map { MapTarget.SpawnSite(it) } +
         strongholdsHere.map { MapTarget.StrongholdSite(it) } +
@@ -445,8 +467,8 @@ fun RealmMapScreen(
     var demoMode by remember { mutableStateOf(false) }   // debug builds: the seeded demo realm
     val realGrid by produceState<RealmTiles?>(initialValue = null, realmId) {
         value = withContext(Dispatchers.IO) {
-            RealmTiles.withBlackSoil(   // part 103: the marsh round the Citadel
-                RealmTiles.fromTerrain(runCatching { appContext.assets.open("realms/$realmId/terrain.bin").use { it.readBytes() } }.getOrNull()))
+            RealmTiles.withDistrictWalls(RealmTiles.withBlackSoil(   // part 103: the marsh round the Citadel; part 171: district walls
+                RealmTiles.fromTerrain(runCatching { appContext.assets.open("realms/$realmId/terrain.bin").use { it.readBytes() } }.getOrNull())))
         }
     }
     val demo = remember(demoMode, realGrid) {
@@ -507,6 +529,7 @@ fun RealmMapScreen(
         is MapTarget.DragonSite -> EntityKind.DRAGON
         is MapTarget.WyrmSite -> EntityKind.DRAGON
         is MapTarget.NpcSite -> if (t.node.targetType == "BASTION") EntityKind.BASTION else EntityKind.RESOURCE
+        is MapTarget.DistrictSite -> if (t.gate != null) EntityKind.LANDMARK else EntityKind.BASTION
         is MapTarget.SpawnSite -> when (t.spawn.kind) { "BOSS" -> EntityKind.BOSS; "TILE" -> EntityKind.RESOURCE; else -> EntityKind.MONSTER }
     }
     fun resColor(rt: ResourceType?): Color = when (rt) {
@@ -573,6 +596,20 @@ fun RealmMapScreen(
             sprite = "dragon", spriteW = 470f, anchorY = 0.70f)
         is MapTarget.WyrmSite -> EntityVisual(Color(0xFF1E5A3C), Color(0xFF9B6BFF), "🐲 ${t.wyrm.name} • Lv ${t.wyrm.level}",
             level = t.wyrm.level, hp = t.wyrm.hpFraction, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR)
+        is MapTarget.DistrictSite -> if (t.gate != null) {
+            val g = t.gate
+            val col = when (g.state) { "SEALED" -> EmberCrimson; "HELD" -> CrownGold; else -> Color(0xFF8FD18A) }
+            EntityVisual(Color(0xFF6B655E), col,
+                label = g.name + when (g.state) { "SEALED" -> " · sealed"; "HELD" -> " [${g.holderTag ?: "?"}]"; else -> " · open" },
+                pin = PinGlyph.LANDMARK, n1 = if (g.level == 2) 70 else 52, flags = EntityVisual.MAJOR,
+                sprite = if (mapArt?.sprites?.containsKey("gate") == true) "gate" else null, spriteW = 520f, anchorY = 0.70f)
+        } else {
+            val c = t.capital!!
+            EntityVisual(Color(0xFF2B2630), if (c.holderTag != null) CrownGold else Color(0xFFB48CFF),
+                label = c.name + (c.holderTag?.let { " [$it]" } ?: ""), pin = PinGlyph.LANDMARK,
+                n1 = if (c.kind == "GRAND_FORTRESS") 90 else 70, flags = EntityVisual.MAJOR,
+                sprite = if (c.kind == "GRAND_FORTRESS") "obsidian" else "bastion", spriteW = if (c.kind == "GRAND_FORTRESS") 480f else 440f, anchorY = 0.72f)
+        }
         is MapTarget.NpcSite -> if (t.node.targetType == "BASTION")
             EntityVisual(Color(0xFF2B2630), if (t.node.id == "bastion_5") Color(0xFF8A3DFF) else EmberCrimson, t.node.name,
                 level = t.node.level, pin = PinGlyph.LANDMARK, n1 = if (t.node.id == "bastion_5") 110 else 70, flags = EntityVisual.MAJOR,
@@ -753,7 +790,16 @@ fun RealmMapScreen(
             .background(ObsidianVoid)
     ) {
         // part 100: the isometric realm (pinch-zoom centred on your fingers, pan clamped to the realm's diamond)
-        val marchVisuals = remember(activeMarches, scoutRuns.toList(), sceneData, demo, nowEpochMs / 5_000L) {
+        // part 171: marches between districts bend through the gates they pass (open ones, or our side's)
+        val passableGates = remember(realmLayout, empire.allianceTag) {
+            realmLayout.gates.filter { it.open || (it.state == "HELD" && it.holderTag != null && it.holderTag == empire.allianceTag) }
+        }
+        fun viaOf(fx: Float, fy: Float, tx: Float, ty: Float): FloatArray {
+            val r = com.example.data.DistrictGeometry.route(fx, fy, tx, ty, passableGates)
+            if (r.isEmpty()) return MarchVisual.NO_VIA
+            return FloatArray(r.size * 2) { k -> if (k % 2 == 0) r[k / 2].x + 0.5f else r[k / 2].y + 0.5f }
+        }
+        val marchVisuals = remember(activeMarches, scoutRuns.toList(), sceneData, demo, nowEpochMs / 5_000L, passableGates) {
             if (demo != null) {
                 val cols = arrayOf(Color(0xFF3FE04A), RoyalAzure, EmberCrimson)
                 demo.marches.mapIndexed { i, m ->
@@ -767,7 +813,7 @@ fun RealmMapScreen(
                     empire.allianceId.isNotBlank() && m.allianceId == empire.allianceId -> RoyalAzure
                     else -> EmberCrimson
                 }
-                MarchVisual(fx, fy, tx, ty, col, m.departedAtEpochMs, m.arrivesAtEpochMs, timed = m.ownerUid == empire.userId)
+                MarchVisual(fx, fy, tx, ty, col, m.departedAtEpochMs, m.arrivesAtEpochMs, timed = m.ownerUid == empire.userId, via = viaOf(fx, fy, tx, ty))
             } + scoutRuns.map { r ->
                 val (fx, fy) = centreOf(r.fromX, r.fromY); val (tx, ty) = centreOf(r.toX, r.toY)
                 MarchVisual(fx, fy, tx, ty, Color(0xFFF2B33D), r.startMs, r.endMs, timed = true)
@@ -1233,7 +1279,8 @@ fun RealmMapScreen(
             myUid = empire.userId, myAllianceId = empire.allianceId, pactAllianceIds = pactAllianceIds,
             kingdoms = kingdoms, strongholds = strongholdsHere, landmarks = landmarksHere,
             banners = banners.filter { it.realmId.isBlank() || it.realmId == shownRealmId }, spawns = spawnsHere, dragon = dragonHere,
-            view = view, onGo = { x, y -> centerOn(x, y) }, onDismiss = { overviewOpen = false }
+            view = view, onGo = { x, y -> centerOn(x, y) }, onDismiss = { overviewOpen = false },
+            layout = realmLayout
         )
     }
 
@@ -1412,7 +1459,35 @@ fun RealmMapScreen(
         onSetCosmetics = onSetCosmetics, onDismiss = { wyrmOpen = false }
     )
 
-    selectedTarget?.takeIf { it !is MapTarget.StrongholdSite && it !is MapTarget.LandmarkSite && it !is MapTarget.DragonSite && it !is MapTarget.SpawnSite && it !is MapTarget.WyrmSite }?.let { target ->
+    // part 171: a gate or district capital: what it is and who holds it (sieges come with the District War engine)
+    (selectedTarget as? MapTarget.DistrictSite)?.let { site ->
+        val names = com.example.data.Districts.NAMES
+        val lines = site.gate?.let { g ->
+            listOf("Joins ${names.getOrElse(g.a) { "?" }} and ${names.getOrElse(g.b) { "?" }}.",
+                when (g.state) {
+                    "SEALED" -> "Sealed: nobody passes until it is captured."
+                    "HELD" -> "Held by [${g.holderTag ?: "?"}]: only they and their allies pass."
+                    else -> "Open: every march between these districts goes through here."
+                },
+                if (g.level == 2) "An Imperial Gate: the way into the Crownlands and the Realm Throne." else "A Border Gate between two districts.")
+        } ?: site.capital!!.let { c ->
+            listOf(if (c.kind == "GRAND_FORTRESS") "The Grand Fortress of ${names.getOrElse(c.slot) { "?" }}, by its Imperial Gate."
+                   else "The Capital Keep of ${names.getOrElse(c.slot) { "?" }}. Whoever holds it rules the district.",
+                c.holderTag?.let { "Held by [$it]." } ?: "Unclaimed.")
+        }
+        AlertDialog(onDismissRequest = { selectedTarget = null },
+            title = { Text(site.name, color = CrownGold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("X:${site.coordX} Y:${site.coordY}", color = WeatheredAsh, fontSize = 12.sp)
+                    lines.forEach { Text(it, color = ParchmentIvory, fontSize = 14.sp) }
+                    if (!realmLayout.launched) Text("Gates and capitals can be fought over once the District Wars begin.", color = WeatheredAsh, fontSize = 12.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { selectedTarget = null }) { Text("Close", color = CrownGold) } },
+            modifier = Modifier.testTag("district_site_info"))
+    }
+    selectedTarget?.takeIf { it !is MapTarget.StrongholdSite && it !is MapTarget.LandmarkSite && it !is MapTarget.DragonSite && it !is MapTarget.SpawnSite && it !is MapTarget.WyrmSite && it !is MapTarget.DistrictSite }?.let { target ->
         val isOwnCastle = target.id == empire.userId ||
             (target is MapTarget.CampSite && target.camp.ownerUid == empire.userId)
         val isResource = target is MapTarget.NpcSite && target.node.targetType == "RESOURCE"

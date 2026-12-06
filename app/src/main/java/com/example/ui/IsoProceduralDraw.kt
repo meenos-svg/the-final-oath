@@ -32,6 +32,8 @@ class IsoPainter {
     /** Marching avatars this frame: index and depth, sorted by insertion (few at a time). */
     val marchIdx = IntArray(MAX_MARCHES)
     val marchDepth = FloatArray(MAX_MARCHES)
+    /** Part 171: scratch for MarchVisual.at (x, y, heading x, heading y). */
+    val marchPoint = FloatArray(4)
     /** Rally-boss / dash phase animation. */
     val runeDash = PathEffect.dashPathEffect(floatArrayOf(26f, 14f), 0f)
     /** Castle name plates placed this frame (part 158 declutter). */
