@@ -1377,3 +1377,9 @@ Most need a second Google account (a friend or a second phone).
 6. In an alliance: the move is refused ("Leave your alliance first"). It no longer auto-leaves.
 7. Double-tapping Move only moves once (the second waits on the lock, then fails the cooldown).
 8. Admin panel → Realm migration: change the Gem cost, minimum castle and cooldown (0 h allowed); set a realm's status, max lords and power cap; recent moves are listed. Give → Item → Realm Passage hands out a free move. Admins skip castle, power, population and cooldown limits (not price, alliance or marches).
+
+## Faster battles (SQL 157, SQL only)
+1. Attack a castle, a bastion and a stronghold: reports, losses, loot and wounded look as before (the battle numbers are identical; only the speed changed).
+2. Research screens, Stats & Bonuses and Estate production show the same values as before.
+3. An alliance can grow past 30 members (up to its cap of 50 + alliance tech).
+4. Battles still resolve with the app open or closed (the 30 s server tick or any open app does the work, one at a time).
