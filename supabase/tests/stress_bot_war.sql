@@ -16,8 +16,15 @@ ON CONFLICT (id) DO NOTHING;
 UPDATE realms SET status = 'MAINTENANCE' WHERE id = 'stress-1' AND EXISTS
   (SELECT 1 FROM information_schema.columns WHERE table_name = 'realms' AND column_name = 'status');
 
+-- (cf_is_admin is not executable by players, so the policy uses its own small helper)
+CREATE OR REPLACE FUNCTION cf_realm_visible(p_realm text) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT p_realm NOT LIKE 'stress-%' OR EXISTS (SELECT 1 FROM admins WHERE player_id = auth.uid())
+$$;
+REVOKE ALL ON FUNCTION cf_realm_visible(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION cf_realm_visible(text) TO anon, authenticated;
 DROP POLICY IF EXISTS "read realms" ON realms;
-CREATE POLICY "read realms" ON realms FOR SELECT USING (id NOT LIKE 'stress-%' OR cf_is_admin((select auth.uid())));
+CREATE POLICY "read realms" ON realms FOR SELECT USING (cf_realm_visible(id));
 
 CREATE OR REPLACE FUNCTION bot_leaderboard() RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
