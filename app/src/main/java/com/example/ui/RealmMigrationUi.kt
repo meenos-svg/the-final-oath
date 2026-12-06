@@ -119,6 +119,7 @@ private fun RealmCard(r: RealmInfo, onViewMap: () -> Unit, onMove: () -> Unit) {
         Text("${r.populationText} · ${r.ageDays} days old" + (r.powerCap?.let { " · power ≤ ${formatCompact(it)}" } ?: ""),
             color = WeatheredAsh, fontSize = 12.sp)
         Text("👑 " + (r.king?.let { (r.kingTag?.let { t -> "[$t] " } ?: "") + it } ?: "No sovereign yet"), color = ParchmentIvory, fontSize = 12.sp)
+        r.warBanner?.let { Text("🏆 $it", color = CrownGold, fontSize = 12.sp) }   // part 173
         if (open) {
             if (r.topLords.isNotEmpty()) {
                 Text("STRONGEST LORDS", color = CrownGold, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))

@@ -115,6 +115,7 @@ fun AdminScreen(
                 AdminBotsSection()        // part 160
                 AdminCarePackSection()    // part 166
                 AdminDistrictWarSection() // part 172
+                AdminRealmWarSection()    // part 173
                 if (state.mutes.isNotEmpty()) Section("Muted now") {
                     state.mutes.forEach { (name, until) -> Text("$name · until ${fmt(until)}", color = AText, fontSize = 13.sp) }
                 }

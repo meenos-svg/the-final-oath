@@ -284,6 +284,8 @@ data class RealmKingdom(
     /** Decorate (part 142): castle skin and wings in use, "" for none. */
     val castleSkin: String = "",
     val wings: String = "",
+    /** part 173: the invader's home realm id ("" = not an invader) */
+    val warFromRealm: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 ) {

@@ -1495,3 +1495,14 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 5. "Clear 24 h peace" lets the same Keep be besieged again right away.
 6. Border Wars / Crownlands jump the phase; tap a gate chip to seal or open it.
 7. "Reset to before launch" puts everything back: gates open, no rulers, garrisons home.
+
+## Realm Wars (SQL 173)
+1. Admin panel → "Realm War (testing)": pick Crownlands as A and Stress Test as B, rifts after 5 min, 1 day, Castle 1+ → Start. Kingdom chat says "War!".
+2. Map: a new "⚔ War" button opens the Realm War screen with the score and "Rift Gates open in 4:xx". Chat gets a Coalition tab.
+3. Attacking a lord of your own realm says "Civil truce". Realm Passage is closed.
+4. "Open the rifts now" (or wait): everyone gets the mail "The Rift Gates are open". Tap "Cross (free)" on a Rift: your castle lands in that district of the enemy realm and the map follows.
+5. Other lords see your castle with a red "INVADER · Crownlands" nameplate and a red glow.
+6. Attack an enemy castle or gather there: your points and your realm's score go up.
+7. Coalition chat: only lords from your own realm see it, wherever their castle is.
+8. "Return home through the rift": back next to your old spot with a 1-hour shield and a mail. If your walls fall to 0 in the enemy realm, the same happens automatically within a minute.
+9. "End now + rewards": every invader comes home; the winners get "Victory in the Realm War" and every scorer gets "Your share" (mail gifts to claim). The realm browser shows "🏆 Won the Realm War against …".

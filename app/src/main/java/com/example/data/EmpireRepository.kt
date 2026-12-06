@@ -296,6 +296,10 @@ class EmpireRepository(
         act("choose_district", buildJsonObject { put("p_slot", slot) })
     }
 
+    /** Part 173: cross a Rift Gate into the enemy realm, or come back. */
+    suspend fun warTeleport(slot: Int): Result<PlayerEmpire> = supabaseResult { act("war_teleport", buildJsonObject { put("p_slot", slot) }) }
+    suspend fun warReturnHome(): Result<PlayerEmpire> = supabaseResult { act("war_return_home") }
+
     /** Realm Passage (part 125): move the castle to another realm. */
     suspend fun migrateRealm(realmId: String, useItem: Boolean = false, acceptForfeit: Boolean = false): Result<PlayerEmpire> = supabaseResult {
         act("migrate_realm", buildJsonObject { put("p_realm", realmId); put("p_pay", if (useItem) "ITEM" else "GEMS"); put("p_accept_forfeit", acceptForfeit) })
@@ -847,5 +851,5 @@ class EmpireRepository(
 val PUBLIC_PLAYER_COLUMNS = listOf(
     "id", "username", "home_realm_id", "pos_x", "pos_y", "keep_level", "power", "honor", "shield_until",
     "alliance_id", "alliance_role", "alliance_rank", "alliance_joined_at", "active_visit_realm_id", "visit_expires_at",
-    "created_at", "is_bot", "avatar", "avatar_url", "motto", "last_seen_at", "campaign_stage", "decor_equipped"
+    "created_at", "is_bot", "avatar", "avatar_url", "motto", "last_seen_at", "campaign_stage", "decor_equipped", "war_from_realm"
 )

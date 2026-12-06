@@ -822,6 +822,8 @@ fun CrownfallMainShell(
                                         onSelectRealm = viewModel::selectRealm,
                                         onMigrateRealm = viewModel::migrateRealm,
                                         allianceMembers = allianceMembers,
+                                        onWarCross = { slot -> viewModel.warTeleport(slot) },
+                                        onWarReturn = { viewModel.warReturnHome() },
                                         teleportInvites = teleportInvites,
                                         onLoadTeleportInvites = viewModel::loadTeleportInvites,
                                         onSendTeleportInvite = viewModel::sendTeleportInvite,
