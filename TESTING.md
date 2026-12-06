@@ -1399,3 +1399,8 @@ Most need a second Google account (a friend or a second phone).
 3. Lower the count: the weakest bots that are at home disappear; a bot leader hands the alliance to another member (or the empty alliance closes).
 4. Level 1 bots act rarely and misjudge targets often (they sometimes lose); level 5 bots act about every 25 minutes and rarely misjudge.
 5. Hermit bots never raid or fight for landmarks; they only gather.
+
+## Bots sleep and play in sessions (SQL 161, app + SQL)
+1. Admin → Bots: each realm shows "N bots (M awake)"; the awake share changes through the day (each bot has its own time zone).
+2. A bot's actions come in bursts (a few marches minutes apart), then go quiet for hours; overnight in its time zone it does nothing.
+3. The level line shows sleep hours (10 h at 1 down to 6 h at 5).
