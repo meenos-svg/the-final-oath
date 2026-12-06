@@ -117,7 +117,7 @@ data class FrameHole(val fraction: Float, val cx: Float, val cy: Float)
 
 val FRAME_HOLES = mapOf(
     "frame_bull" to FrameHole(0.52f, 0.506f, 0.545f),
-    "frame_heart" to FrameHole(0.62f, 0.5f, 0.5f)   // part 177
+    "frame_heart" to FrameHole(0.625f, 0.5f, 0.5f)   // part 177
 )
 
 /**
