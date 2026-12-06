@@ -28,7 +28,8 @@ class CountersTest {
         assertEquals(0.85, Counters.getCounterMultiplier(TroopType.ARCHERS, TroopType.INFANTRY), 0.0)
         assertEquals(1.20, Counters.getCounterMultiplier(TroopType.SIEGE, TroopType.SIEGE), 0.0)
         assertEquals(0.70, Counters.getCounterMultiplier(TroopType.SIEGE, TroopType.CAVALRY), 0.0)
-        assertEquals(1.0, Counters.getCounterMultiplier(TroopType.MAGES, TroopType.SIEGE), 0.0)
+        assertEquals(1.30, Counters.getCounterMultiplier(TroopType.MAGES, TroopType.SIEGE), 0.0)   // part 174
+        assertEquals(1.0, Counters.getCounterMultiplier(TroopType.SIEGE, TroopType.MAGES), 0.0)
         assertEquals(listOf(1, 2, 3, 4, 4), listOf(TroopType.INFANTRY, TroopType.CAVALRY, TroopType.MAGES, TroopType.ARCHERS, TroopType.SIEGE).map { Counters.lane(it) })
     }
 

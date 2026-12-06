@@ -6,7 +6,7 @@ typealias TroopClass = TroopType
 /**
  * The counters (part 113: the battle engine's, cf_bq_counter / cf_counter_bonus), as damage dealt x.
  * Infantry x1.25 vs Cavalry; Cavalry x1.3 vs Mages & Ranged; Mages x1.35 vs Infantry; Ranged x1.25 vs Cavalry & Mages
- * (x1.4375 with their extra 15% focus); Siege x1.2 vs Mages, Ranged & Siege. The weak matchups: Infantry x0.8 vs Mages,
+ * (x1.4375 with their extra 15% focus); Siege x1.2 vs Ranged & Siege; Mages x1.3 vs Siege (part 174). The weak matchups: Infantry x0.8 vs Mages,
  * Cavalry x0.8 vs Infantry, Mages x0.8 vs Cavalry & Ranged, Ranged x0.85 vs Infantry, Siege x0.7 vs Infantry & Cavalry.
  * Pikemen fight as Infantry.
  */
@@ -18,9 +18,9 @@ object Counters {
         return when (a) {
             TroopType.INFANTRY -> when (d) { TroopType.CAVALRY -> 1.25; TroopType.MAGES -> 0.80; else -> NEUTRAL }
             TroopType.CAVALRY -> when (d) { TroopType.MAGES, TroopType.ARCHERS -> 1.30; TroopType.INFANTRY -> 0.80; else -> NEUTRAL }
-            TroopType.MAGES -> when (d) { TroopType.INFANTRY -> 1.35; TroopType.CAVALRY, TroopType.ARCHERS -> 0.80; else -> NEUTRAL }
+            TroopType.MAGES -> when (d) { TroopType.INFANTRY -> 1.35; TroopType.SIEGE -> 1.30; TroopType.CAVALRY, TroopType.ARCHERS -> 0.80; else -> NEUTRAL }
             TroopType.ARCHERS -> when (d) { TroopType.CAVALRY, TroopType.MAGES -> 1.4375; TroopType.INFANTRY -> 0.85; else -> NEUTRAL }
-            TroopType.SIEGE -> when (d) { TroopType.MAGES, TroopType.ARCHERS, TroopType.SIEGE -> 1.20; TroopType.INFANTRY, TroopType.CAVALRY -> 0.70; else -> NEUTRAL }
+            TroopType.SIEGE -> when (d) { TroopType.ARCHERS, TroopType.SIEGE -> 1.20; TroopType.INFANTRY, TroopType.CAVALRY -> 0.70; else -> NEUTRAL }
             else -> NEUTRAL
         }
     }
