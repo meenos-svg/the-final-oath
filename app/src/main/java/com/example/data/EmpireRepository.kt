@@ -46,6 +46,7 @@ class EmpireRepository(
     fun setViewedRealm(realmId: String?) {
         if (realmId == viewedRealmId) return
         viewedRealmId = realmId
+        loadedCenter = null
         kingdomsFlow.value = if (realmId == null || realmId == homeRealmId) {
             listOfNotNull(lastOwnRow?.toKingdom())
         } else emptyList()
@@ -87,16 +88,40 @@ class EmpireRepository(
         publish(row)
     }
 
+    /** Map centre the castles were last loaded around (part 159). */
+    @Volatile private var loadedCenter: Pair<Int, Int>? = null
+
+    init {
+        // part 159: reload castles when the map has moved far from the area loaded last
+        scope.launch {
+            MapView.center.collect { c ->
+                if (c != null && MapView.far(loadedCenter, c)) {
+                    delay(300)   // let a fling settle
+                    if (MapView.center.value == c) runCatching { refreshKingdoms() }
+                }
+            }
+        }
+    }
+
     private suspend fun refreshKingdoms() {
         val realm = viewedRealmId ?: homeRealmId ?: return
         val atHome = realm == homeRealmId
+        val c = MapView.center.value
         val rows = client.from("players")
             .select(Columns.list(*PUBLIC_PLAYER_COLUMNS.toTypedArray())) {
-                filter { eq("home_realm_id", realm) }
+                filter {
+                    eq("home_realm_id", realm)
+                    // part 159: every castle around the view, not just the realm's 200 strongest
+                    if (c != null) {
+                        val b = MapView.bounds(c)
+                        gte("pos_x", b[0]); lt("pos_x", b[1]); gte("pos_y", b[2]); lt("pos_y", b[3])
+                    }
+                }
                 order("power", Order.DESCENDING)
-                limit(200)
+                limit(if (c != null) MapView.MAX_CASTLES.toLong() else 200)
             }
             .decodeList<PlayerRow>()
+        loadedCenter = c
         val me = empireFlow.value?.userId
         val others = rows.filter { it.id != me }.map { it.toKingdom() }
         if (realm != (viewedRealmId ?: homeRealmId)) return   // the player switched realms meanwhile
