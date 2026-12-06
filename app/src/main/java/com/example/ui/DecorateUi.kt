@@ -74,6 +74,7 @@ fun DecorateScreen(
     LaunchedEffect(Unit) { onLoad() }
     var tab by remember { mutableStateOf(DecorKind.FRAME) }
     var pickedKey by remember { mutableStateOf<String?>(null) }
+    var fullSet by remember { mutableStateOf(false) }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Column(Modifier.fillMaxSize().background(DBg).statusBarsPadding().navigationBarsPadding().testTag("decorate_screen")) {
@@ -91,15 +92,23 @@ fun DecorateScreen(
             // ---- preview
             Box(Modifier.fillMaxWidth().height(300.dp).background(Brush.verticalGradient(listOf(Color(0xFF2C3A24), Color(0xFF1A2216)))),
                 contentAlignment = Alignment.Center) {
-                // part 144: the whole look (castle with wings, portrait with frame, a chat line) with the picked piece swapped in;
-                // a piece from a set (Bullishness) shows the full set
+                // part 144: the whole look (castle with wings, portrait with frame, a chat line) with the picked piece swapped in.
+                // #233: by default only the picked piece changes, so the rest is what you really wear; a set piece offers
+                // a "Preview set" chip to see the full set
                 if (picked != null && picked.kind != DecorKind.MARCH) {
                     val set = Decor.setOf(picked.key)
+                    val showSet = set != null && fullSet
                     fun keyFor(k: DecorKind): String? =
-                        set?.firstOrNull { s -> state.items.any { it.key == s && it.kind == k } }
-                            ?: if (picked.kind == k) picked.key else state.equipped(k)?.key
+                        if (picked.kind == k) picked.key
+                        else (if (showSet) set!!.firstOrNull { s -> state.items.any { it.key == s && it.kind == k } } else null)
+                            ?: state.equipped(k)?.key
                     LookPreview(keyFor(DecorKind.CASTLE), keyFor(DecorKind.WINGS), keyFor(DecorKind.FRAME), keyFor(DecorKind.BUBBLE), empire,
-                        setName = if (set != null) "Bullishness set" else null)
+                        setName = if (showSet) "Bullishness set (preview)" else null)
+                    if (set != null) Text(if (fullSet) "✕ Just this piece" else "👁 Preview set", color = DGold, fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xCC101114)).border(BorderStroke(1.dp, DGold), RoundedCornerShape(12.dp))
+                            .clickable { fullSet = !fullSet }.padding(horizontal = 10.dp, vertical = 4.dp).testTag("decor_preview_set"))
                 } else if (picked != null) DecorPreview(picked, empire, castleKey = state.equipped(DecorKind.CASTLE)?.key)
                 Text(tab.shows, color = DDim, fontSize = 11.sp,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(6.dp).background(Color(0xB3101114), RoundedCornerShape(8.dp))

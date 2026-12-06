@@ -107,7 +107,15 @@ fun HeroesScreen(actions: HeroActions, onDismiss: () -> Unit) {
             }
         }
     }
-    open?.let { key -> Heroes.def(key)?.let { d -> HeroDetail(d, st, actions, onDismiss = { open = null }) } }
+    open?.let { key -> Heroes.def(key)?.let { d ->
+        // #236: arrows step through the roster in the same order as the grid
+        val i = Heroes.ROSTER.indexOfFirst { it.key == key }
+        val n = Heroes.ROSTER.size
+        HeroDetail(d, st, actions, onDismiss = { open = null },
+            onPrev = { if (n > 0) open = Heroes.ROSTER[(i - 1 + n) % n].key },
+            onNext = { if (n > 0) open = Heroes.ROSTER[(i + 1) % n].key },
+            position = "${i + 1} / $n")
+    } }
 }
 
 // heroes_header.webp, 1767 x 582: medals and tomes plaques (left), Tavern and Close (right)
@@ -172,10 +180,14 @@ private fun HeroCard(d: HeroDef, h: OwnedHero, leading: Boolean, onClick: () -> 
         HC_STARS.forEachIndexed { i, cx ->
             if (i >= h.stars) Box(bx(cx - 12f, 296f, cx + 12f, 320f).clip(CircleShape).background(Color(0xB80B0806)))
         }
-        Box(bx(70f, 322f, 232f, 352f), contentAlignment = Alignment.Center) {
+        // #234: bigger, bolder text on a dark backing so the level / shards read on any card colour
+        Box(bx(62f, 320f, 240f, 354f), contentAlignment = Alignment.Center) {
             Text(
-                if (h.summoned) "Lv. ${h.level} / ${d.rarity.maxLevel}" else "${h.shards}/${Heroes.starCost(d, 1)} shards",
-                color = Color(0xFFF2E6C8), fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, maxLines = 1
+                if (h.summoned) "Lv ${h.level}/${d.rarity.maxLevel}" else "${h.shards}/${Heroes.starCost(d, 1)} 🧩",
+                color = if (!h.summoned && h.shards >= Heroes.starCost(d, 1)) Color(0xFF9BE07A) else Color(0xFFFFF4D6),
+                fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false,
+                style = TextStyle(shadow = Shadow(Color.Black, blurRadius = 4f)),
+                modifier = Modifier.background(Color(0xD9000000), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp)
             )
         }
         if (leading) Text("LEADING", color = Color(0xFF1A120B), fontSize = 8.sp, fontWeight = FontWeight.Bold,
@@ -233,7 +245,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.HeroDetailCard(d: Her
 }
 
 @Composable
-private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () -> Unit) {
+private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () -> Unit,
+                       onPrev: () -> Unit = {}, onNext: () -> Unit = {}, position: String = "") {
     val h = st.of(d.key)
     val c = Color(d.rarity.color)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -241,6 +254,15 @@ private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () 
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 HeroDetailCard(d, h, st)   // part 137: the painted frame with portrait, name, level and stars
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = onPrev, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.testTag("hero_prev")) {
+                        Text("◀ Prev", color = CrownGold)
+                    }
+                    Text(position, color = WeatheredAsh, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = onNext, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.testTag("hero_next")) {
+                        Text("Next ▶", color = CrownGold)
+                    }
+                }
                 Text("${d.title} • from ${d.source}", color = c, fontSize = 12.sp)
                 if (!h.summoned) {
                     val cost = Heroes.starCost(d, 1)

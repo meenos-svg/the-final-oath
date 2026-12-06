@@ -511,11 +511,7 @@ class CrownfallViewModel(
                 postMessage(it.localizedMessage ?: "Failed to initialize empire.")
             }
             // Daily VIP login (streak points + a day of VIP time)
-            if (initResult.isSuccess) {
-                empireRepository.vipDaily()
-                    .onSuccess { pts -> if (pts > 0) postMessage("Daily login: +$pts VIP points and a day of VIP!") }
-                    .onFailure { Log.w(TAG, "VIP daily failed", it) }
-            }
+            if (initResult.isSuccess) dailyLogin()
         }
         startGameLoopTicker()
         startMailPoll()
@@ -1204,7 +1200,31 @@ class CrownfallViewModel(
 
     private val _activity = MutableStateFlow<com.example.data.ActivityState?>(null)
     val activity: StateFlow<com.example.data.ActivityState?> = _activity
-    fun loadActivity() { viewModelScope.launch { empireRepository.myActivity().onSuccess { _activity.value = it } } }
+    fun loadActivity() { viewModelScope.launch { dailyLogin(); empireRepository.myActivity().onSuccess { _activity.value = it } } }
+
+    /** UTC day of the last successful daily login; 0 = not yet. */
+    @Volatile private var loginDay = 0L
+
+    /**
+     * Daily login (VIP streak + the "Daily Log-in" task). The app can stay open past the
+     * UTC reset, so this runs again whenever the day has changed — on start, on resume,
+     * and when the quests open.
+     */
+    private suspend fun dailyLogin() {
+        val day = System.currentTimeMillis() / 86_400_000L
+        if (loginDay == day) return
+        empireRepository.vipDaily()
+            .onSuccess { pts ->
+                loginDay = day
+                if (pts > 0) postMessage("Daily login: +$pts VIP points and a day of VIP!")
+            }
+            .onFailure { Log.w(TAG, "VIP daily failed", it) }
+    }
+
+    /** Called from MainActivity.onResume: counts the login again if the UTC day rolled over. */
+    fun onAppResumed() {
+        if (loginDay != 0L && loginDay != System.currentTimeMillis() / 86_400_000L) viewModelScope.launch { dailyLogin() }
+    }
     fun claimActivityChest(pts: Int) {
         runAction {
             empireRepository.claimActivityChest(pts)
