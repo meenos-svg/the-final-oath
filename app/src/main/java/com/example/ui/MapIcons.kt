@@ -521,6 +521,47 @@ fun DrawScope.drawMapLabel(
  * A castle nameplate: a dark pill with a coloured edge (gold you, blue alliance, red others),
  * the lord's name and a Keep-level badge, centred under [anchor].
  */
+/** A measured castle name plate (part 158 declutter): sized first so the map can skip plates that would overlap. */
+class CastlePlate(val name: androidx.compose.ui.text.TextLayoutResult?, val lv: androidx.compose.ui.text.TextLayoutResult,
+                  val width: Float, val height: Float, val badgeW: Float)
+
+/** Measures a plate; [compact] is the level badge alone (zoomed out, or no room for the name). */
+fun DrawScope.measureCastlePlate(measurer: TextMeasurer, name: String, keepLevel: Long, emphasize: Boolean, compact: Boolean): CastlePlate {
+    val lvLayout = measurer.measure(
+        AnnotatedString("Lv$keepLevel"),
+        style = TextStyle(color = Color(0xFF14110C), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+    )
+    val badgeW = lvLayout.size.width + 8.dp.toPx()
+    val padX = 7.dp.toPx(); val padY = 3.dp.toPx(); val gap = 5.dp.toPx()
+    if (compact) {
+        val h = lvLayout.size.height + 2.dp.toPx() + padY * 2
+        return CastlePlate(null, lvLayout, badgeW + padY * 2, h, badgeW)
+    }
+    val nameLayout = measurer.measure(
+        AnnotatedString(name),
+        style = TextStyle(color = Color(0xFFF3E9D2), fontSize = if (emphasize) 12.sp else 11.sp, fontWeight = FontWeight.Bold)
+    )
+    val h = nameLayout.size.height + padY * 2
+    return CastlePlate(nameLayout, lvLayout, padX + badgeW + gap + nameLayout.size.width + padX, h, badgeW)
+}
+
+/** Draws a measured plate centred on [anchor].x with its top at [anchor].y. */
+fun DrawScope.drawCastlePlate(plate: CastlePlate, accent: Color, anchor: Offset, emphasize: Boolean) {
+    val totalW = plate.width; val h = plate.height
+    val left = anchor.x - totalW / 2
+    val top = anchor.y
+    drawRoundRect(Color(0xE60B0B0F), Offset(left, top), Size(totalW, h), CornerRadius(h / 2, h / 2))
+    drawRoundRect(accent, Offset(left, top), Size(totalW, h), CornerRadius(h / 2, h / 2),
+        style = Stroke(width = (if (emphasize) 2.dp else 1.5.dp).toPx()))
+    val lv = plate.lv
+    val badgeH = lv.size.height + 2.dp.toPx()
+    val badgeTop = top + (h - badgeH) / 2
+    val badgeLeft = if (plate.name == null) left + (totalW - plate.badgeW) / 2 else left + 7.dp.toPx()
+    drawRoundRect(accent, Offset(badgeLeft, badgeTop), Size(plate.badgeW, badgeH), CornerRadius(badgeH / 2, badgeH / 2))
+    drawText(lv, topLeft = Offset(badgeLeft + (plate.badgeW - lv.size.width) / 2, badgeTop + 1.dp.toPx()))
+    plate.name?.let { drawText(it, topLeft = Offset(badgeLeft + plate.badgeW + 5.dp.toPx(), top + 3.dp.toPx())) }
+}
+
 fun DrawScope.drawCastlePlate(
     measurer: TextMeasurer,
     name: String,
@@ -528,32 +569,7 @@ fun DrawScope.drawCastlePlate(
     accent: Color,
     anchor: Offset,
     emphasize: Boolean
-) {
-    val nameLayout = measurer.measure(
-        AnnotatedString(name),
-        style = TextStyle(color = Color(0xFFF3E9D2), fontSize = if (emphasize) 12.sp else 11.sp, fontWeight = FontWeight.Bold)
-    )
-    val lvLayout = measurer.measure(
-        AnnotatedString("Lv$keepLevel"),
-        style = TextStyle(color = Color(0xFF14110C), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
-    )
-    val padX = 7.dp.toPx()
-    val padY = 3.dp.toPx()
-    val gap = 5.dp.toPx()
-    val badgeW = lvLayout.size.width + 8.dp.toPx()
-    val h = nameLayout.size.height + padY * 2
-    val totalW = padX + badgeW + gap + nameLayout.size.width + padX
-    val left = anchor.x - totalW / 2
-    val top = anchor.y
-    drawRoundRect(Color(0xE60B0B0F), Offset(left, top), Size(totalW, h), CornerRadius(h / 2, h / 2))
-    drawRoundRect(accent, Offset(left, top), Size(totalW, h), CornerRadius(h / 2, h / 2),
-        style = Stroke(width = (if (emphasize) 2.dp else 1.5.dp).toPx()))
-    val badgeH = lvLayout.size.height + 2.dp.toPx()
-    val badgeTop = top + (h - badgeH) / 2
-    drawRoundRect(accent, Offset(left + padX, badgeTop), Size(badgeW, badgeH), CornerRadius(badgeH / 2, badgeH / 2))
-    drawText(lvLayout, topLeft = Offset(left + padX + (badgeW - lvLayout.size.width) / 2, badgeTop + 1.dp.toPx()))
-    drawText(nameLayout, topLeft = Offset(left + padX + badgeW + gap, top + padY))
-}
+) = drawCastlePlate(measureCastlePlate(measurer, name, keepLevel, emphasize, compact = false), accent, anchor, emphasize)
 
 
 /**

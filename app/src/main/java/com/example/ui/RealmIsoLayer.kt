@@ -276,8 +276,15 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
     }
 
     // 7. labels, HP bars and timers (screen space, crisp)
-    for (i in scene.drawOrder) {
+    // part 158: castle plates never pile up. Pass 0 places your own, your allies' and the selected castle;
+    // pass 1 the rest, each only where it fits (else just its level badge, else nothing).
+    // Zoomed out a little (FIELD), other castles show only the level badge.
+    val space = painter.labelSpace
+    space.reset()
+    for (pass in 0..1) for (i in scene.drawOrder) {
         val v = vis[i]; val kind = scene.kinds[i]
+        val cityPrio = kind == EntityKind.CITY && (v.has(EntityVisual.MINE) || v.has(EntityVisual.ALLY) || i == frame.selected)
+        if (kind == EntityKind.CITY && v.label != null) { if ((pass == 0) != cityPrio) continue } else if (pass == 1) continue
         val show = when (tier) {
             LodTier.TACTICAL -> true
             LodTier.FIELD -> kind != EntityKind.RESOURCE
@@ -291,8 +298,21 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
         if (sx < -120f || sy < -60f || sx > w + 120f || sy > h + 40f) continue
         val below = if (tier == LodTier.STRATEGIC) 4f * density else -6f * density
         when {
-            kind == EntityKind.CITY && v.label != null ->
-                drawCastlePlate(measurer, v.label, v.level.toLong(), v.main, Offset(sx, sy + below), emphasize = v.has(EntityVisual.MINE))
+            kind == EntityKind.CITY && v.label != null -> {
+                val mine = v.has(EntityVisual.MINE); val ay = sy + below
+                val compact = tier != LodTier.TACTICAL && !cityPrio
+                val plate = measureCastlePlate(measurer, v.label, v.level.toLong(), mine, compact)
+                if (cityPrio || space.fits(sx, ay, plate.width, plate.height)) {
+                    space.add(sx, ay, plate.width, plate.height)
+                    drawCastlePlate(plate, v.main, Offset(sx, ay), mine)
+                } else if (!compact) {
+                    val small = measureCastlePlate(measurer, v.label, v.level.toLong(), false, true)
+                    if (space.fits(sx, ay, small.width, small.height)) {
+                        space.add(sx, ay, small.width, small.height)
+                        drawCastlePlate(small, v.main, Offset(sx, ay), false)
+                    }
+                }
+            }
             v.label != null -> {
                 drawMapLabel(measurer, v.label, Offset(sx, sy + below), if (v.has(EntityVisual.MINE)) Color(0xFFF2C14E) else Color(0xFFF3E9D2))
                 if (tier == LodTier.TACTICAL && v.hp >= 0f) {
