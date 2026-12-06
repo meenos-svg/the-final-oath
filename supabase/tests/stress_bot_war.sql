@@ -13,7 +13,7 @@ INSERT INTO realms (id, name, biome_theme, map_width, map_height, opened_at, pro
 SELECT 'stress-1', 'Stress Test', biome_theme, map_width, map_height, now(), now(), false, land_mask, land_mask_hi
   FROM realms WHERE id = 'realm-1'
 ON CONFLICT (id) DO NOTHING;
-UPDATE realms SET status = 'MAINTENANCE' WHERE id = 'stress-1' AND EXISTS
+UPDATE realms SET status = 'CLOSED' WHERE id = 'stress-1' AND EXISTS
   (SELECT 1 FROM information_schema.columns WHERE table_name = 'realms' AND column_name = 'status');
 
 -- (cf_is_admin is not executable by players, so the policy uses its own small helper)

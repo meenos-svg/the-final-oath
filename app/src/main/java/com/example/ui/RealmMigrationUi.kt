@@ -60,6 +60,7 @@ private fun statusColor(s: RealmStatus) = when (s) {
     RealmStatus.PROTECTED_NEW_REALM -> Color(0xFF6FB7FF)
     RealmStatus.FULL -> MAmber
     RealmStatus.MAINTENANCE -> MBad
+    RealmStatus.CLOSED -> Color(0xFF8A8A8A)
 }
 
 /**

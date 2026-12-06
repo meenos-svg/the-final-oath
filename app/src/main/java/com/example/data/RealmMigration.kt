@@ -22,7 +22,8 @@ enum class RealmStatus(val key: String, val label: String, val canJoin: Boolean)
     OPEN("OPEN", "Open", true),
     PROTECTED_NEW_REALM("PROTECTED_NEW_REALM", "New realm", true),
     FULL("FULL", "Full", false),
-    MAINTENANCE("MAINTENANCE", "Maintenance", false);
+    MAINTENANCE("MAINTENANCE", "Maintenance", false),
+    CLOSED("CLOSED", "Closed", false);   // part 165: ready for overflow, hidden from players
 
     companion object { fun of(k: String) = entries.firstOrNull { it.key == k } ?: OPEN }
 }

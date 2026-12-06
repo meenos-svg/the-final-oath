@@ -1418,3 +1418,10 @@ Most need a second Google account (a friend or a second phone).
 3. Start an alliance rally with a long muster: bot members may join with about 40% of their army.
 4. Attack a landmark held by a bot alliance: its members may send reinforcements to it within the hour.
 5. March out near a strength-3+ bot rival: in the next half hour that bot is more likely to hit your castle.
+
+## Closed realms and wing tips (SQL 165, app + SQL)
+1. Admin → Realm migration: each realm has a grey "Closed" chip. Close a realm, Apply.
+2. As a normal player: the closed realm is gone from the realm list and the realm browser; new sign-ups don't start there.
+3. As admin: the closed realm still shows (grey) in the browser; "Move here" says "<realm> is not open yet."
+4. Set it back to Open: players see it again and new lords can start there. Stress Test now shows as Closed.
+5. Map: dragon castle wings fade out at the tips instead of ending in a straight cut.
