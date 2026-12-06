@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `173` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `173` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `174` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `174` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -169,3 +169,4 @@ throwaway project, never on the live game.
 | 171 | District War engine (Districts Step 3): gates, Capital Keeps and Grand Fortresses become landmarks (same ids). Phase clock in `realm_war_state` (launch → SEALED, day 8 BORDER_WARS, day 22 CROWNLANDS) run by the `crownfall-districts` cron (`cf_district_tick`). `declare_siege` (R4/R5): 1 h notice, 2 h Siege Window, win by holding 30 min in a row or longest; Fortified Peace outside windows (`cf_landmark_target`, `cf_resolve_landmark_march`); 24 h cooldown. Ruling House (Keep holder): +15% prod / +5% atk via `cf_title_pct`, 2% gathering tax pooled and shared hourly, 3 officers. Grand Fortress +20% / +7%. Pacts share gates. `alliances.home_district`, District chat channel, district picker (`district_choices`, `choose_district`) for new and migrating lords. `district_war_status`, `district_panel`, `admin_district_launch` |
 | 172 | District War test controls for the Admin panel: `admin_district_war(realm, action, target, mail)` (START, BORDER_WARS, CROWNLANDS, OPEN_SIEGES, WIN_SIEGES, FAIL_SIEGES, CLEAR_PEACE, SEAL_GATE / OPEN_GATE, RESET) and `admin_district_war_info()`. `cf_district_phase` gets a mail switch; `cf_district_reset` |
 | 173 | Realm Wars (Districts Step 4): `realm_wars` (PREP → INVASION → ENDED), `realm_war_scores`, `realm_war_invaders`. `war_teleport(slot)` moves a Castle-N+ lord's castle into an enemy district (home realm, spot and district remembered; `players.war_from_realm` marks invaders), `war_return_home`. Points from `battle_logs` (kills both ways, enemy-realm gathering /1000) and +50/min per enemy Keep / Grand Fortress, +200/min for the enemy Throne. Invaders go home when their walls fall or the war ends (1 h shield, mail; RETURNING retried by the tick). Migration lock, civil truce (`cf_war_target`), Coalition chat channel, reward mail gifts, winner banner in `realm_directory`. `realm_war_status`, `admin_realm_war`, `admin_realm_war_info` |
+| 174 | Battle balance (from the 4,096-battle test): siege at a castle fires at traps and troops at full strength; mages counter siege (x1.3) and siege no longer counters mages; light splash (siege +15% on the front line, mages +10% on the back line); archers +15% HP. Patches `cf_battle_sim` and `cf_bq_counter` in place |

@@ -1506,3 +1506,9 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 7. Coalition chat: only lords from your own realm see it, wherever their castle is.
 8. "Return home through the rift": back next to your old spot with a 1-hour shield and a mail. If your walls fall to 0 in the enemy realm, the same happens automatically within a minute.
 9. "End now + rewards": every invader comes home; the winners get "Victory in the Realm War" and every scorer gets "Your share" (mail gifts to claim). The realm browser shows "🏆 Won the Realm War against …".
+
+## Battle balance (SQL 174)
+1. Attack a castle with siege in the army: the battle report shows siege damage to the defenders' troops (before, siege only broke traps while any were left).
+2. Mages vs siege: mages now deal more damage to siege (x1.3) and siege no longer deals extra damage to mages. The counter guide in the app says the same.
+3. Archers last longer in a fight (+15% HP).
+4. Everyone got the mail "Battle update: siege, mages and archers".
