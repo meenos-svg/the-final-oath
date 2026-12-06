@@ -1540,6 +1540,18 @@ class CrownfallViewModel(
         viewModelScope.launch { empireRepository.markMailRead(item.id).onFailure { Log.w(TAG, "mark read failed", it) } }
     }
 
+    /** Part 167: claim a care pack (or any gift) from a letter. */
+    fun claimMailGift(item: MailItem) {
+        runAction {
+            empireRepository.claimMailGift(item.id)
+                .onSuccess {
+                    _mail.value = _mail.value.map { m -> if (m.id == item.id) m.copy(claimedAt = "now", readAt = m.readAt ?: "now") else m }
+                    postMessage(it); refreshEconomy(force = true); loadMail()
+                }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't claim that gift."); loadMail() }
+        }
+    }
+
     fun deleteMail(item: MailItem) {
         _mail.value = _mail.value.filter { it.id != item.id }
         viewModelScope.launch {

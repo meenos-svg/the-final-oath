@@ -764,6 +764,11 @@ class EmpireRepository(
         client.postgrest.rpc("mark_mail_read", buildJsonObject { put("p_id", id) }); Unit
     }
 
+    /** Part 167: take the gift in a letter into the bag. */
+    suspend fun claimMailGift(id: String): Result<String> = supabaseResult {
+        client.postgrest.rpc("claim_mail_gift", buildJsonObject { put("p_id", id) }).decodeAs<String>()
+    }
+
     suspend fun deleteMail(id: String): Result<Unit> = supabaseResult {
         client.postgrest.rpc("delete_mail", buildJsonObject { put("p_id", id) }); Unit
     }

@@ -917,6 +917,7 @@ fun CrownfallMainShell(
                                         onOpenScoutReport = viewModel::showScoutReport,
                                         onRead = viewModel::markMailRead,
                                         onDelete = viewModel::deleteMail,
+                                        onClaim = viewModel::claimMailGift,
                                         onSend = viewModel::sendMail,
                                         composeTo = mailComposeTo,
                                         onComposeConsumed = { mailComposeTo = null },

@@ -118,6 +118,7 @@ fun MailScreen(
     onOpenScoutReport: (ScoutReport) -> Unit,
     onRead: (MailItem) -> Unit,
     onDelete: (MailItem) -> Unit,
+    onClaim: (MailItem) -> Unit = {},
     onSend: (to: String, subject: String, body: String, onSent: () -> Unit) -> Unit,
     composeTo: String? = null,
     onComposeConsumed: () -> Unit = {},
@@ -232,10 +233,10 @@ fun MailScreen(
                             items(list, key = { it.id }) { m ->
                                 val sent = m.sentBy(myUid)
                                 PaperListRow(
-                                    icon = when { m.isSystem -> folder.icon; sent -> "📤"; m.isUnreadFor(myUid) -> "✉"; else -> "📭" },
+                                    icon = when { m.giftWaiting -> "🎁"; m.isSystem -> folder.icon; sent -> "📤"; m.isUnreadFor(myUid) -> "✉"; else -> "📭" },
                                     title = if (sent) "To ${m.recipientName}: ${m.subject}" else "${m.senderName}: ${m.subject}",
                                     line = m.body.replace('\n', ' '), time = agoText(m.createdAtMs, nowEpochMs),
-                                    bold = m.isUnreadFor(myUid)
+                                    bold = m.isUnreadFor(myUid) || m.giftWaiting
                                 ) { open = m; onRead(m) }
                             }
                         }
@@ -322,6 +323,7 @@ fun MailScreen(
             onReply = { open = null; compose = Triple(item.senderName, Mail.replySubject(item.subject), "") },
             onDelete = { open = null; onDelete(item) },
             onDismiss = { open = null },
+            onClaim = { onClaim(item); open = item.copy(claimedAt = "now") },
             onChat = { other -> open = null; onOpenChat(other, item.subject) }
         )
     }
@@ -540,7 +542,7 @@ fun reportStamp(ms: Long): String = if (ms <= 0) "" else java.time.Instant.ofEpo
 
 @Composable
 private fun LetterDialog(item: MailItem, myUid: String, nowEpochMs: Long, onReply: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit,
-                         onChat: (String) -> Unit = {}) {
+                         onChat: (String) -> Unit = {}, onClaim: () -> Unit = {}) {
     val canReply = !item.isSystem && !item.sentBy(myUid) && item.senderId != null
     // part 147: the other lord of a player letter, for a private chat
     val chatWith = if (item.kind != "PLAYER") null else if (item.sentBy(myUid)) item.recipientId.ifBlank { null } else item.senderId
@@ -558,6 +560,7 @@ private fun LetterDialog(item: MailItem, myUid: String, nowEpochMs: Long, onRepl
         text = {
             Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
                 Text(item.body, color = ParchmentIvory, fontSize = 15.sp, lineHeight = 21.sp)
+                if (item.hasGift) GiftBox(item, mine, onClaim)
             }
         },
         confirmButton = {
@@ -569,7 +572,7 @@ private fun LetterDialog(item: MailItem, myUid: String, nowEpochMs: Long, onRepl
                 if (chatWith != null) TextButton(onClick = { onChat(chatWith) }, modifier = Modifier.testTag("mail_open_chat")) {
                     Text("💬 Chat", color = CrownGold, fontWeight = FontWeight.Bold)
                 }
-                if (mine) TextButton(onClick = onDelete) { Text("Delete", color = EmberCrimson) }
+                if (mine && !item.giftWaiting) TextButton(onClick = onDelete) { Text("Delete", color = EmberCrimson) }
                 if (canReply) TextButton(onClick = onDismiss) { Text("Close", color = WeatheredAsh) }
             }
         }
@@ -603,4 +606,20 @@ private fun ComposeDialog(to0: String, subject0: String, body0: String, onSend: 
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WeatheredAsh) } }
     )
+}
+
+/** Part 167: the gift a letter carries, with its Claim button. */
+@Composable
+private fun GiftBox(item: MailItem, mine: Boolean, onClaim: () -> Unit) {
+    Column(Modifier.padding(top = 12.dp).fillMaxWidth()
+        .background(Color(0xFF2A2216), androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+        .border(androidx.compose.foundation.BorderStroke(1.dp, CrownGold), androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+        .padding(10.dp).testTag("mail_gift"), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text("🎁 Gift", color = CrownGold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        item.attachments.orEmpty().forEach { g -> Text("• ${g.label}", color = ParchmentIvory, fontSize = 13.sp) }
+        if (item.claimedAt != null) Text("✓ Claimed", color = Color(0xFF5FD08A), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        else if (mine) androidx.compose.material3.Button(onClick = onClaim,
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = CrownGold, contentColor = Color.Black),
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("mail_claim")) { Text("Claim", fontWeight = FontWeight.Bold) }
+    }
 }

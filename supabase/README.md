@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `165` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `165` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `167` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `167` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -161,3 +161,5 @@ throwaway project, never on the live game.
 | 163 | Bots step 4: teamwork and memory. `cf_bot_assist` each turn (chance 20–85% by strength): help all allies, reinforce an ally raided in the last 2 h (≤ 60 squares), recall reinforcements after 6 quiet hours, join a gathering alliance rally (strength 2+, 40% of the army), defend an alliance landmark hit in the last hour; `bot_sightings` remembers rival lords seen marching within 50 squares (strength 3+, forgotten after 6–48 h) and raids prefer a lord just seen marching out; `cf_bot_as` runs player actions as the bot |
 | 164 | Admin panel fix: `admin_migration_settings` and `admin_bot_settings` are VOLATILE (they lock the caller's row via `cf_admin_me`, which a read-only STABLE call can't) |
 | 165 | Realm status **CLOSED**: a realm kept ready for future overflow. Hidden from players (realm list + browser), nobody can move in, no new lords start there; admins see it and open it from the admin panel. New lords now only start in Open / New realm realms. Stress Test realm is now CLOSED |
+| 166 | World care packs: from the Admin panel send a Squire's Bundle, Knight's Provision, Warden's Coffer or Oathbound Treasury to every real lord in a realm (or every realm). Crated resources, speed-ups, gems (materials and hero items in higher tiers), delivered as mail opening with a saying of the Oath (picked or random) plus an optional note. Double-send guard (same pack, same realm, 1 minute); logged |
+| 167 | Gifts in mail: `mail.attachments` + `claimed_at`; `claim_mail_gift` puts the gift in the bag once; a letter with an unclaimed gift can't be deleted. Care packs now arrive as a gift to claim instead of straight into the bag |
