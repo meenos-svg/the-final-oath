@@ -26,7 +26,7 @@ object ISO_MAP_CONFIG {
     const val DP_PER_UNIT = 0.35f
 
     const val MIN_ZOOM = 0.20f
-    const val MAX_ZOOM = 1.75f
+    const val MAX_ZOOM = 2.4f   // part 164: castles fit their base now, so allow a closer look
     const val DEFAULT_ZOOM = 1.0f
 
     /** Semantic zoom tiers (see [LodTier]). */
