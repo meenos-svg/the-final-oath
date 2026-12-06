@@ -129,6 +129,16 @@ fun CrownfallMainShell(
         }
     )
 
+    // #231: count the daily login again if the app comes back after the UTC reset
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, viewModel) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) viewModel.onAppResumed()
+        }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
+
     val empireState by viewModel.empireState.collectAsStateWithLifecycle()
     // part 122: tell the loading screen once the citadel has loaded (or failed, so the error shows)
     LaunchedEffect(empireState is UiState.Loading) { if (empireState !is UiState.Loading) com.example.AppBoot.citadelReady.value = true }
@@ -929,20 +939,26 @@ fun CrownfallMainShell(
                                 val riseState by viewModel.rise.collectAsStateWithLifecycle()
                                 val riseWindow = emp.createdAtMs == 0L || System.currentTimeMillis() - emp.createdAtMs < 10L * 86_400_000L
                                 LaunchedEffect(riseWindow) { if (riseWindow) viewModel.loadRise() }
-                                if ((selectedTab == 0 || selectedTab == 1) && riseWindow && riseState?.open != false) {
-                                    RiseFloatingButton(riseState, nowEpochMs, onClick = { riseOpen = true },
-                                        modifier = Modifier.align(Alignment.BottomEnd)
-                                            .padding(bottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp)
-                                            .padding(end = 8.dp, bottom = 268.dp))
-                                }
-                                // Part 134: Lord skill quick-cast on the city and realm screens
-                                if (selectedTab == 0 || selectedTab == 1) {
+                                // #235: the Quests/Events stack hangs from the top and these two from the bottom; on short
+                                // screens (or big display/font size) they met. Measure the room and, when it is short, move
+                                // them up beside the stack instead of on top of it.
+                                val hudTop = if (fullBleed) innerPadding.calculateTopPadding() else 0.dp
+                                val hudBottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp
+                                if (selectedTab == 0 || selectedTab == 1) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
+                                    val fit = HudSideLayout.fit(maxHeight, hudTop, hudBottom)
+                                    if (riseWindow && riseState?.open != false) {
+                                        RiseFloatingButton(riseState, nowEpochMs, onClick = { riseOpen = true },
+                                            modifier = if (fit.riseBeside) Modifier.align(Alignment.TopEnd).padding(top = hudTop + 12.dp, end = 82.dp)
+                                            else Modifier.align(Alignment.BottomEnd).padding(bottom = hudBottom).padding(end = 8.dp, bottom = HudSideLayout.RISE_BOTTOM))
+                                    }
+                                    // Part 134: Lord skill quick-cast on the city and realm screens
                                     LordSkillHudButton(
                                         empire = emp, onClick = { skillDrawerOpen = true },
-                                        modifier = Modifier.align(Alignment.BottomEnd)
-                                            .padding(bottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp)
-                                            .padding(end = 8.dp, bottom = 196.dp)
+                                        modifier = if (fit.skillBeside) Modifier.align(Alignment.TopEnd).padding(top = hudTop + 116.dp, end = 82.dp)
+                                        else Modifier.align(Alignment.BottomEnd).padding(bottom = hudBottom).padding(end = 8.dp, bottom = HudSideLayout.SKILL_BOTTOM)
                                     )
+                                }
+                                if (selectedTab == 0 || selectedTab == 1) {
                                     LordSkillDrawer(
                                         visible = skillDrawerOpen, empire = emp,
                                         onCast = viewModel::castLordSkill,
