@@ -774,7 +774,7 @@ private fun WarRecordDialog(profile: LordProfile, onDismiss: () -> Unit) {
                     "Defenses held" to "${profile.defensesWon} / ${profile.defensesWon + profile.defensesLost}")
                 StatRow("Troops slain" to formatCompact(profile.troopsSlain), "Troops lost" to formatCompact(profile.troopsLost))
                 StatRow("Rallies joined" to "${profile.ralliesJoined}", "Expeditions" to "${profile.gathers}")
-                Text("${profile.realmName ?: profile.realmId} • (${profile.x}, ${profile.y}) • Keep Lv.${profile.keepLevel}",
+                Text("${profile.realmName ?: profile.realmId} • ${com.example.data.Districts.nameAt(profile.x.toLong(), profile.y.toLong())} • (${profile.x}, ${profile.y}) • Keep Lv.${profile.keepLevel}",   // part 170
                     style = MonoStatStyle, color = WeatheredAsh)
                 if (!profile.allianceTag.isNullOrBlank()) {
                     Text("[${profile.allianceTag}] ${profile.allianceName.orEmpty()} • ${roleName(profile.allianceRole)}",
