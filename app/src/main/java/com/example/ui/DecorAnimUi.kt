@@ -75,6 +75,20 @@ fun rememberAnimClock(): Long {
     return ms
 }
 
+/** One animated sheet, its current frame fitted inside the modifier's size (aspect kept, bottom-centred). */
+@Composable
+fun AnimatedDecorFit(name: String, modifier: Modifier) {
+    val img = rememberDecorAnim(name) ?: return
+    val ms = rememberAnimClock()
+    Canvas(modifier) {
+        val (src, sz) = DecorAnimArt.cell(name, img, ms)
+        val k = minOf(size.width / sz.width, size.height / sz.height)
+        val w = sz.width * k; val h = sz.height * k
+        drawImage(img, src, sz, IntOffset(((size.width - w) / 2).toInt(), (size.height - h).toInt()), IntSize(w.toInt(), h.toInt()),
+            filterQuality = FilterQuality.Medium)
+    }
+}
+
 /** One animated sheet, its current frame stretched to the modifier's size. */
 @Composable
 fun AnimatedDecor(name: String, modifier: Modifier) {
@@ -92,22 +106,49 @@ fun AnimatedDecor(name: String, modifier: Modifier) {
  */
 @Composable
 fun BoxScope.AnimatedFrameOverlay(name: String, portrait: Dp) {
-    val s = portrait / HOLE_FRACTION
+    val hole = FRAME_HOLES[name] ?: FrameHole(0.52f, 0.506f, 0.545f)
+    val s = portrait / hole.fraction
     AnimatedDecor(name, Modifier.align(androidx.compose.ui.Alignment.Center).requiredSize(s)
-        .offset(x = s * (0.5f - HOLE_CX), y = s * (0.5f - HOLE_CY)))
+        .offset(x = s * (0.5f - hole.cx), y = s * (0.5f - hole.cy)))
 }
 
-private const val HOLE_FRACTION = 0.52f   // the portrait's width over the frame art's width
-private const val HOLE_CX = 0.506f
-private const val HOLE_CY = 0.545f
+/** Where a frame art's hole sits: the portrait's width over the art's width, and the hole's centre (0..1). */
+data class FrameHole(val fraction: Float, val cx: Float, val cy: Float)
+
+val FRAME_HOLES = mapOf(
+    "frame_bull" to FrameHole(0.52f, 0.506f, 0.545f),
+    "frame_heart" to FrameHole(0.625f, 0.5f, 0.5f)   // part 177
+)
 
 /**
  * An animated bubble drawn in slices so the bull head (top middle), the corners and the tail keep their shape while the
  * plain stretches between them grow. [xs] / [ys] are slice edges in the art's pixels; segments 1 and 3 of [xs] and
  * segment 1 of [ys] stretch. [scale] is dp per art pixel.
  */
+/**
+ * How a painted bubble is sliced and where its text sits. [rows] holds the slice edges for the top, middle and bottom
+ * rows (art pixels, segments 1 and 3 stretch), so an ornament on top and a tail below can sit at different places.
+ */
+class BubbleSpec(val rows: List<IntArray>, val ys: IntArray, val scale: Dp,
+                 val padStart: Dp, val padEnd: Dp, val padTop: Dp, val padBottom: Dp) {
+    constructor(xs: IntArray, ys: IntArray, scale: Dp, padStart: Dp, padEnd: Dp, padTop: Dp, padBottom: Dp) :
+        this(listOf(xs, xs, xs), ys, scale, padStart, padEnd, padTop, padBottom)
+}
+
+/** The slicing for each painted bubble's art. */
+val BUBBLE_SPECS = mapOf(
+    "bubble_bull" to BubbleSpec(intArrayOf(0, 62, 128, 192, 258, 320), intArrayOf(0, 52, 128, 173), 0.42.dp, 19.dp, 21.dp, 19.dp, 16.dp),
+    // part 177: the winged heart sits top centre, the blade-point tail under the left side (320 x 194 per frame)
+    "bubble_heart" to BubbleSpec(
+        listOf(intArrayOf(0, 62, 93, 229, 260, 320), intArrayOf(0, 62, 93, 229, 260, 320), intArrayOf(0, 104, 180, 181, 260, 320)),
+        intArrayOf(0, 68, 124, 194), 0.42.dp, 16.dp, 16.dp, 21.dp, 20.dp)
+)
+
+fun bubbleSpec(name: String): BubbleSpec = BUBBLE_SPECS[name] ?: BUBBLE_SPECS.getValue("bubble_bull")
+
 @Composable
-fun AnimatedSliceBubble(name: String, xs: IntArray, ys: IntArray, scale: Dp, modifier: Modifier, mirror: Boolean = false) {
+fun AnimatedSliceBubble(name: String, spec: BubbleSpec, modifier: Modifier, mirror: Boolean = false) {
+    val ys = spec.ys; val scale = spec.scale
     val img = rememberDecorAnim(name) ?: return
     val ms = rememberAnimClock()
     val d = LocalDensity.current
@@ -115,20 +156,24 @@ fun AnimatedSliceBubble(name: String, xs: IntArray, ys: IntArray, scale: Dp, mod
         val (src, sz) = DecorAnimArt.cell(name, img, ms)
         val k = with(d) { scale.toPx() }
         val w = size.width; val h = size.height
-        // fixed columns keep their size (shrunk evenly if the bubble is narrower than they are)
-        val fixedW = ((xs[1] - xs[0]) + (xs[3] - xs[2]) + (xs[5] - xs[4])) * k
-        val kx = if (fixedW > w) w / fixedW * k else k
-        val stretchSrc = ((xs[2] - xs[1]) + (xs[4] - xs[3])).coerceAtLeast(1)
-        val extra = (w - fixedW.coerceAtMost(w)).coerceAtLeast(0f)
-        val dx = FloatArray(6); dx[0] = 0f
-        for (c in 0 until 5) {
-            val sw = xs[c + 1] - xs[c]
-            dx[c + 1] = dx[c] + if (c == 1 || c == 3) extra * sw / stretchSrc else sw * kx
+        // fixed columns keep their size (shrunk evenly if the bubble is narrower than they are); each row has its own
+        val dxs = spec.rows.map { xs ->
+            val fixedW = ((xs[1] - xs[0]) + (xs[3] - xs[2]) + (xs[5] - xs[4])) * k
+            val kx = if (fixedW > w) w / fixedW * k else k
+            val stretchSrc = ((xs[2] - xs[1]) + (xs[4] - xs[3])).coerceAtLeast(1)
+            val extra = (w - fixedW.coerceAtMost(w)).coerceAtLeast(0f)
+            val dx = FloatArray(6); dx[0] = 0f
+            for (c in 0 until 5) {
+                val sw = xs[c + 1] - xs[c]
+                dx[c + 1] = dx[c] + if (c == 1 || c == 3) extra * sw / stretchSrc else sw * kx
+            }
+            dx
         }
         val fixedH = ((ys[1] - ys[0]) + (ys[3] - ys[2])) * k
         val ky = if (fixedH > h) h / fixedH * k else k
         val dy = floatArrayOf(0f, (ys[1] - ys[0]) * ky, h - (ys[3] - ys[2]) * ky, h)
         for (r in 0..2) for (c in 0..4) {
+            val xs = spec.rows[r]; val dx = dxs[r]
             val dw = (dx[c + 1] - dx[c]).toInt(); val dh = (dy[r + 1] - dy[r]).toInt()
             if (dw <= 0 || dh <= 0) continue
             drawImage(img, IntOffset(src.x + xs[c], src.y + ys[r]), IntSize(xs[c + 1] - xs[c], ys[r + 1] - ys[r]),
@@ -137,7 +182,4 @@ fun AnimatedSliceBubble(name: String, xs: IntArray, ys: IntArray, scale: Dp, mod
     }
 }
 
-/** The Bullishness bubble's slices, in the art's pixels (320 x 173 per frame). */
-val BULL_BUBBLE_XS = intArrayOf(0, 62, 128, 192, 258, 320)
-val BULL_BUBBLE_YS = intArrayOf(0, 52, 128, 173)
-val BULL_BUBBLE_SCALE: Dp = 0.42.dp
+

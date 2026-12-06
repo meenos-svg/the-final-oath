@@ -103,7 +103,7 @@ fun DecorateScreen(
                         else (if (showSet) set!!.firstOrNull { s -> state.items.any { it.key == s && it.kind == k } } else null)
                             ?: state.equipped(k)?.key
                     LookPreview(keyFor(DecorKind.CASTLE), keyFor(DecorKind.WINGS), keyFor(DecorKind.FRAME), keyFor(DecorKind.BUBBLE), empire,
-                        setName = if (showSet) "Bullishness set (preview)" else null)
+                        setName = if (showSet) "${Decor.setName(picked.key)} set (preview)" else null)
                     if (set != null) Text(if (fullSet) "✕ Just this piece" else "👁 Preview set", color = DGold, fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(12.dp))
@@ -166,9 +166,9 @@ private fun DecorPreview(item: DecorItem, empire: PlayerEmpire, castleKey: Strin
             val wings = if (wingsAnim) null else mapSprite(wingsName)
             Box(Modifier.size(300.dp, 210.dp), contentAlignment = Alignment.BottomCenter) {
                 // part 144: animated sheets (Bullishness) play here as they do on the map
-                if (wingsAnim) AnimatedDecor(wingsName!!, Modifier.align(Alignment.TopCenter).size(300.dp, 138.dp))
+                if (wingsAnim) AnimatedDecorFit(wingsName!!, Modifier.align(Alignment.TopCenter).size(300.dp, 166.dp))
                 wings?.let { androidx.compose.foundation.Image(it, null, Modifier.align(Alignment.TopCenter).size(300.dp, 150.dp)) }
-                if (castleAnim) AnimatedDecor(castleName, Modifier.size(170.dp, 171.dp))
+                if (castleAnim) AnimatedDecorFit(castleName, Modifier.size(210.dp, 200.dp))
                 castle?.let { androidx.compose.foundation.Image(it, item.title, Modifier.size(190.dp, 165.dp)) }
             }
             return
@@ -183,10 +183,11 @@ private fun DecorPreview(item: DecorItem, empire: PlayerEmpire, castleKey: Strin
             else frameBrush(item.key)?.let { b -> Box(Modifier.size(132.dp).border(BorderStroke(8.dp, b), CircleShape)) }
         }
         DecorKind.BUBBLE -> if (Decor.bubbleArt(item.key) != null) {
+            val art = Decor.bubbleArt(item.key)!!; val spec = bubbleSpec(art)
             Box(Modifier.widthIn(max = 260.dp)) {
-                AnimatedSliceBubble(Decor.bubbleArt(item.key)!!, BULL_BUBBLE_XS, BULL_BUBBLE_YS, BULL_BUBBLE_SCALE, Modifier.matchParentSize())
-                Text("The herd rides at dawn.", color = Color(0xFFFFEBD2), fontSize = 16.sp,
-                    modifier = Modifier.padding(start = 19.dp, end = 21.dp, top = 22.dp, bottom = 22.dp))
+                AnimatedSliceBubble(art, spec, Modifier.matchParentSize())
+                Text(if (item.key == "BULL_BUBBLE") "The herd rides at dawn." else "My heart is sworn to the realm.", color = Color(0xFFFFEBD2), fontSize = 16.sp,
+                    modifier = Modifier.padding(start = spec.padStart, end = spec.padEnd, top = spec.padTop + 3.dp, bottom = spec.padBottom + 6.dp))
             }
         } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(130.dp).clip(RoundedCornerShape(16.dp)).background(decorSwatch(item.key)), contentAlignment = Alignment.Center) {
@@ -244,8 +245,9 @@ private fun LookPreview(castleKey: String?, wingsKey: String?, frameKey: String?
             val bubbleArt = Decor.bubbleArt(bubbleKey)
             val line = "For the realm!"
             if (bubbleArt != null) Box(Modifier.widthIn(min = 150.dp, max = 240.dp)) {
-                AnimatedSliceBubble(bubbleArt, BULL_BUBBLE_XS, BULL_BUBBLE_YS, BULL_BUBBLE_SCALE, Modifier.matchParentSize())
-                Text(line, color = Color(0xFFFFEBD2), fontSize = 15.sp, modifier = Modifier.padding(start = 19.dp, end = 21.dp, top = 19.dp, bottom = 16.dp))
+                val spec = bubbleSpec(bubbleArt)
+                AnimatedSliceBubble(bubbleArt, spec, Modifier.matchParentSize())
+                Text(line, color = Color(0xFFFFEBD2), fontSize = 15.sp, modifier = Modifier.padding(start = spec.padStart, end = spec.padEnd, top = spec.padTop, bottom = spec.padBottom))
             } else if (bubbleKey == "ADMIN_CROWN") {
                 Text(line, color = Color(0xFFFFF4DC), fontSize = 15.sp, modifier = Modifier
                     .background(Brush.verticalGradient(listOf(Color(0xFF6A1818), Color(0xFF3A0C0C))), RoundedCornerShape(12.dp))
@@ -272,6 +274,7 @@ internal fun decorSwatch(key: String): Brush = when (key) {
     "ADMIN_CROWN" -> Brush.radialGradient(listOf(Color(0xFFF2C14E), Color(0xFF5A1414)))
     "PLAIN_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFEDE3C8), Color(0xFF5A5040)))
     "BULL_KEEP", "BULL_WINGS", "BULL_FRAME", "BULL_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFFF7A2A), Color(0xFF1A0806)))
+    "HEART_KEEP", "HEART_WINGS", "HEART_FRAME", "HEART_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFE8455E), Color(0xFF2A0A10)))
     else -> Brush.radialGradient(listOf(Color(0xFF5A5A50), Color(0xFF1A1A18)))
 }
 

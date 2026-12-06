@@ -538,12 +538,14 @@ private fun Avatar(l: ChatLine, onViewProfile: (String) -> Unit) {
     }
 }
 
-/** An animated painted bubble (part 144), e.g. Bullishness: lava cracks, flames and chains, sliced so it fits any message. */
+/** An animated painted bubble (part 144), e.g. Bullishness or Crowned Heart, sliced so it fits any message. */
 @Composable
 private fun AnimatedArtBubble(l: ChatLine, art: String, mine: Boolean) {
+    val spec = bubbleSpec(art)
     Box(Modifier.padding(top = 2.dp).widthIn(min = 120.dp, max = 290.dp)) {
-        AnimatedSliceBubble(art, BULL_BUBBLE_XS, BULL_BUBBLE_YS, BULL_BUBBLE_SCALE, Modifier.matchParentSize(), mirror = mine)
-        Column(Modifier.padding(start = if (mine) 21.dp else 19.dp, end = if (mine) 19.dp else 21.dp, top = 19.dp, bottom = 16.dp)) {
+        AnimatedSliceBubble(art, spec, Modifier.matchParentSize(), mirror = mine)
+        Column(Modifier.padding(start = if (mine) spec.padEnd else spec.padStart, end = if (mine) spec.padStart else spec.padEnd,
+            top = spec.padTop, bottom = spec.padBottom)) {
             ChatContent(l, Color(0xFFFFEBD2), 16)
             if (l.atMs > 0) Text(stamp(l.atMs), color = Color(0xFFE0A070), fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
         }

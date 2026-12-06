@@ -1521,3 +1521,9 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 1. T4 archers (Marksmen) vs the same number of T4 cavalry in the open: archers now win (before, they lost).
 2. A pure T1 archer army lasts longer and hits a little harder than before.
 3. Everyone got the mail "Battle update: archers".
+
+## Crowned Heart set (SQL 177)
+1. Admin panel → Give → Decoration → "★ Crowned Heart set (all 4)" to yourself: one mail, all four pieces in Decorate.
+2. Decorate: the castle (white and gold palace with a ruby heart) and the wings play their animations; "👁 Preview set" shows "Crowned Heart set (preview)".
+3. Realm map: your castle shows the new skin with the wings on either side and a rose glow ring.
+4. Chat: the frame glitters around your portrait; the bubble has the winged heart on top, the blade tail under the left side, and the text sits inside the border at any length (short and long messages). Your own messages show the tail on the right.
