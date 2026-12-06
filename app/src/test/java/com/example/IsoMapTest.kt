@@ -70,7 +70,7 @@ class IsoMapTest {
         assertEquals(ISO_MAP_CONFIG.MAX_ZOOM, cam.zoomAround(10f, 0f, 0f, 1080f, 2000f, 2.75f).zoom, eps)
         assertEquals(ISO_MAP_CONFIG.MIN_ZOOM, cam.zoomAround(0.01f, 0f, 0f, 1080f, 2000f, 2.75f).zoom, eps)
         // far outside the diamond: pulled back to the edge (plus margin)
-        val out = IsoCamera.lookingAt(-500f, 900f).clamped()
+        val out = IsoCamera.lookingAt(-500f, 2000f).clamped()
         val (gx, gy) = IsoMath.worldToGridF(out.centerX, out.centerY)
         assertEquals(-ISO_MAP_CONFIG.PAN_MARGIN, gx, 0.01f); assertEquals(ISO_MAP_CONFIG.GRID_SIZE + ISO_MAP_CONFIG.PAN_MARGIN, gy, 0.01f)
     }

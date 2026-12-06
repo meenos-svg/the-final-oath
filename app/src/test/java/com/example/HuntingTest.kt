@@ -62,8 +62,8 @@ class HuntingTest {
     }
 
     @Test fun marchesCountTiles() {
-        // 10 map squares = 60 tiles: 60 / 2.4 = 25 s at speed 240
-        assertEquals(25_000L, GameCatalog.marchDurationMs(0, 0, 10, 0, null))   // part 96: 2.4 tiles a second
+        // 10 map squares = 60 tiles: 60 / 4.8 = 12.5 -> 13 s at speed 480
+        assertEquals(13_000L, GameCatalog.marchDurationMs(0, 0, 10, 0, null))   // part 169: 4.8 tiles a second
     }
 
     @Test fun speedupsCutLargestFirst() {
