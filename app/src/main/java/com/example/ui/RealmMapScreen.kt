@@ -391,6 +391,11 @@ fun RealmMapScreen(
     val spawnsHere = spawns.filter { it.realmId == shownRealmId }
     val wyrmHere = wyrm?.alive?.takeIf { !visiting }
     var wyrmOpen by remember { mutableStateOf(false) }
+    // part 159: tell the castle loader where we're looking (map squares)
+    val viewSquare = IsoMath.worldToGrid(camera.centerX, camera.centerY)
+    LaunchedEffect(viewSquare.first / 10, viewSquare.second / 10, shownRealmId) {
+        com.example.data.MapView.center.value = viewSquare.first.coerceIn(0, 299) to viewSquare.second.coerceIn(0, 299)
+    }
     val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id, spawnsHere, wyrmHere?.id) {
         listOfNotNull(dragonHere?.let { MapTarget.DragonSite(it) }, wyrmHere?.let { MapTarget.WyrmSite(it) }) +
         spawnsHere.map { MapTarget.SpawnSite(it) } +
