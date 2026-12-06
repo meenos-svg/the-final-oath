@@ -124,3 +124,80 @@ fun AdminDistrictWarSection() {
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } })
     }
 }
+
+/** Admin panel (part 173): start, speed up and end a Realm War while we test. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AdminRealmWarSection() {
+    val repo = remember { com.example.data.RealmWarRepository() }
+    val scope = rememberCoroutineScope()
+    var info by remember { mutableStateOf<com.example.data.AdminRealmWarInfo?>(null) }
+    var msg by remember { mutableStateOf<String?>(null) }
+    var a by remember { mutableStateOf<String?>(null) }
+    var b by remember { mutableStateOf<String?>(null) }
+    var prep by remember { mutableStateOf(5) }
+    var hours by remember { mutableStateOf(24) }
+    var minCastle by remember { mutableStateOf(1) }
+    var reload by remember { mutableStateOf(0) }
+    var confirm by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(reload) { repo.adminInfo().onSuccess { info = it }.onFailure { msg = it.localizedMessage } }
+    fun run(action: String) {
+        scope.launch { msg = repo.admin(action, a, b, prep, hours, minCastle).fold({ it }, { it.localizedMessage ?: "Failed." }); reload++ }
+    }
+
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(WCard).border(BorderStroke(1.dp, WLine), RoundedCornerShape(10.dp))
+        .padding(10.dp).testTag("admin_realm_war"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Realm War (testing)", color = CrownGold, fontWeight = FontWeight.Bold)
+        val i = info
+        if (i == null) { Text(msg ?: "Loading…", color = WeatheredAsh, fontSize = 12.sp); return@Column }
+        Text(i.war ?: "No Realm War running.", color = if (i.war != null) Color(0xFFFFB4A0) else ParchmentIvory, fontSize = 13.sp)
+        i.last?.let { Text(it, color = WeatheredAsh, fontSize = 11.sp) }
+
+        if (i.war == null) {
+            Text("Realm A", color = ParchmentIvory, fontSize = 12.sp)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                i.realms.forEach { r -> WarChip("${r.name} (${r.lords}${if (r.bots > 0) "+${r.bots} AI" else ""})", a == r.id, tag = "rw_a_${r.id}") { a = r.id } }
+            }
+            Text("Realm B", color = ParchmentIvory, fontSize = 12.sp)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                i.realms.filter { it.id != a }.forEach { r -> WarChip("${r.name} (${r.lords}${if (r.bots > 0) "+${r.bots} AI" else ""})", b == r.id, tag = "rw_b_${r.id}") { b = r.id } }
+            }
+            Text("Rifts open after", color = ParchmentIvory, fontSize = 12.sp)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(0 to "now", 5 to "5 min", 60 to "1 h", 1440 to "1 day").forEach { (m, l) -> WarChip(l, prep == m, tag = "rw_prep_$m") { prep = m } }
+            }
+            Text("War lasts", color = ParchmentIvory, fontSize = 12.sp)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(1 to "1 h", 24 to "1 day", 72 to "3 days").forEach { (h, l) -> WarChip(l, hours == h, tag = "rw_hours_$h") { hours = h } }
+            }
+            Text("War Teleport from Castle", color = ParchmentIvory, fontSize = 12.sp)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(1, 5, 10, 12).forEach { c -> WarChip("$c+", minCastle == c, tag = "rw_castle_$c") { minCastle = c } }
+            }
+            WarChip("⚔ Start the Realm War", tag = "rw_start") { if (a != null && b != null) confirm = "START" else msg = "Pick realm A and realm B." }
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                WarChip("Open the rifts now", tag = "rw_invasion") { run("INVASION_NOW") }
+                WarChip("Truce on", tag = "rw_truce_on") { run("TRUCE_ON") }
+                WarChip("Truce off", tag = "rw_truce_off") { run("TRUCE_OFF") }
+                WarChip("Send invaders home", tag = "rw_home") { run("SEND_HOME") }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                WarChip("End now + rewards", danger = true, tag = "rw_end") { confirm = "END_NOW" }
+                WarChip("Call off (no rewards)", danger = true, tag = "rw_cancel") { confirm = "CANCEL" }
+            }
+        }
+        msg?.let { Text(it, color = ParchmentIvory, fontSize = 12.sp) }
+    }
+
+    confirm?.let { action ->
+        val text = when (action) {
+            "START" -> "Start a Realm War between the two realms? Realm Passage closes and a civil truce starts in both."
+            "END_NOW" -> "End the war now? Every invader goes home, the winner gets its banner and rewards are mailed."
+            else -> "Call the war off? Every invader goes home and nobody gets rewards."
+        }
+        AlertDialog(onDismissRequest = { confirm = null }, title = { Text("Are you sure?") }, text = { Text(text) },
+            confirmButton = { TextButton(onClick = { confirm = null; run(action) }, modifier = Modifier.testTag("rw_confirm")) { Text("Do it") } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } })
+    }
+}

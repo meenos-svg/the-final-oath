@@ -913,6 +913,23 @@ class CrownfallViewModel(
         }
     }
 
+    /** Part 173: Realm War: cross a Rift Gate into the enemy realm, or come home. */
+    fun warTeleport(slot: Int) {
+        runAction {
+            empireRepository.warTeleport(slot)
+                .onSuccess { e -> _viewedRealmId.value = null; empireRepository.setViewedRealm(null); postMessage("You crossed the rift. Your castle stands at X:${e.coordX} Y:${e.coordY} in the enemy realm.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't cross the rift.") }
+        }
+    }
+
+    fun warReturnHome() {
+        runAction {
+            empireRepository.warReturnHome()
+                .onSuccess { e -> _viewedRealmId.value = null; empireRepository.setViewedRealm(null); postMessage("Home again at X:${e.coordX} Y:${e.coordY}, with a 1-hour shield.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't return home.") }
+        }
+    }
+
     /** Part 171: the district picker for new and migrating lords. */
     fun chooseDistrict(slot: Int, name: String, keep: Boolean) {
         runAction {

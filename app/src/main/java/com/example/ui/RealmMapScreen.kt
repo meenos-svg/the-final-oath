@@ -281,6 +281,9 @@ fun RealmMapScreen(
     onSelectRealm: (String) -> Unit = {},
     onMigrateRealm: (realmId: String, realmName: String, useItem: Boolean, acceptForfeit: Boolean) -> Unit = { _, _, _, _ -> },
     allianceMembers: List<com.example.data.AllianceMemberInfo> = emptyList(),
+    /** part 173: cross a Rift Gate (district slot 1-4) / come home */
+    onWarCross: (Int) -> Unit = {},
+    onWarReturn: () -> Unit = {},
     teleportInvites: List<com.example.data.TeleportInvite> = emptyList(),
     onLoadTeleportInvites: () -> Unit = {},
     onSendTeleportInvite: (com.example.data.AllianceMemberInfo, Long, Long) -> Unit = { _, _, _ -> },
@@ -428,6 +431,16 @@ fun RealmMapScreen(
         }
     }
     var districtPanelSlot by remember { mutableStateOf<Int?>(null) }
+    // part 173: the Realm War (refreshed every 30 s)
+    val realmWarRepo = remember { com.example.data.RealmWarRepository() }
+    var realmWarReload by remember { mutableStateOf(0) }
+    val realmWar by produceState<com.example.data.RealmWarStatus?>(null, empire.homeRealmId, realmWarReload) {
+        while (true) {
+            realmWarRepo.status().onSuccess { value = it }
+            kotlinx.coroutines.delay(30_000L)
+        }
+    }
+    var realmWarOpen by remember { mutableStateOf(false) }
     val warScope = androidx.compose.runtime.rememberCoroutineScope()
     val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id, spawnsHere, wyrmHere?.id, realmLayout) {
         realmLayout.gates.map { MapTarget.DistrictSite(it, null) } +
@@ -562,7 +575,10 @@ fun RealmMapScreen(
             val c = cityColor(k.ownerUid, k.allianceId)
             val tag = if (k.allianceTag.isNotBlank()) "[${k.allianceTag}] " else ""
             val tier = when { k.keepLevel >= 13 -> 3; k.keepLevel >= 6 -> 2; else -> 1 }
-            EntityVisual(c, if (mine) CrownGold else c.shade(0.85f), tag + k.lordName.ifBlank { "Lord" } + if (k.isBot) " (AI)" else "",
+            val invader = k.warFromRealm.isNotBlank()   // part 173
+            EntityVisual(c, if (mine) CrownGold else if (invader) Color(0xFFE0302A) else c.shade(0.85f),
+                (if (invader) "INVADER · ${realms.firstOrNull { it.id == k.warFromRealm }?.name ?: "another realm"} · " else "") +
+                    tag + k.lordName.ifBlank { "Lord" } + if (k.isBot) " (AI)" else "",
                 level = k.keepLevel.toInt(), pin = PinGlyph.CITY, n1 = tier,
                 flags = (if (mine) EntityVisual.MINE else 0) or (if (ally) EntityVisual.ALLY else 0) or
                     (if (k.shieldUntilEpochMs > nowEpochMs) EntityVisual.SHIELD else 0),
@@ -570,7 +586,7 @@ fun RealmMapScreen(
                 sprite = com.example.data.Decor.castleSprite(k.castleSkin) ?: "castle$tier",
                 spriteW = if (com.example.data.Decor.castleSprite(k.castleSkin) != null) 380f else 300f * (1f + 0.12f * (tier - 1)),
                 anchorY = 0.72f, wings = com.example.data.Decor.wingsSprite(k.wings),
-                aura = com.example.data.Decor.skinAura(k.castleSkin)?.let { Color(it) })
+                aura = if (invader) Color(0xFFB0102A) else com.example.data.Decor.skinAura(k.castleSkin)?.let { Color(it) })
         }
         is MapTarget.StrongholdSite -> {
             val sh = t.stronghold; val ours = sh.allianceId == empire.allianceId && empire.allianceId.isNotBlank()
@@ -984,6 +1000,7 @@ fun RealmMapScreen(
                 MapToolButton("🗺", "World", "map_overview") { overviewOpen = true }
                 MapToolButton("🔎", "Search", "map_search") { searchOpen = true }
                 if (realms.size > 1) MapToolButton("🌍", "Realms", "map_realms") { realmsOpen = true }
+                if (realmWar != null) MapToolButton("⚔", "War", "map_realm_war") { realmWarOpen = true }   // part 173
             }
             // part 171: my alliance's sieges
             DistrictWarBanner(warStatus, nowEpochMs, onClick = { districtPanelSlot = warStatus.mySlot.takeIf { it > 0 } ?: 1 },
@@ -1307,6 +1324,14 @@ fun RealmMapScreen(
         DistrictPanelSheet(realmId = shownRealmId.ifBlank { "realm-1" }, slot = slot, status = warStatus, phoneNowMs = nowEpochMs,
             myAllianceTag = empire.allianceTag.ifBlank { alliance?.tag.orEmpty() }, amLeader = empire.allianceRole == "LEADER",
             members = allianceMembers, onJump = { x, y -> centerOn(x, y); districtPanelSlot = null }, onDismiss = { districtPanelSlot = null })
+    }
+
+    // part 173: the Realm War screen
+    if (realmWarOpen) realmWar?.let { w ->
+        RealmWarSheet(w, nowEpochMs, empire.keepLevel,
+            onCross = { slot -> onWarCross(slot); realmWarOpen = false; warScope.launch { kotlinx.coroutines.delay(1500); realmWarReload++ } },
+            onReturnHome = { onWarReturn(); realmWarOpen = false; warScope.launch { kotlinx.coroutines.delay(1500); realmWarReload++ } },
+            onDismiss = { realmWarOpen = false })
     }
 
     // part 154: sounding a rally first asks for the muster timer (5 / 10 / 30 / 60 minutes)

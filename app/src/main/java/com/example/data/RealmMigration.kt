@@ -44,7 +44,9 @@ data class RealmInfo(
     val king: String?,
     val kingTag: String?,
     val topLords: List<RealmLord>,
-    val topAlliances: List<RealmAlliance>
+    val topAlliances: List<RealmAlliance>,
+    /** part 173: "Won the Realm War against …" for 4 weeks */
+    val warBanner: String? = null
 ) {
     /** "Realm #2 — Aether Reach". */
     val displayName get() = "Realm #$number — $name"
@@ -92,6 +94,7 @@ object RealmMigrations {
             status = RealmStatus.of(o["status"].str()), population = o["population"].num().toInt(),
             maxPopulation = o["max_population"].numOrNull()?.toInt(), powerCap = o["power_cap"].numOrNull()?.toLong(),
             home = o["home"].bool(), king = o["king"].str().ifBlank { null }, kingTag = o["king_tag"].str().ifBlank { null },
+            warBanner = o["war_banner"].str().ifBlank { null },
             topLords = (o["top_lords"] as? JsonArray).orEmpty().mapNotNull { l ->
                 (l as? JsonObject)?.let { RealmLord(it["name"].str(), it["tag"].str().ifBlank { null }, it["power"].num().toLong(), it["castle"].num().toInt()) }
             },
