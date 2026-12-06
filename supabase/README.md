@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `163` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `163` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `164` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `164` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -159,3 +159,4 @@ throwaway project, never on the live game.
 | 161 | Bots step 2: each bot has a time zone (`bot_tz`) and sleeps around 3 am local (10·9·8·7·6 h by strength); awake, it plays 3 sessions a day (turns 4–10 min apart, then a long break) via `cf_bot_schedule`; a turn landing in its sleep waits until it wakes; `admin_bot_settings` reports bots awake per realm |
 | 162 | Bots step 3: personalities (loyalty, ambition, temper) and mood; mood falls when raided without help, after losses, in tiny alliances or under an absent leader, and rises with reinforcements and wins; unhappy bots grumble in alliance chat (≤1 per 6 h), leave (`cf_bot_leave`), and find a new home (`cf_bot_find_home`: open or bot alliances directly, closed human alliances by application; human alliances only if `alliances.accept_bots`, never more bots than humans there; not back to one left in the last 3 days); `set_alliance_accept_bots`; admin `bot_social`, `bot_drama` (1–3), `bot_chat` |
 | 163 | Bots step 4: teamwork and memory. `cf_bot_assist` each turn (chance 20–85% by strength): help all allies, reinforce an ally raided in the last 2 h (≤ 60 squares), recall reinforcements after 6 quiet hours, join a gathering alliance rally (strength 2+, 40% of the army), defend an alliance landmark hit in the last hour; `bot_sightings` remembers rival lords seen marching within 50 squares (strength 3+, forgotten after 6–48 h) and raids prefer a lord just seen marching out; `cf_bot_as` runs player actions as the bot |
+| 164 | Admin panel fix: `admin_migration_settings` and `admin_bot_settings` are VOLATILE (they lock the caller's row via `cf_admin_me`, which a read-only STABLE call can't) |

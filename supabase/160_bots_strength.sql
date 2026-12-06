@@ -313,7 +313,7 @@ BEGIN
 END $$;
 
 CREATE OR REPLACE FUNCTION admin_bot_settings() RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
 DECLARE me players := cf_admin_me();
 BEGIN
   RETURN jsonb_build_object('strength', cf_cfg('bot_strength', 3),
