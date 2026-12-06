@@ -1510,9 +1510,14 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 ## Battle balance (SQL 174)
 1. Attack a castle with siege in the army: the battle report shows siege damage to the defenders' troops (before, siege only broke traps while any were left).
 2. Mages vs siege: mages now deal more damage to siege (x1.3) and siege no longer deals extra damage to mages. The counter guide in the app says the same.
-3. Archers last longer in a fight (+15% HP).
+3. Archers last longer in a fight (+15% HP; replaced by 176).
 4. Everyone got the mail "Battle update: siege, mages and archers".
 
 ## Battle fix (SQL 175)
 1. Battle report of a 50k-troop fight: "thresh" is 500 (1% of the army), not 250.
 2. Small fights (under 25k troops) are unchanged.
+
+## Archer scaling (SQL 176)
+1. T4 archers (Marksmen) vs the same number of T4 cavalry in the open: archers now win (before, they lost).
+2. A pure T1 archer army lasts longer and hits a little harder than before.
+3. Everyone got the mail "Battle update: archers".

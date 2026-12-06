@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `175` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `175` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `176` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `176` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -171,3 +171,4 @@ throwaway project, never on the live game.
 | 173 | Realm Wars (Districts Step 4): `realm_wars` (PREP → INVASION → ENDED), `realm_war_scores`, `realm_war_invaders`. `war_teleport(slot)` moves a Castle-N+ lord's castle into an enemy district (home realm, spot and district remembered; `players.war_from_realm` marks invaders), `war_return_home`. Points from `battle_logs` (kills both ways, enemy-realm gathering /1000) and +50/min per enemy Keep / Grand Fortress, +200/min for the enemy Throne. Invaders go home when their walls fall or the war ends (1 h shield, mail; RETURNING retried by the tick). Migration lock, civil truce (`cf_war_target`), Coalition chat channel, reward mail gifts, winner banner in `realm_directory`. `realm_war_status`, `admin_realm_war`, `admin_realm_war_info` |
 | 174 | Battle balance (from the 4,096-battle test): siege at a castle fires at traps and troops at full strength; mages counter siege (x1.3) and siege no longer counters mages; light splash (siege +15% on the front line, mages +10% on the back line); archers +15% HP. Patches `cf_battle_sim` and `cf_bq_counter` in place |
 | 175 | Fix for 174: the archer HP line had swallowed the troop-total line, so the 1% break threshold for big armies (over 25k troops) fell back to 250. Puts the line break back. Safe to rerun |
+| 176 | Archers scale with tier: +30/40/50/60% HP and +10/20/30/40% attack at T1–T4 (replaces 174's flat +15% HP). Needs 175. Safe to rerun |
