@@ -34,7 +34,7 @@ class ChatCoordsTest {
     @Test fun colonAndBracketFormsAndBounds() {
         assertEquals(142L to 88L, ChatCoords.find("go 142:88 now").single().let { it.x to it.y })
         assertEquals(142L to 88L, ChatCoords.find("at [142, 88]").single().let { it.x to it.y })
-        assertTrue(ChatCoords.find("(400, 20)").isEmpty())      // off the 300-square realm
+        assertTrue(ChatCoords.find("(950, 20)").isEmpty())      // off the 900-square realm (part 169)
         assertTrue(ChatCoords.find("ratio 1:2:3").isEmpty())
     }
 

@@ -15,12 +15,19 @@ data class HuntingState(val chests: Long = 0L)
 class SpawnRepository {
     private val client get() = SupabaseProvider.client
 
-    /** Only what changed since the last check (part 84); the whole realm the first time or after an hour away. */
-    fun observeSpawns(realmId: String): Flow<List<WorldSpawn>> = pollingFlowOf(TAG, 20_000L) {
+    /**
+     * Only what changed since the last check (part 84); everything the first time or after an hour away.
+     * Part 169: with a map [center] (squares), only the box around it (MapView.RADIUS) plus every rally boss.
+     */
+    fun observeSpawns(realmId: String, center: Pair<Int, Int>? = null): Flow<List<WorldSpawn>> = pollingFlowOf(TAG, 20_000L) {
         var since: String? = null
         val cache = LinkedHashMap<String, WorldSpawn>()
+        val box = center?.let { MapView.bounds(it) }
         suspend {
-            val o = client.postgrest.rpc("map_spawns_since", buildJsonObject {
+            val o = if (box != null) client.postgrest.rpc("map_spawns_box", buildJsonObject {
+                put("p_realm", realmId); put("p_since", since)
+                put("p_x0", box[0].toInt()); put("p_x1", box[1].toInt()); put("p_y0", box[2].toInt()); put("p_y1", box[3].toInt())
+            }).decodeAs<JsonObject>() else client.postgrest.rpc("map_spawns_since", buildJsonObject {
                 put("p_realm", realmId); since?.let { put("p_since", it) }
             }).decodeAs<JsonObject>()
             if ((o["full"] as? JsonPrimitive)?.content == "true") cache.clear()

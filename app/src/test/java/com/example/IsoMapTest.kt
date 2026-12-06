@@ -83,7 +83,7 @@ class IsoMapTest {
     @Test fun `flat occupancy blocks overlap, water and the clearance ring`() {
         val g = RealmTiles.fromTerrain(null)
         assertEquals(ISO_MAP_CONFIG.TILE_COUNT, g.occupancy.size)
-        assertEquals(10 * 300 + 7, ISO_MAP_CONFIG.tileIndex(7, 10))
+        assertEquals(10 * 900 + 7, ISO_MAP_CONFIG.tileIndex(7, 10))
         assertTrue(g.place(0, 100, 100, 3))
         assertEquals(0, g.entityAt(102, 102)); assertEquals(0, g.entityAt(100, 101))
         assertFalse(g.place(1, 101, 102, 2))                 // overlaps the boss
@@ -195,7 +195,7 @@ class IsoMapTest {
         // same realm, same scenery
         assertEquals(d.count, RealmDecals.place(g).count)
         // back to front
-        for (k in 1 until d.count) assertTrue(d.depth(d.drawOrder[k - 1]) <= d.depth(d.drawOrder[k]))
+        for (k in 1 until d.count) assertTrue(kotlin.math.floor(d.depth(d.drawOrder[k - 1])) <= kotlin.math.floor(d.depth(d.drawOrder[k])))   // back to front by depth row (part 169)
     }
 
     @Test fun `the citadel is a 9x9 centrepiece and taps anywhere on it pick it`() {
@@ -212,15 +212,43 @@ class IsoMapTest {
 
     @Test fun `the black soil marsh rings the citadel and its turrets`() {
         val g = RealmTiles.withBlackSoil(RealmTiles.fromTerrain(null))
-        assertEquals(ISO_MAP_CONFIG.T_MARSH, g.terrainAt(151, 151))
-        assertEquals(ISO_MAP_CONFIG.T_MARSH, g.terrainAt(137, 165))
-        assertEquals(ISO_MAP_CONFIG.T_GRASS, g.terrainAt(136, 151)); assertEquals(ISO_MAP_CONFIG.T_GRASS, g.terrainAt(151, 166))
-        assertFalse(g.isBlocked(151, 151))                               // a marsh, not a wall: armies cross it
-        for ((x, y) in listOf(145 to 145, 157 to 157, 145 to 157, 157 to 145)) assertTrue(BlackSoil.containsSquare(x, y))   // turrets inside
-        assertTrue(BlackSoil.contains(137 * 14.0, 165 * 14.0 + 13)); assertFalse(BlackSoil.contains(136 * 14.0 + 13, 151 * 14.0))
+        // part 169: the throne complex sits at the centre of the 900 x 900 realm (+300 squares)
+        assertEquals(ISO_MAP_CONFIG.T_MARSH, g.terrainAt(451, 451))
+        assertEquals(ISO_MAP_CONFIG.T_MARSH, g.terrainAt(437, 465))
+        assertEquals(ISO_MAP_CONFIG.T_GRASS, g.terrainAt(436, 451)); assertEquals(ISO_MAP_CONFIG.T_GRASS, g.terrainAt(451, 466))
+        assertFalse(g.isBlocked(451, 451))                               // a marsh, not a wall: armies cross it
+        for ((x, y) in listOf(445 to 445, 457 to 457, 445 to 457, 457 to 445)) assertTrue(BlackSoil.containsSquare(x, y))   // turrets inside
+        assertTrue(BlackSoil.contains(437 * 14.0, 465 * 14.0 + 13)); assertFalse(BlackSoil.contains(436 * 14.0 + 13, 451 * 14.0))
         // only rocks and logs grow there
         val d = RealmDecals.place(g)
         (0 until d.count).filter { BlackSoil.containsSquare(d.gx[it].toInt(), d.gy[it].toInt()) }
             .forEach { assertTrue(d.sprite[it] == 17 || d.sprite[it] == 19) }
+    }
+
+    @Test fun `the 300-square terrain is read at a third of the 900-square scale`() {
+        val old = ByteArray(300 * 300)
+        old[10 * 300 + 20] = ISO_MAP_CONFIG.T_WATER.toByte()
+        val g = RealmTiles.fromTerrain(old)
+        assertEquals(ISO_MAP_CONFIG.TILE_COUNT, g.terrain.size)
+        for (y in 30..32) for (x in 60..62) assertTrue(g.isBlocked(x, y))   // old square (20, 10) = new squares 60-62 x 30-32
+        assertFalse(g.isBlocked(63, 30)); assertFalse(g.isBlocked(60, 33))
+    }
+
+    @Test fun `decal rows index the draw order and find the x-range by binary search`() {
+        val t = ByteArray(ISO_MAP_CONFIG.TILE_COUNT)
+        for (y in 0 until 120) for (x in 0 until 120) t[ISO_MAP_CONFIG.tileIndex(x, y)] =
+            (if (x in 30..60 && y in 30..60) ISO_MAP_CONFIG.T_FOREST else ISO_MAP_CONFIG.T_GRASS).toByte()
+        val d = RealmDecals.place(RealmTiles.fromTerrain(t))
+        assertTrue(d.count > 50)
+        for (row in 0 until d.rows) for (k in d.rowStart[row] until d.rowStart[row + 1]) {
+            val i = d.drawOrder[k]
+            assertEquals(row, kotlin.math.floor(d.gx[i] + d.gy[i]).toInt())
+            if (k > d.rowStart[row]) assertTrue(d.gx[d.drawOrder[k - 1]] <= d.gx[i])
+        }
+        val row = (0 until d.rows).first { d.rowStart[it + 1] - d.rowStart[it] >= 3 }
+        val mid = d.gx[d.drawOrder[d.rowStart[row] + 1]]
+        val k = d.firstAtOrRight(row, mid)
+        assertTrue(d.gx[d.drawOrder[k]] >= mid)
+        if (k > d.rowStart[row]) assertTrue(d.gx[d.drawOrder[k - 1]] < mid)
     }
 }

@@ -1447,3 +1447,12 @@ Most need a second Google account (a friend or a second phone).
 3. A castle rally while your shield is up: you're skipped, unless "Join castle rallies even if it drops my shield" is ticked.
 4. A full rally, a rally with no room left, or a boss rally without stamina: skipped quietly.
 5. Turn it off: new rallies leave you alone.
+
+## The 900 x 900 realm (SQL 169, app + SQL)
+1. Open the realm map: your castle and alliance are where they were relative to each other; the Citadel is in the middle (X:451 Y:451) with its turrets and the Black Soil around it.
+2. Zoom all the way out: the whole realm shows (low-detail ground), no stutter or out-of-memory on a mid-range phone.
+3. Pan far across the map: monsters and resource tiles appear around where you look within a few seconds; rally bosses show everywhere (also in the realm overview).
+4. Send a march: the ETA matches the arrival time; a trip to a monster 30 squares away takes about as long as a 10-square trip used to x 1.5.
+5. Precise teleport: squares 18-881 work; the edge and water are refused. Chat coordinates up to 899 are tappable.
+6. Strongholds, banners and expeditions can be placed across the whole map; zone teleport passes still need Castle 10 / 16 / 22.
+7. Everyone got the mail "The realm has grown" with their new X / Y.

@@ -132,7 +132,7 @@ object ChatCoords {
     )
 
     /** Coordinates written in [text], in order, never overlapping. */
-    /** Only spots on the realm (0..299) count; other numbers stay plain text. */
+    /** Only spots on the realm (0..899) count; other numbers stay plain text. */
     fun find(text: String, max: Long = REALM_SQUARES - 1): List<CoordMention> {
         val out = ArrayList<CoordMention>()
         PATTERNS.forEach { re ->

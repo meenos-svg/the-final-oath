@@ -54,8 +54,8 @@ object GroundBaker {
     const val CHUNK_H = CHUNK * ISO_MAP_CONFIG.TILE_HEIGHT
     /** Chunk bitmap px per world unit (48 px a tile). */
     const val CHUNK_PX = 0.375f
-    /** Whole-realm bitmap px per world unit (10 px a tile). */
-    const val FAR_PX = 10f / ISO_MAP_CONFIG.TILE_WIDTH
+    /** Whole-realm bitmap px per world unit (10/3 px a tile: 3000 x 1500 px for the 900 x 900 realm, part 169). */
+    const val FAR_PX = (10f / 3f) / ISO_MAP_CONFIG.TILE_WIDTH
     const val CHUNKS = ISO_MAP_CONFIG.GRID_SIZE / CHUNK
 
     private fun texOf(t: Int): Int = when (t) {
@@ -147,7 +147,7 @@ object GroundBaker {
         return Bitmap.createBitmap(px, w, h, Bitmap.Config.RGB_565).asImageBitmap()
     }
 
-    /** The whole realm, 10 px a tile, with its mountains and woods painted in (far zoom). */
+    /** The whole realm, 10/3 px a tile, with its mountains and woods painted in (far zoom). */
     fun bakeFar(tiles: RealmTiles, tex: GroundTextures, decals: DecalSet?, decalArt: Map<Int, Bitmap>): ImageBitmap {
         val n = ISO_MAP_CONFIG.GRID_SIZE
         val w = (n * ISO_MAP_CONFIG.TILE_WIDTH * FAR_PX).toInt(); val h = (n * ISO_MAP_CONFIG.TILE_HEIGHT * FAR_PX).toInt()
@@ -162,6 +162,7 @@ object GroundBaker {
             for (i in decals.drawOrder) {
                 val art = decalArt[decals.sprite[i]] ?: continue
                 if (decals.sprite[i] >= 12) continue                // little plants don't show this far out
+                if (decals.sprite[i] >= 4 && i % 3 != 0) continue    // part 169: a third of the trees is plenty at 3 px a tile
                 val dw = decals.width[i] * FAR_PX; val dh = dw * art.height / art.width
                 val x = (IsoMath.worldX(decals.gx[i], decals.gy[i]) + n * ISO_MAP_CONFIG.HALF_W) * FAR_PX
                 val y = IsoMath.worldY(decals.gx[i], decals.gy[i]) * FAR_PX

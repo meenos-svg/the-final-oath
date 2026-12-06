@@ -6,8 +6,8 @@ import com.example.data.ISO_MAP_CONFIG.tileIndex
 import kotlin.random.Random
 
 /**
- * The realm map's per-tile state in flat primitive arrays (part 100): 300 x 300 = 90,000 cells, index = gy * 300 + gx.
- *  - [terrain]: terrain code per tile (assets/realms/<realm>/terrain.bin); 8 and up blocks spawning and building.
+ * The realm map's per-tile state in flat primitive arrays (part 100): 900 x 900 = 810,000 cells (part 169), index = gy * 900 + gx.
+ *  - [terrain]: terrain code per tile (assets/realms/<realm>/terrain.bin, 300 x 300 read at a third of the scale); 8 and up blocks.
  *  - [occupancy]: the entity index standing on each tile, or -1. Every tile of an N x N footprint points at its
  *    entity, so a tap on any covered tile finds the castle or boss.
  *  - [territory]: the alliance slot owning each tile, or -1.
@@ -47,10 +47,16 @@ class RealmTiles(val terrain: ByteArray = ByteArray(TILE_COUNT)) {
     }
 
     fun clearOccupancy() = occupancy.fill(-1)
-    fun clearTerritory() = territory.fill(-1)
+    /** Part 169: the box that holds every claimed tile, so territory paths scan it and not all 810,000 tiles. */
+    var claimX0 = Int.MAX_VALUE; var claimY0 = Int.MAX_VALUE; var claimX1 = -1; var claimY1 = -1
+    fun clearTerritory() {
+        territory.fill(-1); claimX0 = Int.MAX_VALUE; claimY0 = Int.MAX_VALUE; claimX1 = -1; claimY1 = -1
+    }
 
     /** Claims a (2r+1)-square around (cx, cy) for [slot]; tiles someone else already owns stay theirs. */
     fun claim(slot: Int, cx: Int, cy: Int, r: Int) {
+        claimX0 = minOf(claimX0, (cx - r).coerceAtLeast(0)); claimY0 = minOf(claimY0, (cy - r).coerceAtLeast(0))
+        claimX1 = maxOf(claimX1, (cx + r).coerceAtMost(GRID_SIZE - 1)); claimY1 = maxOf(claimY1, (cy + r).coerceAtMost(GRID_SIZE - 1))
         for (y in (cy - r).coerceAtLeast(0)..(cy + r).coerceAtMost(GRID_SIZE - 1))
             for (x in (cx - r).coerceAtLeast(0)..(cx + r).coerceAtMost(GRID_SIZE - 1)) {
                 val i = tileIndex(x, y); if (territory[i] < 0) territory[i] = slot
@@ -85,9 +91,19 @@ class RealmTiles(val terrain: ByteArray = ByteArray(TILE_COUNT)) {
 
         fun fromTerrain(bytes: ByteArray?): RealmTiles {
             if (bytes != null && bytes.size == TILE_COUNT) return RealmTiles(bytes)
+            // part 169: the realm grew from 300 x 300 to 900 x 900 squares; the baked 300 x 300 terrain is read at a
+            // third of the scale, exactly like the server reads its land masks (square s of old = squares 3s..3s+2)
+            if (bytes != null && bytes.size * 9 == TILE_COUNT) {
+                val old = GRID_SIZE / 3; val t = ByteArray(TILE_COUNT)
+                for (y in 0 until GRID_SIZE) {
+                    val row = (y / 3) * old
+                    for (x in 0 until GRID_SIZE) t[y * GRID_SIZE + x] = bytes[row + x / 3]
+                }
+                return RealmTiles(t)
+            }
             val t = ByteArray(TILE_COUNT)
             for (y in 0 until GRID_SIZE) for (x in 0 until GRID_SIZE) {
-                val edge = x < 6 || y < 6 || x >= GRID_SIZE - 6 || y >= GRID_SIZE - 6
+                val edge = x < 18 || y < 18 || x >= GRID_SIZE - 18 || y >= GRID_SIZE - 18
                 t[tileIndex(x, y)] = (if (edge) ISO_MAP_CONFIG.T_WATER else ISO_MAP_CONFIG.T_GRASS).toByte()
             }
             return RealmTiles(t)
@@ -224,9 +240,28 @@ object RealmDemoSeeder {
  */
 class DecalSet(val gx: FloatArray, val gy: FloatArray, val sprite: IntArray, val width: FloatArray) {
     val count: Int get() = sprite.size
-    /** Back-to-front by ground point. */
-    val drawOrder: IntArray = (0 until sprite.size).sortedBy { gx[it] + gy[it] }.toIntArray()
+    /** Back-to-front: by whole depth row (floor(gx + gy)), then left to right inside a row. */
+    val drawOrder: IntArray = (0 until sprite.size).sortedWith(
+        compareBy<Int>({ kotlin.math.floor(gx[it] + gy[it]).toInt() }, { gx[it] })).toIntArray()
     fun depth(i: Int): Float = gx[i] + gy[i]
+    /**
+     * Part 169: [rowStart] (d) = the first [drawOrder] position of depth row d (rows 0 .. 2 x GRID_SIZE), so a frame
+     * walks only the rows and the x-range on screen, not every decal of the 900 x 900 realm.
+     */
+    val rows: Int = 2 * ISO_MAP_CONFIG.GRID_SIZE + 2
+    val rowStart: IntArray = IntArray(rows + 1).also { rs ->
+        var k = 0
+        for (d in 0..rows) {
+            while (k < drawOrder.size && kotlin.math.floor(depth(drawOrder[k])).toInt() < d) k++
+            rs[d] = k
+        }
+    }
+    /** First position in row [d] whose gx is at least [x] (binary search; rows are sorted by gx). */
+    fun firstAtOrRight(d: Int, x: Float): Int {
+        var lo = rowStart[d]; var hi = rowStart[d + 1]
+        while (lo < hi) { val m = (lo + hi) ushr 1; if (gx[drawOrder[m]] < x) lo = m + 1 else hi = m }
+        return lo
+    }
 }
 
 object RealmDecals {

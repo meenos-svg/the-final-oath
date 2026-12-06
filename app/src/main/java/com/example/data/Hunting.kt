@@ -42,15 +42,15 @@ data class WorldSpawn(
     val targetType: String get() = when (kind) { "MONSTER" -> "MONSTER"; "BOSS" -> "BOSS"; else -> "RTILE" }
 }
 
-/** The 1800 x 1800 grid laid over the 4200-unit realm map (1 tile = 7/3 units), centre (900, 900). Part 96: was 600. */
+/** The 5400 x 5400 grid laid over the 12,600-unit realm map (1 tile = 7/3 units), centre (2700, 2700). Part 169: was 1800. */
 object RealmGrid {
-    const val SIZE = 1800
+    const val SIZE = 5400   // part 169
     fun tileOf(units: Long): Long = Math.round(units * 3 / 7.0)
     fun unitsOf(tile: Long): Long = Math.round(tile * 7 / 3.0)
-    /** Zone 4 Sovereign Center (0-120), 3 Royal Inner Ring (120-330), 2 Heartland Plains (330-600), 1 Outer Borderlands. */
+    /** Zone 4 Sovereign Center (0-360), 3 Royal Inner Ring (360-990), 2 Heartland Plains (990-1800), 1 Outer Borderlands. */
     fun zone(gx: Long, gy: Long): Int {
-        val d = kotlin.math.hypot((gx - 900).toDouble(), (gy - 900).toDouble())
-        return when { d < 120 -> 4; d < 330 -> 3; d <= 600 -> 2; else -> 1 }
+        val d = kotlin.math.hypot((gx - 2700).toDouble(), (gy - 2700).toDouble())
+        return when { d < 360 -> 4; d < 990 -> 3; d <= 1800 -> 2; else -> 1 }
     }
     fun zoneName(z: Int) = when (z) { 4 -> "Sovereign Center"; 3 -> "Royal Inner Ring"; 2 -> "Heartland Plains"; else -> "Outer Borderlands" }
 }

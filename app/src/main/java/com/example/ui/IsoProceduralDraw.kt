@@ -219,8 +219,8 @@ class TerritoryPaths(val fill: Array<Path>, val edges: Array<Path>)
 fun buildTerritoryPaths(grid: RealmTiles, slots: Int): TerritoryPaths {
     val fill = Array(slots) { Path() }; val edges = Array(slots) { Path() }
     if (slots == 0) return TerritoryPaths(fill, edges)
-    val n = ISO_MAP_CONFIG.GRID_SIZE
-    for (gy in 0 until n) for (gx in 0 until n) {
+    if (grid.claimX1 < 0) return TerritoryPaths(fill, edges)
+    for (gy in grid.claimY0..grid.claimY1) for (gx in grid.claimX0..grid.claimX1) {   // part 169: only the claimed box
         val o = grid.territory[ISO_MAP_CONFIG.tileIndex(gx, gy)]
         if (o < 0 || o >= slots) continue
         // centre of the tile
@@ -292,7 +292,7 @@ fun DrawScope.drawIsoTerrainRelief(painter: IsoPainter, grid: RealmTiles, x0: In
  * The whole realm's ground as one bitmap for far zoom (8 x 4 px per tile, 2400 x 1200), filled pixel by pixel from the
  * terrain array: tiles keep their exact diamonds and a faint edge. Built once per realm off the main thread.
  */
-fun bakeGroundBitmap(grid: RealmTiles, pxPerTile: Int = 8): ImageBitmap {
+fun bakeGroundBitmap(grid: RealmTiles, pxPerTile: Int = 3): ImageBitmap {   // part 169: 2700 x 1350 for 900 x 900
     val n = ISO_MAP_CONFIG.GRID_SIZE
     val w = n * pxPerTile; val h = n * pxPerTile / 2
     val unit = ISO_MAP_CONFIG.TILE_WIDTH / pxPerTile                 // world units per bitmap px

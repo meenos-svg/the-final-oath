@@ -8,10 +8,10 @@ import java.time.OffsetDateTime
 const val SERVER_MAP_SCALE = 14
 
 /** Map squares across a realm (part 96: was 100). */
-const val REALM_SQUARES = 300L
+const val REALM_SQUARES = 900L
 
 /** The realm's centre square, home of the Sovereign Citadel. */
-const val REALM_CENTER = 150L
+const val REALM_CENTER = 450L
 
 /** One row of the Supabase `players` table. */
 @Serializable

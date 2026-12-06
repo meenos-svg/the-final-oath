@@ -12,7 +12,7 @@ object ISO_MAP_CONFIG {
     const val TILE_HEIGHT = 64f
     const val HALF_W = TILE_WIDTH / 2f
     const val HALF_H = TILE_HEIGHT / 2f
-    const val GRID_SIZE = 300
+    const val GRID_SIZE = 900   // part 169: was 300
     const val TILE_COUNT = GRID_SIZE * GRID_SIZE
 
     /** Flat index of tile (gx, gy) in every per-tile array. */
