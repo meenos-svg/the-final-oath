@@ -53,6 +53,7 @@ ALTER TABLE realms ADD COLUMN IF NOT EXISTS migration_power_cap bigint;  -- NULL
 DO $$ BEGIN
   ALTER TABLE realms ADD CONSTRAINT realms_status_ck CHECK (status IN ('OPEN', 'PROTECTED_NEW_REALM', 'FULL', 'MAINTENANCE'));
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+UPDATE realms SET status = 'MAINTENANCE' WHERE id LIKE 'stress-%';   -- load-test realms: nobody moves in
 
 CREATE OR REPLACE FUNCTION admin_set_realm(p_realm text, p_status text, p_max_population int, p_power_cap bigint) RETURNS text
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
@@ -221,6 +222,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
                       FROM (SELECT a.name, a.tag, sum(p.power) pw, count(*) n FROM alliances a JOIN players p ON p.alliance_id = a.id
                              WHERE a.realm_id = r.id GROUP BY a.id ORDER BY sum(p.power) DESC LIMIT 3) s)
     ) x FROM realms r
+    WHERE r.id NOT LIKE 'stress-%' OR EXISTS (SELECT 1 FROM admins WHERE player_id = auth.uid())   -- test realms: admins only
   ) q
 $$;
 
