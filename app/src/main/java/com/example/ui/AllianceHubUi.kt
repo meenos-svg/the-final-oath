@@ -359,6 +359,7 @@ fun AllianceSettingsDialog(
                 }
                 Text(if (open) "Anyone strong enough can join straight away." else "Lords send a request; R4/R5 approve it.",
                     style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
+                if (overview.id.isNotBlank()) AcceptBotsRow(overview.id)   // part 162
                 OutlinedTextField(
                     value = minPowerText,
                     onValueChange = { t -> minPowerText = t.filter { it.isDigit() }.take(13) },

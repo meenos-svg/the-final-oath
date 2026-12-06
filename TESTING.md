@@ -1399,3 +1399,10 @@ Most need a second Google account (a friend or a second phone).
 3. Lower the count: the weakest bots that are at home disappear; a bot leader hands the alliance to another member (or the empty alliance closes).
 4. Level 1 bots act rarely and misjudge targets often (they sometimes lose); level 5 bots act about every 25 minutes and rarely misjudge.
 5. Hermit bots never raid or fight for landmarks; they only gather.
+
+## Bots with personalities: moods, grumbles, alliance hopping (SQL 162, app + SQL)
+1. Alliance settings (R4/R5): "AI lords may join" checkbox, saved at once; turning it off posts a notice in alliance chat.
+2. With it on, alliance-free bots join an open human alliance (or ask to join a closed one; the request shows in Members). There are never more bots than humans (3 allowed at least).
+3. Raid a bot in an alliance repeatedly with nobody reinforcing it: it grumbles in its alliance chat (at most once every 6 h), and may leave ("I am out. Good luck."); its alliance gets "X has left the alliance."
+4. A bot never rejoins an alliance it left within 3 days; its unanswered request disappears after 24 h.
+5. Admin → Bots: Social On/Off, Chat On/Off, Drama Calm/Normal/Dramatic; realms show how many bots are in human alliances.

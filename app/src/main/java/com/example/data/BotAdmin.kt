@@ -13,7 +13,7 @@ import kotlinx.serialization.json.put
 
 /** Part 160: bot strength (1–5) and bot count per realm, set from the Admin panel. */
 data class BotRealm(val id: String, val name: String, val strength: Int?, val target: Int?, val bots: Int, val humans: Int)
-data class BotSettings(val strength: Int, val realms: List<BotRealm>)
+data class BotSettings(val strength: Int, val realms: List<BotRealm>, val social: Boolean = true, val drama: Int = 2, val chat: Boolean = true)
 
 object BotLevels {
     /** What each strength level means, for the admin panel. */
@@ -44,8 +44,23 @@ class BotAdminRepository {
         BotLevels.parse(client.postgrest.rpc("admin_bot_settings").decodeAs<JsonObject>())
     }
 
-    suspend fun setDefault(level: Int): Result<String> = supabaseResult {
-        client.postgrest.rpc("admin_set_config", buildJsonObject { put("p_key", "bot_strength"); put("p_value", level) }).decodeAs<String>()
+    suspend fun setDefault(level: Int): Result<String> = setConfig("bot_strength", level)
+
+    /** bot_strength 1–5, bot_social 0/1, bot_drama 1–3, bot_chat 0/1. */
+    suspend fun setConfig(key: String, value: Int): Result<String> = supabaseResult {
+        client.postgrest.rpc("admin_set_config", buildJsonObject { put("p_key", key); put("p_value", value) }).decodeAs<String>()
+    }
+
+    /** Alliance setting (part 162): may AI lords ask to join? R4/R5 only (the server checks). */
+    suspend fun setAcceptBots(on: Boolean): Result<Boolean> = supabaseResult {
+        client.postgrest.rpc("set_alliance_accept_bots", buildJsonObject { put("p_on", on) }).decodeAs<Boolean>()
+    }
+
+    suspend fun acceptBots(allianceId: String): Result<Boolean> = supabaseResult {
+        val rows = client.postgrest.from("alliances").select(io.github.jan.supabase.postgrest.query.Columns.list("accept_bots")) {
+            filter { eq("id", allianceId) }
+        }.decodeList<JsonObject>()
+        (rows.firstOrNull()?.get("accept_bots") as? JsonPrimitive)?.contentOrNull != "false"
     }
 
     suspend fun setRealm(id: String, strength: Int?, target: Int?): Result<String> = supabaseResult {

@@ -54,6 +54,32 @@ private fun LevelChips(selected: Int?, allowDefault: Boolean, tag: String, onPic
     }
 }
 
+@Composable
+private fun ToggleChip(label: String, on: Boolean, tag: String, onClick: () -> Unit) {
+    Text(label, color = if (on) Color.Black else CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(if (on) CrownGold else Color.Transparent)
+            .border(BorderStroke(1.dp, CrownGold), RoundedCornerShape(6.dp)).clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 3.dp).testTag(tag))
+}
+
+/** Alliance settings row (part 162): may AI lords join or ask to join? Saved at once (R4/R5). */
+@Composable
+fun AcceptBotsRow(allianceId: String) {
+    val repo = remember { BotAdminRepository() }
+    val scope = rememberCoroutineScope()
+    var on by remember(allianceId) { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(allianceId) { repo.acceptBots(allianceId).onSuccess { on = it } }
+    val cur = on ?: return
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()
+        .clickable { scope.launch { repo.setAcceptBots(!cur).onSuccess { on = it } } }.testTag("alliance_accept_bots")) {
+        androidx.compose.material3.Checkbox(cur, { v -> scope.launch { repo.setAcceptBots(v).onSuccess { on = it } } })
+        Column {
+            Text("AI lords may join", color = ParchmentIvory, fontSize = 13.sp)
+            Text("Bots (marked AI) can join or ask to join; never more bots than humans.", color = WeatheredAsh, fontSize = 11.sp)
+        }
+    }
+}
+
 /** Admin panel section (part 160): bot strength 1–5 for the game and per realm, and how many bots each realm has. */
 @Composable
 fun AdminBotsSection() {
@@ -73,6 +99,21 @@ fun AdminBotsSection() {
         Text("Strength for every realm", color = ParchmentIvory, fontSize = 12.sp)
         LevelChips(st.strength, allowDefault = false, tag = "bots_default") { v -> if (v != null) scope.launch { done(repo.setDefault(v)) } }
         Text(BotLevels.INFO.first { it.first == st.strength }.second, color = WeatheredAsh, fontSize = 11.sp)
+        // part 162: social life
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Social", color = ParchmentIvory, fontSize = 12.sp)
+            ToggleChip(if (st.social) "On" else "Off", st.social, "bots_social") { scope.launch { done(repo.setConfig("bot_social", if (st.social) 0 else 1)) } }
+            Text("Chat", color = ParchmentIvory, fontSize = 12.sp)
+            ToggleChip(if (st.chat) "On" else "Off", st.chat, "bots_chat") { scope.launch { done(repo.setConfig("bot_chat", if (st.chat) 0 else 1)) } }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Drama", color = ParchmentIvory, fontSize = 12.sp)
+            listOf(1 to "Calm", 2 to "Normal", 3 to "Dramatic").forEach { (v, l) ->
+                ToggleChip(l, st.drama == v, "bots_drama_$v") { scope.launch { done(repo.setConfig("bot_drama", v)) } }
+            }
+        }
+        Text("Bots have loyalty, ambition and temper. Unhappy bots grumble in alliance chat, leave, and join or ask to join other alliances (human ones too, if they accept AI lords; never more bots than humans there).",
+            color = WeatheredAsh, fontSize = 11.sp)
         Text("Bots only see what a player could: public power, guessed with the level's error. 2 in 10 new bots are hermits (farm only, never war).",
             color = WeatheredAsh, fontSize = 11.sp)
         st.realms.forEach { r ->
