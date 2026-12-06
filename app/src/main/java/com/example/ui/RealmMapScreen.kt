@@ -336,7 +336,8 @@ fun RealmMapScreen(
     }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var selectedTarget by remember { mutableStateOf<MapTarget?>(null) }
-    val textMeasurer = rememberTextMeasurer()
+    // part 158: hundreds of map labels are drawn every frame; a big cache keeps them from being laid out again each frame
+    val textMeasurer = rememberTextMeasurer(cacheSize = 1024)
     var ringTarget by remember { mutableStateOf<MapTarget?>(null) }
     val scoutRuns = remember { mutableStateListOf<ScoutRun>() }
     // Smooth movement: the game clock ticks once a second, so armies would hop. While anything is on the
