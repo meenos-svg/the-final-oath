@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `160` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `160` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `161` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `161` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -156,3 +156,4 @@ throwaway project, never on the live game.
 | 158 | Armies turn back when their target castle moves (teleport, or driven to the Outer Borderlands when its wall burns down): `trg_target_moved` on `players` recalls every raid marching at the old spot (troops home, a "Target moved" letter for real lords). Reinforcements and rallies are untouched |
 | 159 | The 5-minute resource top-up (`cf_accrue_active`) skips any castle that's busy (`FOR UPDATE SKIP LOCKED`, id order) instead of waiting, so it can't deadlock with battles; skipped castles are topped up next run |
 | 160 | Bots step 1: strength 1–5 (`game_config.bot_strength`, `realms.bot_strength` override) sets turns per day (10–60) and how far off bots' guesses are (±50%–5%); fair information (raid targets chosen from public power with that error, not real troops; landmark garrisons guessed); new HERMIT style (farm and gather only); `cf_bot_tick` up to 8 turns per 30 s; `realms.bot_target` + `cf_bot_seed_realm` add bots (new names, levels near the realm's lords, bot alliances of up to 8) or retire the weakest idle bots; `admin_set_realm_bots`, `admin_bot_settings` |
+| 161 | Bots step 2: each bot has a time zone (`bot_tz`) and sleeps around 3 am local (10·9·8·7·6 h by strength); awake, it plays 3 sessions a day (turns 4–10 min apart, then a long break) via `cf_bot_schedule`; a turn landing in its sleep waits until it wakes; `admin_bot_settings` reports bots awake per realm |

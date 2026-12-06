@@ -73,14 +73,14 @@ fun AdminBotsSection() {
         Text("Strength for every realm", color = ParchmentIvory, fontSize = 12.sp)
         LevelChips(st.strength, allowDefault = false, tag = "bots_default") { v -> if (v != null) scope.launch { done(repo.setDefault(v)) } }
         Text(BotLevels.INFO.first { it.first == st.strength }.second, color = WeatheredAsh, fontSize = 11.sp)
-        Text("Bots only see what a player could: public power, guessed with the level's error. 2 in 10 new bots are hermits (farm only, never war).",
+        Text("Bots only see what a player could: public power, guessed with the level's error. Each bot lives in its own time zone, sleeps around 3 am there and plays in 3 sessions a day. 2 in 10 new bots are hermits (farm only, never war).",
             color = WeatheredAsh, fontSize = 11.sp)
         st.realms.forEach { r ->
             var strength by remember(r.id, r.strength) { mutableStateOf(r.strength) }
             var target by remember(r.id, r.target) { mutableStateOf(r.target?.toString().orEmpty()) }
             Column(Modifier.fillMaxWidth().border(BorderStroke(1.dp, BLine), RoundedCornerShape(8.dp)).padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("${r.name} · ${r.humans} lords · ${r.bots} bots", color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("${r.name} · ${r.humans} lords · ${r.bots} bots (${r.awake} awake)", color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 LevelChips(strength, allowDefault = true, tag = "bots_${r.id}") { strength = it }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(target, { target = it.filter(Char::isDigit).take(4) }, Modifier.weight(1f),
