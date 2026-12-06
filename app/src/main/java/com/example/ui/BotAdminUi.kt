@@ -112,6 +112,7 @@ fun AdminBotsSection() {
                 ToggleChip(l, st.drama == v, "bots_drama_$v") { scope.launch { done(repo.setConfig("bot_drama", v)) } }
             }
         }
+        Text("Teamwork: bots send helps, reinforce raided allies (and bring troops home later), join alliance rallies and defend alliance landmarks — more often at higher strength. From strength 3 they remember rivals they saw march nearby and like to hit a castle whose army just left.", color = WeatheredAsh, fontSize = 11.sp)
         Text("Bots have loyalty, ambition and temper. Unhappy bots grumble in alliance chat, leave, and join or ask to join other alliances (human ones too, if they accept AI lords; never more bots than humans there).",
             color = WeatheredAsh, fontSize = 11.sp)
         Text("Bots only see what a player could: public power, guessed with the level's error. Each bot lives in its own time zone, sleeps around 3 am there and plays in 3 sessions a day. 2 in 10 new bots are hermits (farm only, never war).",

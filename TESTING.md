@@ -1411,3 +1411,10 @@ Most need a second Google account (a friend or a second phone).
 3. Raid a bot in an alliance repeatedly with nobody reinforcing it: it grumbles in its alliance chat (at most once every 6 h), and may leave ("I am out. Good luck."); its alliance gets "X has left the alliance."
 4. A bot never rejoins an alliance it left within 3 days; its unanswered request disappears after 24 h.
 5. Admin → Bots: Social On/Off, Chat On/Off, Drama Calm/Normal/Dramatic; realms show how many bots are in human alliances.
+
+## Bots work as a team and remember what they see (SQL 163, SQL + admin text)
+1. Get raided while a bot is in your alliance: within its next session, the bot may send part of its army to reinforce you (Embassy); after ~6 quiet hours it takes them home.
+2. Request alliance help: bots in your alliance tap help like players do.
+3. Start an alliance rally with a long muster: bot members may join with about 40% of their army.
+4. Attack a landmark held by a bot alliance: its members may send reinforcements to it within the hour.
+5. March out near a strength-3+ bot rival: in the next half hour that bot is more likely to hit your castle.
