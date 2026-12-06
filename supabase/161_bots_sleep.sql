@@ -82,7 +82,7 @@ CREATE TRIGGER trg_bot_tz BEFORE INSERT ON players FOR EACH ROW EXECUTE FUNCTION
 
 -- admin view: how many bots are awake per realm
 CREATE OR REPLACE FUNCTION admin_bot_settings() RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
 DECLARE me players := cf_admin_me();
 BEGIN
   RETURN jsonb_build_object('strength', cf_cfg('bot_strength', 3),
