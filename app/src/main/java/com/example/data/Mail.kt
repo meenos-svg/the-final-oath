@@ -16,13 +16,21 @@ data class MailItem(
     val subject: String = "",
     val body: String = "",
     @SerialName("read_at") val readAt: String? = null,
-    @SerialName("created_at") val createdAt: String? = null
+    @SerialName("created_at") val createdAt: String? = null,
+    /** Part 167: a gift to claim with a button (care packs). */
+    val attachments: List<MailGift>? = null,
+    @SerialName("claimed_at") val claimedAt: String? = null
 ) {
+    val hasGift: Boolean get() = !attachments.isNullOrEmpty()
+    val giftWaiting: Boolean get() = hasGift && claimedAt == null
     val createdAtMs: Long get() = createdAt.toEpochMs()
     val isSystem: Boolean get() = kind == "SYSTEM"
     fun isUnreadFor(uid: String): Boolean = recipientId == uid && readAt == null
     fun sentBy(uid: String): Boolean = senderId == uid
 }
+
+@Serializable
+data class MailGift(val item: String = "", val qty: Long = 0, val label: String = "")
 
 /** The folders on the Mail page, in order. [section] groups the lower "Reports" list. */
 enum class MailFolder(val label: String, val icon: String, val tint: Long, val section: Int = 0) {
