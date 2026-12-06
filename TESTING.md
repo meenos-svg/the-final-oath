@@ -1440,3 +1440,10 @@ Most need a second Google account (a friend or a second phone).
 3. Open it: the saying, then a 🎁 Gift box listing everything, and a gold Claim button. No Delete button yet.
 4. Tap Claim: "Claimed! Everything is in your bag."; crates, speed-ups and gems arrive; the box shows ✓ Claimed and Delete comes back.
 5. Claiming again (e.g. a second phone) says "You already claimed this gift."
+
+## Auto-join rallies (SQL 168, app + SQL)
+1. Settings (profile ⚙) or Alliance → War: "⚔ Auto-join rallies" switch, off by default. Turn it on; pick 10/25/50/75/100%.
+2. Another member sounds a rally with a muster of a minute or more: you're in it right away with that share of each troop type at home, and get a mail "⚔ You answered a rally".
+3. A castle rally while your shield is up: you're skipped, unless "Join castle rallies even if it drops my shield" is ticked.
+4. A full rally, a rally with no room left, or a boss rally without stamina: skipped quietly.
+5. Turn it off: new rallies leave you alone.
