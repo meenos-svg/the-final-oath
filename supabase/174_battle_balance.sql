@@ -19,7 +19,7 @@ BEGIN
     d := replace(d, 'ELSIF j2 = 2 AND flt > 0 THEN tgt := flt; share := 0.20; END IF;',
       'ELSIF j2 = 2 AND flt > 0 THEN tgt := flt; share := 0.20; ELSIF j2 = 3 THEN tgt := cf_bq_back(alive, en + 1, en + 24, thresh[2 - s]); share := 0.10; END IF;   -- part 174: mage splash');
     -- 4. archer HP
-    d := regexp_replace(d, '(tot0\[s \+ 1\] := tot0\[s \+ 1\] \+ cnt\[i\];)', 'IF k = ''archers'' THEN eh[i] := eh[i] * 1.15; END IF;   -- part 174: archers +15% HP\n\1');
+    d := regexp_replace(d, '(tot0\[s \+ 1\] := tot0\[s \+ 1\] \+ cnt\[i\];)', 'IF k = ''archers'' THEN eh[i] := eh[i] * 1.15; END IF;   -- part 174: archers +15% HP' || E'\n' || '\1');   -- real line break (see 175)
     IF (length(d) - length(replace(d, 'part 174', ''))) / 8 <> 4 THEN RAISE EXCEPTION 'part 174: cf_battle_sim patterns not all found'; END IF;
     EXECUTE d;
   END IF;

@@ -1512,3 +1512,7 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 2. Mages vs siege: mages now deal more damage to siege (x1.3) and siege no longer deals extra damage to mages. The counter guide in the app says the same.
 3. Archers last longer in a fight (+15% HP).
 4. Everyone got the mail "Battle update: siege, mages and archers".
+
+## Battle fix (SQL 175)
+1. Battle report of a 50k-troop fight: "thresh" is 500 (1% of the army), not 250.
+2. Small fights (under 25k troops) are unchanged.
