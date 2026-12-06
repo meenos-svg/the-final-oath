@@ -1400,6 +1400,11 @@ Most need a second Google account (a friend or a second phone).
 4. Level 1 bots act rarely and misjudge targets often (they sometimes lose); level 5 bots act about every 25 minutes and rarely misjudge.
 5. Hermit bots never raid or fight for landmarks; they only gather.
 
+## Bots sleep and play in sessions (SQL 161, app + SQL)
+1. Admin → Bots: each realm shows "N bots (M awake)"; the awake share changes through the day (each bot has its own time zone).
+2. A bot's actions come in bursts (a few marches minutes apart), then go quiet for hours; overnight in its time zone it does nothing.
+3. The level line shows sleep hours (10 h at 1 down to 6 h at 5).
+
 ## Bots with personalities: moods, grumbles, alliance hopping (SQL 162, app + SQL)
 1. Alliance settings (R4/R5): "AI lords may join" checkbox, saved at once; turning it off posts a notice in alliance chat.
 2. With it on, alliance-free bots join an open human alliance (or ask to join a closed one; the request shows in Members). There are never more bots than humans (3 allowed at least).
