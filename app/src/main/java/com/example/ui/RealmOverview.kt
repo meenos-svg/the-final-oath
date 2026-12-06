@@ -113,7 +113,9 @@ fun RealmOverview(
     dragon: Dragon?,
     view: Pair<Offset, Offset>?,
     onGo: (Long, Long) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Part 171: districts, gates and capitals. */
+    layout: com.example.data.RealmLayout = com.example.data.RealmLayout.DEFAULT
 ) {
     val ctx = LocalContext.current.applicationContext
     val image by produceState<ImageBitmap?>(null, realmId) {
@@ -132,8 +134,13 @@ fun RealmOverview(
 
     val me = kingdoms.firstOrNull { it.ownerUid == myUid }
     val bosses = spawns.filter { it.isBoss }
-    val marks = remember(kingdoms, strongholds, landmarks, bosses, dragon) {
+    val marks = remember(kingdoms, strongholds, landmarks, bosses, dragon, layout) {
         buildList {
+            // part 171: gates and capitals, tap to jump there
+            layout.gates.forEach { add(OverviewMark(it.x.toFloat(), it.y.toFloat(), it.name,
+                when (it.state) { "SEALED" -> "Sealed"; "HELD" -> "Held by [${it.holderTag ?: "?"}]"; else -> "Open" })) }
+            layout.capitals.filter { it.kind != "THRONE" }.forEach { add(OverviewMark(it.x.toFloat(), it.y.toFloat(), it.name,
+                it.holderTag?.let { t -> "Held by [$t]" } ?: "Unclaimed")) }
             me?.let { add(OverviewMark(it.coordX.toFloat(), it.coordY.toFloat(), "Your castle", "Castle Lv ${it.keepLevel}")) }
             kingdoms.filter { it.ownerUid != myUid && myAllianceId.isNotBlank() && it.allianceId == myAllianceId }.forEach {
                 add(OverviewMark(it.coordX.toFloat(), it.coordY.toFloat(), it.lordName, "[${it.allianceTag}] · Castle Lv ${it.keepLevel}"))
@@ -195,6 +202,24 @@ fun RealmOverview(
                         IntSize((br.x - tl.x).roundToInt(), (br.y - tl.y).roundToInt()), filterQuality = FilterQuality.Medium)
                 }
                 drawRect(Color(0x33000000), tl, Size(br.x - tl.x, br.y - tl.y))
+
+                // part 171: district walls, gates and names
+                if (com.example.data.REALM_SQUARES >= 900L) {
+                    val wall = Color(0xCC5A5048); val ww = (3f * sq).coerceAtLeast(2f)
+                    fun seg(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(wall, toScreen(x1, y1), toScreen(x2, y2), ww)
+                    seg(450f, 0f, 450f, 300f); seg(450f, 600f, 450f, 900f); seg(0f, 450f, 300f, 450f); seg(600f, 450f, 900f, 450f)
+                    seg(300f, 300f, 600f, 300f); seg(600f, 300f, 600f, 600f); seg(600f, 600f, 300f, 600f); seg(300f, 600f, 300f, 300f)
+                    layout.gates.forEach { g ->
+                        val c = toScreen(g.x + 0.5f, g.y + 0.5f)
+                        val col = when (g.state) { "SEALED" -> Color(0xFFE0614F); "HELD" -> Color(0xFFF2C14E); else -> Color(0xFF8FD18A) }
+                        drawCircle(Color(0xFF14100C), (if (g.level == 2) 7f else 5.5f) * density, c)
+                        drawCircle(col, (if (g.level == 2) 5f else 4f) * density, c)
+                    }
+                    for (slot in 1..5) {
+                        val (lx, ly) = com.example.data.DistrictGeometry.LABELS[slot]
+                        label(measurer, com.example.data.Districts.NAMES[slot].uppercase(), toScreen(lx.toFloat(), ly.toFloat()), Color(0xFFF2C14E), 13)
+                    }
+                }
 
                 if (showZones) {
                     val c = toScreen(REALM_CENTER.toFloat(), REALM_CENTER.toFloat())

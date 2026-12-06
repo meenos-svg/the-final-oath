@@ -1464,3 +1464,11 @@ Most need a second Google account (a friend or a second phone).
 4. Send a march into another district: it arrives later than a straight line would (it goes through the gates); same-district marches are unchanged.
 5. Precise teleport onto a wall line (e.g. X:450 Y:100) is refused like water.
 6. Admin (SQL): `UPDATE border_gates SET state='SEALED' WHERE realm_id='realm-1'` then a march across districts says "The way is shut…"; set them back to OPEN.
+
+## Districts, Step 2 (app only, uses the live `realm_layout` RPC)
+1. Realm map: the district walls show as rock ridges (lava ridges in the south), with dirt gaps at the 8 gates.
+2. Zoom out: the five district names (NORTHWATCH, FROSTCRAG, DUSKMARSH, SUNSPIRE, THE CROWNLANDS) float over their districts.
+3. Tap a gate or a capital keep / grand fortress: a box says what it is, which districts it joins, and who holds it ("Open" / "Unclaimed" for now).
+4. Send a march into another district: the march line bends through the gate(s), and the avatar and timer follow that path.
+5. Open the realm overview (minimap): wall lines, coloured gate dots (green open, gold held, red sealed) and district names; tap a gate to jump there.
+6. Admin (SQL): seal a gate, wait ~2 minutes or reopen the map: its dot turns red and new marches route around it.

@@ -25,4 +25,35 @@ class DistrictsTest {
         assertFalse(Districts.onWall(450, 450))   // inside the Crownlands
         assertFalse(Districts.onWall(100, 100)); assertFalse(Districts.onWall(452, 100))
     }
+
+    // part 171 (Step 2): march routes bend through gates
+    private val open = com.example.data.RealmLayout.DEFAULT.gates
+    private val geo = com.example.data.DistrictGeometry
+
+    @Test fun sameDistrictGoesStraight() {
+        assertTrue(geo.route(100f, 100f, 200f, 250f, open).isEmpty())
+        assertEquals(kotlin.math.hypot(100f, 150f), geo.routeLength(100f, 100f, 200f, 250f, open), 0.01f)
+    }
+
+    @Test fun neighbourGoesThroughTheirGate() {
+        val r = geo.route(400.5f, 100.5f, 500.5f, 100.5f, open)
+        assertEquals(listOf("g12"), r.map { it.code })
+        assertTrue(geo.routeLength(400.5f, 100.5f, 500.5f, 100.5f, open) > 100f)
+    }
+
+    @Test fun crownlandsNeedsAnImperialGate() {
+        val r = geo.route(375.5f, 200.5f, 450.5f, 450.5f, open)
+        assertEquals(listOf("i1"), r.map { it.code })
+    }
+
+    @Test fun diagonalTakesTwoGates() {
+        val r = geo.route(100.5f, 100.5f, 800.5f, 800.5f, open)
+        assertEquals(2, r.size)
+    }
+
+    @Test fun sealedGateForcesTheLongWay() {
+        val noG12 = open.filter { it.code != "g12" }
+        val r = geo.route(400.5f, 100.5f, 500.5f, 100.5f, noG12)
+        assertTrue(r.isNotEmpty() && r.none { it.code == "g12" })
+    }
 }

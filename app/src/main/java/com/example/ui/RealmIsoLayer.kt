@@ -65,8 +65,30 @@ class MarchVisual(
     val fromGx: Float, val fromGy: Float, val toGx: Float, val toGy: Float,
     val color: Color, val startMs: Long, val endMs: Long,
     /** "MM:SS" timer is drawn in the tactical view for these. */
-    val timed: Boolean, val avatar: Boolean = true
-)
+    val timed: Boolean, val avatar: Boolean = true,
+    /** Part 171: the gates passed on the way (x, y pairs in squares), so the line bends through them. */
+    via: FloatArray = NO_VIA
+) {
+    /** The path: from, each gate, to. [cum] = length walked at each point. */
+    val px: FloatArray = FloatArray(2 + via.size / 2).also { a -> a[0] = fromGx; for (k in 0 until via.size / 2) a[k + 1] = via[2 * k]; a[a.size - 1] = toGx }
+    val py: FloatArray = FloatArray(2 + via.size / 2).also { a -> a[0] = fromGy; for (k in 0 until via.size / 2) a[k + 1] = via[2 * k + 1]; a[a.size - 1] = toGy }
+    val cum: FloatArray = FloatArray(px.size).also { c -> for (k in 1 until px.size) c[k] = c[k - 1] + kotlin.math.hypot(px[k] - px[k - 1], py[k] - py[k - 1]) }
+    val total: Float get() = cum[cum.size - 1]
+
+    fun progress(nowMs: Long): Float = ((nowMs - startMs).toFloat() / (endMs - startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
+
+    /** Where the march is at fraction [t] of the trip: out[0..1] = x, y; out[2..3] = the direction it's heading. */
+    fun at(t: Float, out: FloatArray) {
+        val d = t * total
+        var k = 0
+        while (k < px.size - 2 && cum[k + 1] < d) k++
+        val len = (cum[k + 1] - cum[k]).coerceAtLeast(1e-4f); val f = ((d - cum[k]) / len).coerceIn(0f, 1f)
+        out[0] = px[k] + (px[k + 1] - px[k]) * f; out[1] = py[k] + (py[k + 1] - py[k]) * f
+        out[2] = px[k + 1] - px[k]; out[3] = py[k + 1] - py[k]
+    }
+
+    companion object { val NO_VIA = FloatArray(0) }
+}
 
 /** Everything the realm canvas needs for one frame. */
 class RealmFrame(
@@ -197,13 +219,25 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
         }
         val dash = PathEffect.dashPathEffect(floatArrayOf(14f * density * px, 10f * density * px), -(nowMs % 1000L) / 1000f * 24f * density * px)
         var marchCount = 0
+        val mp = painter.marchPoint
         frame.marches.forEachIndexed { mi, m ->
-            val t = ((nowMs - m.startMs).toFloat() / (m.endMs - m.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
-            val ax = IsoMath.worldX(m.fromGx, m.fromGy); val ay = IsoMath.worldY(m.fromGx, m.fromGy)
-            val bx = IsoMath.worldX(m.toGx, m.toGy); val by = IsoMath.worldY(m.toGx, m.toGy)
-            val cx = ax + (bx - ax) * t; val cy = ay + (by - ay) * t
-            drawLine(m.color.copy(alpha = 0.35f), Offset(ax, ay), Offset(cx, cy), 4f * density * px)
-            drawLine(m.color.copy(alpha = 0.9f), Offset(cx, cy), Offset(bx, by), 3f * density * px, pathEffect = dash)
+            val t = m.progress(nowMs)
+            m.at(t, mp)
+            val cx = IsoMath.worldX(mp[0], mp[1]); val cy = IsoMath.worldY(mp[0], mp[1])
+            // part 171: segment by segment through the gates; walked part faint, the rest dashed
+            val walked = t * m.total
+            for (k in 0 until m.px.size - 1) {
+                val ax = IsoMath.worldX(m.px[k], m.py[k]); val ay = IsoMath.worldY(m.px[k], m.py[k])
+                val bx = IsoMath.worldX(m.px[k + 1], m.py[k + 1]); val by = IsoMath.worldY(m.px[k + 1], m.py[k + 1])
+                when {
+                    m.cum[k + 1] <= walked -> drawLine(m.color.copy(alpha = 0.35f), Offset(ax, ay), Offset(bx, by), 4f * density * px)
+                    m.cum[k] >= walked -> drawLine(m.color.copy(alpha = 0.9f), Offset(ax, ay), Offset(bx, by), 3f * density * px, pathEffect = dash)
+                    else -> {
+                        drawLine(m.color.copy(alpha = 0.35f), Offset(ax, ay), Offset(cx, cy), 4f * density * px)
+                        drawLine(m.color.copy(alpha = 0.9f), Offset(cx, cy), Offset(bx, by), 3f * density * px, pathEffect = dash)
+                    }
+                }
+            }
             if (m.avatar && tier != LodTier.STRATEGIC && marchCount < IsoPainter.MAX_MARCHES) {
                 // insertion-sort by depth into the painter's scratch arrays
                 val d = IsoMath.gridXOf(cx, cy) + IsoMath.gridYOf(cx, cy) + 0.5f
@@ -218,10 +252,10 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
         fun drawMarchesUpTo(depth: Float) {
             while (nextMarch < marchCount && painter.marchDepth[nextMarch] <= depth) {
                 val m = frame.marches[painter.marchIdx[nextMarch++]]
-                val t = ((nowMs - m.startMs).toFloat() / (m.endMs - m.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
-                val ax = IsoMath.worldX(m.fromGx, m.fromGy); val ay = IsoMath.worldY(m.fromGx, m.fromGy)
-                val bx = IsoMath.worldX(m.toGx, m.toGy); val by = IsoMath.worldY(m.toGx, m.toGy)
-                drawIsoMarchAvatar(p, ax + (bx - ax) * t, ay + (by - ay) * t, bx - ax, by - ay, m.color)
+                val mp = painter.marchPoint
+                m.at(m.progress(nowMs), mp)
+                drawIsoMarchAvatar(p, IsoMath.worldX(mp[0], mp[1]), IsoMath.worldY(mp[0], mp[1]),
+                    IsoMath.worldX(mp[2], mp[3]), IsoMath.worldY(mp[2], mp[3]), m.color)
             }
         }
         val dec = frame.decals
@@ -283,6 +317,15 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
     }
 
     // 6. strategic pins (fixed dp, screen space)
+    if (tier == LodTier.STRATEGIC && ISO_MAP_CONFIG.GRID_SIZE >= 900) {
+        // part 171: the district names over the zoomed-out realm
+        for (slot in 1..5) {
+            val (lx, ly) = com.example.data.DistrictGeometry.LABELS[slot]
+            val sx = IsoMath.worldX(lx.toFloat(), ly.toFloat()) * s + ox; val sy = IsoMath.worldY(lx.toFloat(), ly.toFloat()) * s + oy
+            if (sx < -200f || sy < -40f || sx > w + 200f || sy > h + 40f) continue
+            drawMapLabel(measurer, com.example.data.Districts.NAMES[slot].uppercase(), Offset(sx, sy), Color(0xFFF2C14E))
+        }
+    }
     if (tier == LodTier.STRATEGIC) {
         for (i in scene.drawOrder) {
             val v = vis[i]; val glyph = v.pin ?: continue
@@ -293,10 +336,10 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
             drawStrategicPin(p, Offset(sx, sy), dp * density, v.main, glyph, highlight = i == frame.selected || v.has(EntityVisual.MINE))
         }
         frame.marches.forEach { m ->
-            val t = ((nowMs - m.startMs).toFloat() / (m.endMs - m.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
-            val gxF = m.fromGx + (m.toGx - m.fromGx) * t; val gyF = m.fromGy + (m.toGy - m.fromGy) * t
-            val sx = IsoMath.worldX(gxF, gyF) * s + ox; val sy = IsoMath.worldY(gxF, gyF) * s + oy
-            drawMarchTriangle(p, Offset(sx, sy), IsoMath.worldX(m.toGx - m.fromGx, m.toGy - m.fromGy), IsoMath.worldY(m.toGx - m.fromGx, m.toGy - m.fromGy),
+            val mp = painter.marchPoint
+            m.at(m.progress(nowMs), mp)
+            val sx = IsoMath.worldX(mp[0], mp[1]) * s + ox; val sy = IsoMath.worldY(mp[0], mp[1]) * s + oy
+            drawMarchTriangle(p, Offset(sx, sy), IsoMath.worldX(mp[2], mp[3]), IsoMath.worldY(mp[2], mp[3]),
                 7f * density, m.color)
         }
     }
@@ -362,9 +405,9 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
     if (tier == LodTier.TACTICAL) frame.marches.forEach { m ->
         if (!m.timed) return@forEach
         val left = ((m.endMs - nowMs) / 1000L).coerceAtLeast(0L)
-        val t = ((nowMs - m.startMs).toFloat() / (m.endMs - m.startMs).coerceAtLeast(1L)).coerceIn(0f, 1f)
-        val gxF = m.fromGx + (m.toGx - m.fromGx) * t; val gyF = m.fromGy + (m.toGy - m.fromGy) * t
-        val sx = IsoMath.worldX(gxF, gyF) * s + ox; val sy = IsoMath.worldY(gxF, gyF) * s + oy
+        val mp = painter.marchPoint
+        m.at(m.progress(nowMs), mp)
+        val sx = IsoMath.worldX(mp[0], mp[1]) * s + ox; val sy = IsoMath.worldY(mp[0], mp[1]) * s + oy
         drawMapLabel(measurer, mmss(left), Offset(sx, sy - 52f * density), m.color)
     }
 }

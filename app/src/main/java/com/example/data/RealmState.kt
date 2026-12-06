@@ -89,6 +89,24 @@ class RealmTiles(val terrain: ByteArray = ByteArray(TILE_COUNT)) {
             return t
         }
 
+        /**
+         * Part 171: the district walls (3-square mountain ridges, lava in the south) and the passes through them, the
+         * same squares the server reserves (cf_on_wall, cf_gate_defs). Water stays water.
+         */
+        fun withDistrictWalls(t: RealmTiles): RealmTiles {
+            if (GRID_SIZE < 900) return t
+            for (y in 0 until GRID_SIZE) for (x in 0 until GRID_SIZE) {
+                if (!Districts.onWall(x.toLong(), y.toLong())) continue
+                val i = tileIndex(x, y); if (t.terrain[i].toInt() == ISO_MAP_CONFIG.T_WATER) continue
+                t.terrain[i] = (if (y >= 450 && x !in 300..599) ISO_MAP_CONFIG.T_LAVA else ISO_MAP_CONFIG.T_ROCK).toByte()
+            }
+            for (g in DistrictGeometry.GATES) for (y in g.y - 2..g.y + 1) for (x in g.x - 2..g.x + 1) {
+                if (!ISO_MAP_CONFIG.inGrid(x, y)) continue
+                val i = tileIndex(x, y); if (t.terrain[i].toInt() != ISO_MAP_CONFIG.T_WATER) t.terrain[i] = ISO_MAP_CONFIG.T_DIRT.toByte()
+            }
+            return t
+        }
+
         fun fromTerrain(bytes: ByteArray?): RealmTiles {
             if (bytes != null && bytes.size == TILE_COUNT) return RealmTiles(bytes)
             // part 169: the realm grew from 300 x 300 to 900 x 900 squares; the baked 300 x 300 terrain is read at a
