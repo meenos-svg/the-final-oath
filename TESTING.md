@@ -1404,3 +1404,10 @@ Most need a second Google account (a friend or a second phone).
 1. Admin → Bots: each realm shows "N bots (M awake)"; the awake share changes through the day (each bot has its own time zone).
 2. A bot's actions come in bursts (a few marches minutes apart), then go quiet for hours; overnight in its time zone it does nothing.
 3. The level line shows sleep hours (10 h at 1 down to 6 h at 5).
+
+## Bots with personalities: moods, grumbles, alliance hopping (SQL 162, app + SQL)
+1. Alliance settings (R4/R5): "AI lords may join" checkbox, saved at once; turning it off posts a notice in alliance chat.
+2. With it on, alliance-free bots join an open human alliance (or ask to join a closed one; the request shows in Members). There are never more bots than humans (3 allowed at least).
+3. Raid a bot in an alliance repeatedly with nobody reinforcing it: it grumbles in its alliance chat (at most once every 6 h), and may leave ("I am out. Good luck."); its alliance gets "X has left the alliance."
+4. A bot never rejoins an alliance it left within 3 days; its unanswered request disappears after 24 h.
+5. Admin → Bots: Social On/Off, Chat On/Off, Drama Calm/Normal/Dramatic; realms show how many bots are in human alliances.
