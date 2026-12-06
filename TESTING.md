@@ -1367,3 +1367,13 @@ Most need a second Google account (a friend or a second phone).
 3. Boost row: a running production boost shows its countdown; otherwise ⚡ Use (if you own one) or ⚡ Get boost (opens the Gem Shop).
 4. 🔍 See bonus sources (or Profile → 📊 Stats & Bonuses): Economy & Production, Estate Development, Military & Combat. Tap a stat to see its sources; a source at 0 offers a shortcut (Talents, VIP, Decorate, Heroes, Alliance tech, Gem Shop).
 5. Farm / Sawmill / Quarry / Gold Mine upgrade: "2,200/h → 2,600/h (+400 base)" and "(+656/h actual with your +64% bonus!)".
+
+## Open Realm Migration (SQL 156, app + SQL)
+1. Realm map → 🌍 Realms → **Browse realms & move castle**. Each realm shows "Realm #N — Name", its status (Open / New realm / Full / Maintenance, or Home), lords / cap, age, power cap, and 👑 sovereign. Tap a card for its 5 strongest lords and top 3 alliances.
+2. 👁 View map opens that realm's map (as before). 🏰 Move here is greyed out for Full and Maintenance realms.
+3. The checklist shows ✓ / ✗ for: 60,000 Gems or a Realm Passage, realm open (and power cap), Castle 6+, not in an alliance, every march / rally / garrison / camp / reinforcement home with no enemy march or rally coming and no War Frenzy, hospital kept, 7-day cooldown. Move castle stays greyed out until all pass.
+4. With resources above Storehouse protection, an amber box lists what would be lost; Move castle needs the "I understand" box ticked. After the move, those amounts are gone and everything protected, bag items and Gems are kept.
+5. Pay with 💎 Gems or 📜 Realm Passage (chips show what you have). After moving: new realm, outer lands, 8-hour shield, welcome mail with the new coordinates, the cooldown starts.
+6. In an alliance: the move is refused ("Leave your alliance first"). It no longer auto-leaves.
+7. Double-tapping Move only moves once (the second waits on the lock, then fails the cooldown).
+8. Admin panel → Realm migration: change the Gem cost, minimum castle and cooldown (0 h allowed); set a realm's status, max lords and power cap; recent moves are listed. Give → Item → Realm Passage hands out a free move. Admins skip castle, power, population and cooldown limits (not price, alliance or marches).

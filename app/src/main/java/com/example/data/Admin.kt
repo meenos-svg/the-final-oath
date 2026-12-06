@@ -29,7 +29,7 @@ object Admin {
     val ITEMS = listOf("SPEEDUP_5" to "5m Speed-up", "SPEEDUP_15" to "15m Speed-up", "SPEEDUP_60" to "60m Speed-up",
         "MAT_1" to "Common material", "MAT_2" to "Rare material", "MAT_3" to "Epic material", "MAT_4" to "Legendary material",
         "MAT_5" to "Sovereign material", "FAM_ANY" to "Family material", "SIGIL" to "Sovereign Sigil", "MEDALS" to "Hero medals",
-        "TOMES" to "Hero tomes", "SHARD_2" to "Epic hero shard", "SHARD_3" to "Legendary hero shard", "GEAR_4" to "Legendary gear piece")
+        "TOMES" to "Hero tomes", "REALM_PASSAGE" to "Realm Passage (free move)", "SHARD_2" to "Epic hero shard", "SHARD_3" to "Legendary hero shard", "GEAR_4" to "Legendary gear piece")
 
     /** Decorations to give; BULLISHNESS gives the whole set in one mail (SQL 145). */
     val DECORS = listOf("BULLISHNESS" to "★ Bullishness set (all 4)",
