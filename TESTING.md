@@ -1486,3 +1486,12 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 9. Day 8: "The Border Wars begin": border gates turn green and can be besieged; Grand Fortresses too. Day 22: Imperial Gates.
 10. A brand-new lord (or one who migrated in) gets "Choose your district" with lords per district; the emptiest is suggested. "Decide later" keeps the offer for 24 h.
 11. Undo: `SELECT admin_district_launch('realm-1', false)` cancels open sieges and reopens every gate.
+
+## District War admin controls (SQL 172)
+1. Admin panel → "District Wars (testing)": pick a realm; it shows the phase, day, open sieges and rulers.
+2. Start (day 1) → confirm: every gate turns red on the map. No mail unless "Mail every lord" is ticked.
+3. Declare a siege as an R4/R5, then "Open windows now": the war banner turns red at once.
+4. "Attackers win" / "Defenders hold" ends it at once; Kingdom chat names the new Ruling House.
+5. "Clear 24 h peace" lets the same Keep be besieged again right away.
+6. Border Wars / Crownlands jump the phase; tap a gate chip to seal or open it.
+7. "Reset to before launch" puts everything back: gates open, no rulers, garrisons home.
