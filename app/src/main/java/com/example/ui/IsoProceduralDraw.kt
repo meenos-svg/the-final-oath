@@ -34,8 +34,10 @@ class IsoPainter {
     val marchDepth = FloatArray(MAX_MARCHES)
     /** Rally-boss / dash phase animation. */
     val runeDash = PathEffect.dashPathEffect(floatArrayOf(26f, 14f), 0f)
+    /** Castle name plates placed this frame (part 158 declutter). */
+    val labelSpace = com.example.data.LabelSpace()
 
-    companion object { const val MAX_MARCHES = 96 }
+    companion object { const val MAX_MARCHES = 256 }   // marching avatars drawn at once (part 158: big wars)
 }
 
 /** Multiply a colour's RGB by [k] (alpha kept). Colour is a value class: no allocation. */
