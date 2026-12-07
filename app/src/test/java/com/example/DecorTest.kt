@@ -74,6 +74,15 @@ class DecorTest {
         assertNull(Decor.setOf("FROST_CITADEL"))
     }
 
+    @Test fun fairyQueenArt() {
+        assertEquals("skin_fairy", Decor.castleSprite("FAIRY_KEEP"))
+        assertEquals("wings_fairy", Decor.wingsSprite("FAIRY_WINGS"))
+        assertEquals("frame_fairy", Decor.frameArt("FAIRY_FRAME"))
+        assertEquals("bubble_fairy", Decor.bubbleArt("FAIRY_BUBBLE"))
+        listOf("skin_fairy", "wings_fairy", "frame_fairy", "bubble_fairy").forEach { assertTrue(Decor.ANIMS.containsKey(it)) }
+        assertEquals("Fairy Queen", Decor.setName("FAIRY_BUBBLE"))
+    }
+
     @Test fun animFrames() {
         val loop = com.example.data.AnimSpec(cols = 8, frames = 64, fps = 12f, pingPong = false)
         assertEquals(0, loop.index(0))

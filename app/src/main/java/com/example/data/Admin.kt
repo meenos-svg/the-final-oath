@@ -31,11 +31,13 @@ object Admin {
         "MAT_5" to "Sovereign material", "FAM_ANY" to "Family material", "SIGIL" to "Sovereign Sigil", "MEDALS" to "Hero medals",
         "TOMES" to "Hero tomes", "REALM_PASSAGE" to "Realm Passage (free move)", "SHARD_2" to "Epic hero shard", "SHARD_3" to "Legendary hero shard", "GEAR_4" to "Legendary gear piece")
 
-    /** Decorations to give; BULLISHNESS (SQL 145) and CROWNED_HEART (SQL 177) give a whole set in one mail. */
+    /** Decorations to give; BULLISHNESS (SQL 145) and CROWNED_HEART (SQL 177) and FAIRY_QUEEN (SQL 178) give a whole set in one mail. */
     val DECORS = listOf("BULLISHNESS" to "★ Bullishness set (all 4)",
         "BULL_KEEP" to "Bullishness castle", "BULL_WINGS" to "Bullishness wings", "BULL_FRAME" to "Bullishness frame", "BULL_BUBBLE" to "Bullishness bubble",
         "CROWNED_HEART" to "★ Crowned Heart set (all 4)",
         "HEART_KEEP" to "Crowned Heart castle", "HEART_WINGS" to "Crowned Heart wings", "HEART_FRAME" to "Crowned Heart frame", "HEART_BUBBLE" to "Crowned Heart bubble",
+        "FAIRY_QUEEN" to "★ Fairy Queen set (all 4)",
+        "FAIRY_KEEP" to "Fairy Queen castle", "FAIRY_WINGS" to "Fairy Queen wings", "FAIRY_FRAME" to "Fairy Queen frame", "FAIRY_BUBBLE" to "Fairy Queen bubble",
         "WYRMSCALE" to "Wyrmscale frame", "MOONLIT_SILVER" to "Moonlit Silver frame", "PEARL_CROWN" to "Pearl Crown frame",
         "EMBER_DRAGON" to "Ember Dragon frame", "PHANTOM_RIDERS" to "Phantom Riders march", "BANNER_GUARD" to "Banner Guard march",
         "BONE_LEGION" to "Bone Legion march", "RISE_CITADEL" to "Rise of the Citadel castle", "OBSIDIAN_BASTION" to "Obsidian Bastion castle",

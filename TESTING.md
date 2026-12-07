@@ -1527,3 +1527,8 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 2. Decorate: the castle (white and gold palace with a ruby heart) and the wings play their animations; "👁 Preview set" shows "Crowned Heart set (preview)".
 3. Realm map: your castle shows the new skin with the wings on either side and a rose glow ring.
 4. Chat: the frame glitters around your portrait; the bubble has the winged heart on top, the blade tail under the left side, and the text sits inside the border at any length (short and long messages). Your own messages show the tail on the right.
+
+## Fairy Queen set (SQL 178)
+1. Admin panel → Give → Decoration → "★ Fairy Queen set (all 4)" to yourself: one mail, all four pieces.
+2. Realm map: your castle is replaced by the Fairy Queen standing on her glowing pool, with a teal glow ring; with the set wings on, a large pair of dragonfly wings sits behind her.
+3. Chat: the leaf ring frame has its lantern hanging over the top of your portrait; the bubble has the winged lantern on top, the vine tail at the bottom left and a dark green inside, at any message length.
