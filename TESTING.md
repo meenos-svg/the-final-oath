@@ -1550,3 +1550,10 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 1. Open an upgrade whose requirement isn't met (e.g. "Needs Academy Lv 5"): tap Go. The upgrade page closes, the city glides to the Academy and its bubbles (Info, Upgrade, Research…) open.
 2. Research: a locked research shows "✗ Research Academy Lv N" with a Go: same as above for the Academy.
 3. A missing earlier research ("✗ Signal Runners Lv 2") has a Go that opens that research's page.
+
+## Alliance territory part 1 (SQL 181)
+1. Officer or leader: long-press open land touching your land → the dialog shows the banner cost from the Alliance Treasury (Stone + Wood). With an empty Treasury it refuses with the exact shortfall.
+2. The map draws banners 15 × 15 and strongholds 21 × 21; land never shows on the far side of a district wall.
+3. Try a banner just across a wall from your land: refused with "District gate locked …" or "Capture the … Gate to expand into …".
+4. (Admin / SQL) give your alliance a gate next to your land while it's open: banners can now be planted on the far side; give the gate to another alliance: those banners go cut off (no land drawn) until you take it back.
+5. Raising a stronghold costs nothing from your city; it's refused in the Crownlands and near gates / Capital Keeps.

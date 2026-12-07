@@ -13,8 +13,9 @@ class TerritoryTest {
 
     @Test fun bannersCover9x9Tiles() {
         assertEquals(129, Territory.tileOf(21))
-        // part 140: a banner claims 2 squares each way (5 x 5)
-        assertTrue(Territory.covers(b, 21, 21)); assertTrue(Territory.covers(b, 23, 19)); assertFalse(Territory.covers(b, 24, 21))
+        // part 181: a banner claims 7 squares each way (15 x 15)
+        assertTrue(Territory.covers(b, 21, 21)); assertTrue(Territory.covers(b, 28, 14)); assertFalse(Territory.covers(b, 29, 21))
+        assertFalse(Territory.covers(b.copy(connected = false), 21, 21))   // cut off from the stronghold: no land
     }
 
     @Test fun ownTurfOnly() {
@@ -37,12 +38,19 @@ class TerritoryTest {
 
     @Test fun strongholdTurfAndTouchingBanners() {
         val sh = listOf(201L to 114L)
-        assertTrue(Territory.inTurf(emptyList(), "A", 207, 108, sh))     // 6 squares out: still ours
-        assertFalse(Territory.inTurf(emptyList(), "A", 208, 114, sh))    // 7 out: not
-        assertTrue(Territory.touchesLand(emptyList(), "A", 210, 114, sh))  // banner land would touch the stronghold's
-        assertFalse(Territory.touchesLand(emptyList(), "A", 211, 114, sh))
+        assertTrue(Territory.inTurf(emptyList(), "A", 211, 104, sh))     // 10 squares out: still ours (21 x 21)
+        assertFalse(Territory.inTurf(emptyList(), "A", 212, 114, sh))    // 11 out: not
+        assertTrue(Territory.touchesLand(emptyList(), "A", 219, 114, sh))  // banner land would touch the stronghold's
+        assertFalse(Territory.touchesLand(emptyList(), "A", 220, 114, sh))
         assertTrue(Territory.touchesLand(emptyList(), "A", 50, 50))       // no land yet: anywhere
-        assertTrue(Territory.touchesLand(listOf(b), "A", 26, 21))          // next to our banner at square 21
-        assertFalse(Territory.touchesLand(listOf(b), "A", 27, 21))
+        assertTrue(Territory.touchesLand(listOf(b), "A", 36, 21))          // next to our banner at square 21
+        assertFalse(Territory.touchesLand(listOf(b), "A", 37, 21))
+    }
+
+    @Test fun claimsStopAtWalls() {   // part 181
+        val sh = listOf(445L to 100L)   // Northwatch, 5 squares from the Frostcrag wall
+        assertTrue(Territory.inTurf(emptyList(), "A", 449, 100, sh))     // the wall's own side
+        assertFalse(Territory.inTurf(emptyList(), "A", 452, 100, sh))    // across the wall: not ours
+        assertFalse(Territory.touchesLand(emptyList(), "A", 455, 100, sh))   // a banner can't chain across without a gate
     }
 }

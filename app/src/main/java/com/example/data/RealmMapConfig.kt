@@ -49,7 +49,7 @@ object ISO_MAP_CONFIG {
     const val CITY_CLEARANCE = 1
 
     /** Alliance fortress territory: a (2R+1) x (2R+1) square around the fortress. */
-    const val FORTRESS_TERRITORY_RADIUS = 6
+    const val FORTRESS_TERRITORY_RADIUS = 10   // part 181: 21 x 21
     /** A held sanctuary / landmark claims its 3x3 plus this ring. */
     const val LANDMARK_TERRITORY_RADIUS = 3
     /** The Citadel's 9x9 plus this ring, for the alliance that holds it. */
