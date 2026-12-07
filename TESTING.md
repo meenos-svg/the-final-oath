@@ -1545,3 +1545,8 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 4. The Lord skill crown sits at the right end of that row on the realm map (the city keeps it where it was).
 5. The Ancient Wyrm countdown is gone from the map; it's in the Event Center. While the Wyrm is awake, the Events button shows a badge.
 6. With armies out, a "⚔ Marches N  timer ▴" tab sits top left: tap it to hide or show every march with its timer and Speed up.
+
+## Requirement Go buttons (app only)
+1. Open an upgrade whose requirement isn't met (e.g. "Needs Academy Lv 5"): tap Go. The upgrade page closes, the city glides to the Academy and its bubbles (Info, Upgrade, Research…) open.
+2. Research: a locked research shows "✗ Research Academy Lv N" with a Go: same as above for the Academy.
+3. A missing earlier research ("✗ Signal Runners Lv 2") has a Go that opens that research's page.

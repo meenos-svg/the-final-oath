@@ -295,6 +295,13 @@ fun CitadelScreen(
 
     val latestCollectSingle by rememberUpdatedState(onCollectSingleResource)
 
+    /** A requirement's Go: close the page, glide the city to [b] and open its bubbles (not its upgrade page). */
+    fun showBuildingHud(b: BuildingType) {
+        upgradeOf = null; researchOpen = false; selectedBuilding = null
+        webViewRef?.evaluateJavascript(
+            "window.CrownfallDiorama && window.CrownfallDiorama.showBuilding && window.CrownfallDiorama.showBuilding(${JSONObject.quote(b.name)});", null)
+    }
+
     // What each bubble does. Kept fresh so it always sees the latest empire state.
     val latestBuildingAction by rememberUpdatedState { bType: BuildingType, action: String ->
         val now = System.currentTimeMillis()
@@ -623,7 +630,7 @@ fun CitadelScreen(
             onUnpackUpgrade = { tutorialDid(com.example.data.TutorialStep.BUILD); if (n > 1) onUpgradePlot(b, n) else onUnpackUpgrade(b) },
             onSpeedup = { if (empire.build2Key == key && empire.build2EndsAtMs > System.currentTimeMillis()) onSpeedupBuild2() else onSpeedupBuilding() },
             onDismiss = { upgradeOf = null },
-            onGoTo = { req -> upgradeOf = req to 1 }   // jump to the building in the way
+            onGoTo = { req -> showBuildingHud(req) }   // the building in the way: go to it in the city with its bubbles open
         )
     }
     if (researchOpen) {
@@ -633,7 +640,8 @@ fun CitadelScreen(
             onStart = onStartResearch,
             onSpeedup = onSpeedupResearch,
             onDismiss = { researchOpen = false },
-            help = help
+            help = help,
+            onGoToBuilding = { b -> showBuildingHud(b) }
         )
     }
 

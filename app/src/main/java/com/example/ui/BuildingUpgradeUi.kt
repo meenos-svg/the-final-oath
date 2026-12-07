@@ -130,7 +130,7 @@ fun BuildingUpgradeScreen(
                     Section("REQUIREMENTS")
                     val needs = if (plot > 1 || gate == null) emptyList() else GameCatalog.upgradeNeeds(empire, building)
                     if (needs.isNotEmpty() && onGoTo != null) needs.forEach { (b, lv) ->
-                        // one line per building in the way, with a Go straight to its upgrade page
+                        // one line per building in the way; Go takes you to it in the city with its bubbles open
                         NeedLine("Needs ${b.displayName} Lv $lv (now ${empire.buildingLevel(b)})") { onGoTo(b) }
                     } else Check(gate == null, gate ?: "All buildings required are ready")
                     Check(builderFree, if (builderFree) "A builder is free" else "Builders busy" +
