@@ -83,6 +83,49 @@ object Territory {
     val TURRET_COST = Triple(60_000L, 40_000L, 20_000L)
     val OUTPOST_COST = Triple(100_000L, 50_000L, 50_000L)
     const val TURRET_RANGE = 10
+    /** part 184: the Treasury and banner allowance (my_turf) */
+    data class TurfInfo(val stone: Long, val wood: Long, val food: Long, val gold: Long, val banners: Int, val cap: Int, val cutOff: Int)
+
+    /**
+     * part 184: why a banner can't go at ([x], [y]), or null when it can (same rules as plant_banner): rank, walls,
+     * the stronghold, touching connected land in the same district or a gate bridge we hold, the gate in the way,
+     * cut supply lines, the banner cap and the Treasury.
+     */
+    fun bannerBlocker(x: Long, y: Long, canPlant: Boolean, allianceId: String, allianceTag: String, banners: List<TurfBanner>,
+                      strongholds: List<Pair<Long, Long>>, gates: List<DistrictGate>, info: TurfInfo?): String? {
+        if (!canPlant || allianceId.isBlank()) return "R4/R5 Rank Required"
+        if (Districts.onWall(x, y)) return "Can't Build on a District Wall"
+        val ours = banners.filter { it.allianceId == allianceId }
+        val hasRoot = strongholds.isNotEmpty() || ours.any { it.kind == "OUTPOST" && !it.constructing && it.connected }
+        if (!hasRoot) return "Raise Your Stronghold First"
+        val slot = Districts.slot(x, y)
+        fun near(ax: Long, ay: Long, reach: Int) = kotlin.math.abs(ax - x) <= reach && kotlin.math.abs(ay - y) <= reach
+        val anchors = ours.filter { it.claimsLand && !it.constructing }
+        val reachSame = anchors.any { it.connected && near(it.sqX.toLong(), it.sqY.toLong(), 2 * BANNER_RADIUS + 1) && Districts.slot(it.sqX.toLong(), it.sqY.toLong()) == slot } ||
+            strongholds.any { (cx, cy) -> near(cx, cy, STRONGHOLD_RADIUS + BANNER_RADIUS + 1) && Districts.slot(cx, cy) == slot } ||
+            gates.any { it.bridgeId == allianceId && (it.a == slot || it.b == slot) && near(it.x.toLong(), it.y.toLong(), 9 + BANNER_RADIUS + 1) }
+        if (!reachSame) {
+            val acrossSlot = anchors.firstOrNull { it.connected && near(it.sqX.toLong(), it.sqY.toLong(), 2 * BANNER_RADIUS + 1) }?.let { Districts.slot(it.sqX.toLong(), it.sqY.toLong()) }
+                ?: strongholds.firstOrNull { (cx, cy) -> near(cx, cy, STRONGHOLD_RADIUS + BANNER_RADIUS + 1) }?.let { (cx, cy) -> Districts.slot(cx, cy) }
+            if (acrossSlot != null && acrossSlot != slot) {
+                val gate = gates.firstOrNull { (it.a == acrossSlot && it.b == slot) || (it.a == slot && it.b == acrossSlot) }
+                    ?: return "A Wall Is in the Way"
+                if (!gate.bridging) return if (gate.b == 5) "Sector 5 RvR Gate Locked" else "District Gate Locked (Opens during District War)"
+                if (gate.holderTag == null || gate.holderTag != allianceTag) return "Must Capture Border Gate to Expand into ${Districts.NAMES.getOrElse(slot) { "Sector $slot" }}"
+                return "Build Closer to the ${gate.name}"
+            }
+            if (anchors.any { !it.connected && near(it.sqX.toLong(), it.sqY.toLong(), 2 * BANNER_RADIUS + 1) }) return "Supply Line Disconnected from Stronghold"
+            return "Must Touch Your Alliance's Land"
+        }
+        if (ours.any { near(it.sqX.toLong(), it.sqY.toLong(), BANNER_RADIUS) }) return "One of Your Banners Already Claims This Spot"
+        if (info != null) {
+            if (info.banners >= info.cap) return "All ${info.cap} Banners Are Up"
+            val (s, w) = bannerCost(info.banners)
+            if (info.stone < s || info.wood < w) return "Insufficient Stronghold Vault Resources"
+        }
+        return null
+    }
+
     /** Militia guarding every banner; Turf Supremacy raises it (part 72). */
     const val BANNER_GUARD = 50_000L
     /** Duel points for burning a banner on Day 6 (part 70). */

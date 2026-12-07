@@ -51,6 +51,15 @@ class SpawnRepository {
         }); GameSignals.poke(); Unit
     }
 
+    /** part 184: the Alliance Treasury and banner allowance */
+    suspend fun myTurf(): Result<Territory.TurfInfo> = supabaseResult {
+        val o = client.postgrest.rpc("my_turf").decodeAs<kotlinx.serialization.json.JsonObject>()
+        fun kotlinx.serialization.json.JsonElement?.n(): Long = (this as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull()?.toLong() ?: 0L
+        val t = o["treasury"] as? kotlinx.serialization.json.JsonObject
+        Territory.TurfInfo(stone = t?.get("stone").n(), wood = t?.get("timber").n(), food = t?.get("food").n(), gold = t?.get("gold").n(),
+            banners = o["banners"].n().toInt(), cap = o["cap"].n().toInt().takeIf { it > 0 } ?: Territory.BASE_BANNERS, cutOff = o["cut_off"].n().toInt())
+    }
+
     /** part 183: place a TURRET or OUTPOST site (paid from the Alliance Treasury) */
     suspend fun placeAllianceBuilding(kind: String, squareX: Long, squareY: Long): Result<Unit> = supabaseResult {
         client.postgrest.rpc("place_alliance_building", buildJsonObject {

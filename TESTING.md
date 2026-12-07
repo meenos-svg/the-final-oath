@@ -1568,3 +1568,12 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 1. Officer, long-press your own land: "🏹 Place a turret site" (Treasury cost shown, 4 max). Build it with "Send builders".
 2. A finished turret: enemy marches passing within 10 squares lose 3% a minute (up to 5 times); your castle within 10 squares gets +10% defense (Stats).
 3. In the Crownlands just inside an inner gate your alliance holds (while open): "🏕 Place a forward outpost site". Once built, banners can be chained from it even without a stronghold in this realm; losing the gate cuts the outpost and its banners off.
+
+## Territory on the map (SQL 184)
+
+1. As an officer, long-press empty land next to your stronghold: a green 15 × 15 square shows, the dialog lists the Alliance Treasury and says "This spot works".
+2. Long-press across a district wall: the square is red and the dialog names the reason (gate locked, gate not captured, wall in the way, supply line cut, vault short).
+3. Plant a banner: its land shows as a dashed square with a gold progress bar until builders finish it.
+4. Hold an open border gate with land touching it: a 19 × 19 square of your colour covers the gate.
+5. Lose that gate: banners past it turn dim and dashed, and the dialog on them says "⚠ Supply Line Cut (Gate Lost)".
+6. Place a turret: a tower icon with a faint dashed 10-square range appears.
