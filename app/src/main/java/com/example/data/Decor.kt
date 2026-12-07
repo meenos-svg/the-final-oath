@@ -137,7 +137,7 @@ object Decor {
         "wings_heart" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "frame_heart" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "bubble_heart" to AnimSpec(cols = 5, frames = 30, fps = 12f, pingPong = false),
-        // part 178: Fairy Queen, 2.5 s loops
+        // part 178: Glimmerwood, 2.5 s loops
         "skin_fairy" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "wings_fairy" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "frame_fairy" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
@@ -156,11 +156,11 @@ object Decor {
     /** The Crowned Heart set, given out from the Admin panel (part 177). */
     val CROWNED_HEART = listOf("HEART_KEEP", "HEART_WINGS", "HEART_FRAME", "HEART_BUBBLE")
 
-    /** The Fairy Queen set, given out from the Admin panel (part 178). */
+    /** The Glimmerwood set (keys FAIRY_*), given out from the Admin panel (part 178). */
     val FAIRY_QUEEN = listOf("FAIRY_KEEP", "FAIRY_WINGS", "FAIRY_FRAME", "FAIRY_BUBBLE")
 
     /** Gift sets by name, as Decorate titles their preview. */
-    val SETS = mapOf("Bullishness" to BULLISHNESS, "Crowned Heart" to CROWNED_HEART, "Fairy Queen" to FAIRY_QUEEN)
+    val SETS = mapOf("Bullishness" to BULLISHNESS, "Crowned Heart" to CROWNED_HEART, "Glimmerwood" to FAIRY_QUEEN)
 
     /** The set a piece belongs to (previewed together in Decorate), or null. */
     fun setOf(key: String?): List<String>? = SETS.values.firstOrNull { key in it }

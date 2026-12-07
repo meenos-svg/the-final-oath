@@ -173,4 +173,4 @@ throwaway project, never on the live game.
 | 175 | Fix for 174: the archer HP line had swallowed the troop-total line, so the 1% break threshold for big armies (over 25k troops) fell back to 250. Puts the line break back. Safe to rerun |
 | 176 | Archers scale with tier: +30/40/50/60% HP and +10/20/30/40% attack at T1–T4 (replaces 174's flat +15% HP). Needs 175. Safe to rerun |
 | 177 | **Crowned Heart** set (gift only, like Bullishness): animated castle (`HEART_KEEP`), wings, chat frame and chat bubble; `admin_give` 'DECOR' 'CROWNED_HEART' gives all four in one mail |
-| 178 | **Fairy Queen** set (gift only): the castle skin is the fairy herself on her pool, plus wings, chat frame and chat bubble; `admin_give` 'DECOR' 'FAIRY_QUEEN' gives all four in one mail |
+| 178 | **Glimmerwood** set (gift only, keys `FAIRY_*`): the castle skin is the fairy queen herself on her pool, plus wings, chat frame and chat bubble; `admin_give` 'DECOR' 'FAIRY_QUEEN' gives all four in one mail |
