@@ -86,6 +86,7 @@ fun HeroesScreen(actions: HeroActions, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { actions.onLoad() }
     val st = actions.state
     var open by remember { mutableStateOf<String?>(null) }
+    var storeOpen by remember { mutableStateOf(false) }   // part 197
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(color = ForgedIron, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.padding(14.dp)) {
@@ -94,8 +95,9 @@ fun HeroesScreen(actions: HeroActions, onDismiss: () -> Unit) {
                 Text("Leading heroes add their bonuses to every battle and march. Castle 10 and 20 open more slots.",
                     color = WeatheredAsh, fontSize = 11.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = actions.onOpenArena, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_arena")) { Text("🏟 Arena", color = CrownGold) }
-                    OutlinedButton(onClick = actions.onOpenExpedition, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_expedition")) { Text("🗺 Expedition", color = CrownGold) }
+                    OutlinedButton(onClick = actions.onOpenArena, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_arena")) { Text("🏟 Arena", color = CrownGold, fontSize = 13.sp, maxLines = 1) }
+                    OutlinedButton(onClick = actions.onOpenExpedition, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_expedition")) { Text("🗺 Expedition", color = CrownGold, fontSize = 13.sp, maxLines = 1) }
+                    OutlinedButton(onClick = { storeOpen = true }, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_store")) { Text("🏅 Store", color = CrownGold, fontSize = 13.sp, maxLines = 1) }
                 }
                 Spacer(Modifier.height(8.dp))
                 LazyVerticalGrid(columns = GridCells.Fixed(3), horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -116,6 +118,7 @@ fun HeroesScreen(actions: HeroActions, onDismiss: () -> Unit) {
             onNext = { if (n > 0) open = Heroes.ROSTER[(i + 1) % n].key },
             position = "${i + 1} / $n")
     } }
+    if (storeOpen) HeroStoreScreen(onChanged = actions.onLoad, onDismiss = { storeOpen = false })
 }
 
 // heroes_header.webp, 1767 x 582: medals and tomes plaques (left), Tavern and Close (right)

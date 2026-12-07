@@ -1674,3 +1674,10 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 1. Open a scout report from the Watchtower: the target's coordinates are gold-blue, underlined, with 📍, and read like map coordinates (0–899), not big numbers. Tap them: the report closes and the map opens on that castle.
 2. Open a battle report in Mail: tap **Battle Position**, or either side's X/Y under the names: the map opens on that spot.
 3. Share a battle report and a scout report to chat: both cards now show the 📍 badge; tap it to jump. Open the shared report from chat and tap its coordinates: chat closes and the map shows the spot.
+
+## Hero Store (part 197, SQL 197)
+1. Heroes → **🏅 Store**. The top shows your Hero Badges. Do a Silver pull in the Tavern: badges go up by 1 (Gold 10, Ember 25).
+2. **Today's deals**: three heroes (Rare, Epic, Legendary). Buy one: badges drop by its price, the hero's shards go up, and its button says **Bought**. The same three show all day; new ones after midnight UTC.
+3. **Daily**: buy Skill Medals: "4 of 5 left this day"; medals in the Heroes header go up by 200. After 5 buys it says **Sold out**.
+4. **Weekly**: Gold Key adds a Gold key in the Tavern. Ember Key says **Locked** until the Ember banner opens.
+5. **Spare shards**: a hero with more shards than it needs for 5★ shows here; **Trade all** turns them into badges.
