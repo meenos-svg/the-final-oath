@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `187` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `187` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `188` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `188` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -183,3 +183,4 @@ throwaway project, never on the live game.
 | 185 | **Alliance Help pays Pearls**: every help (one request with `help_one_ally`, or `help_all_allies_pearls` for all) pays the helper 5 Pearls for the Alliance Citadel, up to 100 a day from helping (`players.help_pearls_day` / `help_pearls_today`, apart from the citadel job allowance); bots earn none; `my_help_pearls` for the Help page. Hooked into `cf_apply_help`, so the old `help_all_allies` / `help_ally` pay too |
 | 186 | **Spawns by district + Storehouses**: monsters, tiles and rally bosses spawn per district (`world_spawns.district`, set on insert): each outer district 700 monsters Lv 1–20, 600 tiles Lv 1–6, 8 bosses tiers 1–3; The Crownlands 500 monsters Lv 15–25, 400 tiles Lv 4–7, 12 bosses tiers 3–5 (`cf_spawn_in_district`, `cf_district_spawn_spot`, `cf_spawn_tick` rewritten). `find_map_spawn` searches the whole realm for the map search (the district first). The Farm, Lumberyard, Quarry and Mines become one `STOREHOUSE` per district + one in the Crownlands (`cf_seed_storehouses`; old ones in the right district converted in place, extras emptied and moved or removed; stress-test realm untouched); a held Storehouse pays Food / Wood / 75% Stone / 35% Gold of its yield (1,200 an hour outer, 2,400 Crownlands) into the holder's Stronghold Treasury (`citadel_state`) every few minutes, garrison or not. New realms get them in `cf_seed_district_landmarks` |
 | 187 | **Faster healing, by tier**: T1 0.3 s, T2 0.5 s, T3 0.8 s, T4+ 1.2 s a troop (each type at the average tier of its wounded, `cf_heal_base_secs`), -3% per hospital level (max -60%, was -2% / -40%), then research / talents / titles / alliance tech as before; at least 10 s. Was 2 s a troop. Running heals finish on their old timer |
+| 188 | **Map bookmarks**: `map_bookmarks` (realm, name ≤ 40, x / y, FRIENDLY or ENEMY), private to each lord by row security, up to 200 each (`cf_bookmark_cap`). The app's 📖 book on the map lists them in Friendly / Enemy tabs |

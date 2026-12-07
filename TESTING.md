@@ -1623,3 +1623,12 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 2. The screen says "🎒 Short …: you'll be asked to open crates from your bag" and the button stays tappable.
 3. Tap it: a "🎒 Open crates from your bag?" box lists what's missing. **Cancel** does nothing; **Open & continue** opens just enough crates and starts the action.
 4. With not enough even in the Bag, the button stays disabled / says "Not enough resources" as before.
+
+## Smaller tap ring, share coordinates, bookmark book (SQL 188)
+
+1. Tap open ground: the ring is smaller (buttons sit on its edge), so the map around it stays tappable. Same for a castle or camp.
+2. Under the coordinates: 📖 on the left, 📤 on the right.
+3. 📤 → pick Alliance / Kingdom / World chat (+ note): the spot is posted as a card; tapping its 📍 jumps there.
+4. 📖 → name it, pick 👍 Friendly or 💀 Enemy (an enemy castle starts on Enemy) → Save: "📖 Bookmarked …".
+5. Left map tools → 📖 book: Friendly / Enemy tabs with counts; tap a coordinate to jump there; ✕ asks, then removes it.
+6. Sign in on another phone: the same bookmarks are there.

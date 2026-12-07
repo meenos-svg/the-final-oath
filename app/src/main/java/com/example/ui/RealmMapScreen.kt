@@ -66,6 +66,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
@@ -400,6 +401,16 @@ fun RealmMapScreen(
     }
     // Tapping open ground (part 126): ring menu, then build / teleport / invite
     var spotRing by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    // part 152 / 189: "📣 Share" of a spot (x, y, label); part 189: the bookmark book and "📖 bookmark this spot"
+    var shareSpot by remember { mutableStateOf<Triple<Long, Long, String>?>(null) }
+    var bookmarksOpen by remember { mutableStateOf(false) }
+    var bookmarkAdd by remember { mutableStateOf<Pair<Pair<Long, Long>, Pair<String, Boolean>>?>(null) }
+    val bookmarkRepo = remember { com.example.data.BookmarkRepository() }
+    var bookmarkTick by remember { mutableIntStateOf(0) }
+    val bookmarkScope = androidx.compose.runtime.rememberCoroutineScope()
+    val bookmarks by produceState<List<com.example.data.MapBookmark>?>(null, bookmarkTick, bookmarksOpen) {
+        if (bookmarksOpen || bookmarkTick > 0) value = bookmarkRepo.list().getOrNull() ?: value
+    }
     var buildSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     // Teleport placement (part 129): a see-through castle you drag around; squares go green where it can land
     var placing by remember { mutableStateOf<Pair<Long, Long>?>(null) }
@@ -1036,6 +1047,7 @@ fun RealmMapScreen(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MapToolButton("🗺", "World", "map_overview") { overviewOpen = true }
                 MapToolButton("🔎", "Search", "map_search") { searchOpen = true }
+                MapToolButton("📖", "Bookmarks", "map_bookmarks") { bookmarksOpen = true }   // part 189
                 if (realms.size > 1) MapToolButton("🌍", "Realms", "map_realms") { realmsOpen = true }
                 if (realmWar != null) MapToolButton("⚔", "War", "map_realm_war") { realmWarOpen = true }   // part 173
             }
@@ -1181,7 +1193,9 @@ fun RealmMapScreen(
                 title = "Open ground",
                 coords = "X: $sx, Y: $sy",
                 actions = actions,
-                onDismiss = { spotRing = null }
+                onDismiss = { spotRing = null },
+                onBookmark = { spotRing = null; bookmarkAdd = (sx to sy) to ("" to false) },
+                onShare = { spotRing = null; shareSpot = Triple(sx, sy, "Open ground") }
             )
         }
 
@@ -1242,7 +1256,9 @@ fun RealmMapScreen(
                 title = t.name + if (shielded) "  🛡 shielded" else if (isAlly) "  (ally)" else "",
                 coords = "X: ${t.coordX}, Y: ${t.coordY} · ${com.example.data.Districts.nameAt(t.coordX, t.coordY)}",   // part 170
                 actions = actions,
-                onDismiss = { ringTarget = null }
+                onDismiss = { ringTarget = null },
+                onBookmark = { ringTarget = null; bookmarkAdd = (t.coordX to t.coordY) to (t.name to hostile) },
+                onShare = { ringTarget = null; shareSpot = Triple(t.coordX, t.coordY, t.name) }
             )
         }
     }
@@ -1400,8 +1416,25 @@ fun RealmMapScreen(
             onDismiss = { pendingRally = null })
     }
 
+    // part 189: the bookmark book and adding a bookmark
+    if (bookmarksOpen) BookmarksScreen(bookmarks.orEmpty(), loading = bookmarks == null,
+        onGo = { b -> bookmarksOpen = false; selectedTarget = null; com.example.data.MapJump.request.value = b.x.toLong() to b.y.toLong() },
+        onRemove = { b -> bookmarkScope.launch { bookmarkRepo.remove(b.id); bookmarkTick++ } },
+        onDismiss = { bookmarksOpen = false })
+    bookmarkAdd?.let { (spot, hint) ->
+        AddBookmarkDialog(spot.first, spot.second, hint.first, hint.second,
+            onSave = { name, friendly ->
+                bookmarkAdd = null
+                bookmarkScope.launch {
+                    bookmarkRepo.add(shownRealmId, name, spot.first, spot.second, friendly)
+                        .onSuccess { notice = "📖 Bookmarked ${com.example.data.Bookmarks.cleanName(name)}" to nowEpochMs + 2_500L; bookmarkTick++ }
+                        .onFailure { notice = (it.localizedMessage ?: "Couldn't save the bookmark.") to nowEpochMs + 3_500L }
+                }
+            },
+            onDismiss = { bookmarkAdd = null })
+    }
+
     // part 152: "📣 Share" on a map sheet: pick a chat and a note, and the spot goes out as a card
-    var shareSpot by remember { mutableStateOf<Triple<Long, Long, String>?>(null) }
     shareSpot?.let { (sx, sy, label) ->
         ShareToChatDialog("$label (X:$sx Y:$sy)", onShare = { t, n -> shareSpot = null; onShareSpot(sx, sy, label, t, n) }, onDismiss = { shareSpot = null })
     }
