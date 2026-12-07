@@ -110,7 +110,10 @@ fun ScoutReportDialog(report: ScoutReport, myUid: String, nowEpochMs: Long, onDi
                             Column(Modifier.weight(1f)) {
                                 Text((if (report.allianceTag.isNotBlank()) "(${report.allianceTag})" else "") + report.targetName,
                                     color = PaperInk, fontSize = 18.sp, maxLines = 1)
-                                Text("X:${report.coordX} Y:${report.coordY}", color = PaperBlue, fontSize = 17.sp)
+                                run {
+                                    val sx = com.example.data.ReportCoords.fromUnits(report.coordX); val sy = com.example.data.ReportCoords.fromUnits(report.coordY)
+                                    CoordLink(sx, sy, "X:$sx Y:$sy", PaperBlue, 17.sp, onDone = onDismiss)
+                                }
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text("Keep Lv ${report.keepLevel}", color = PaperInk, fontSize = 14.sp)

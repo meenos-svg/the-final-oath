@@ -93,7 +93,10 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                                     else -> "${tagged(log.attackerTag, log.attackerName)} attacked my Castle!"
                                 }, color = PaperInk, fontSize = 15.sp
                             )
-                            d.defTile?.let { (x, y) -> Text("Battle Position: (X:$x Y:$y)", color = PaperBlue, fontSize = 16.sp) }
+                            d.defTile?.let { (tx, ty) ->
+                                val x = com.example.data.ReportCoords.fromTiles(tx); val y = com.example.data.ReportCoords.fromTiles(ty)
+                                CoordLink(x, y, "Battle Position: X:$x Y:$y", PaperBlue, 16.sp, onDone = onDismiss)
+                            }
                         }
                         if (!readOnly) ReportActions(starred, onDelete, onStar)
                     }
@@ -131,9 +134,9 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                     PaperPanel {
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                             SideCard(Modifier.weight(1f), d.attAvatar, tagged(log.attackerTag, log.attackerName), d.attTile,
-                                kills = log.defenderLosses, won = log.attackerWon, alignEnd = false)
+                                kills = log.defenderLosses, won = log.attackerWon, alignEnd = false, onDone = onDismiss)
                             SideCard(Modifier.weight(1f), d.defAvatar, tagged(log.defenderTag, log.defenderName), d.defTile,
-                                kills = log.attackerLosses, won = !log.attackerWon, alignEnd = true)
+                                kills = log.attackerLosses, won = !log.attackerWon, alignEnd = true, onDone = onDismiss)
                         }
                     }
 
@@ -217,12 +220,15 @@ private fun VsBar() {
 }
 
 @Composable
-private fun SideCard(modifier: Modifier, avatar: String, name: String, xy: Pair<Long, Long>?, kills: Long, won: Boolean, alignEnd: Boolean) {
+private fun SideCard(modifier: Modifier, avatar: String, name: String, xy: Pair<Long, Long>?, kills: Long, won: Boolean, alignEnd: Boolean, onDone: () -> Unit = {}) {
     Row(modifier, horizontalArrangement = if (alignEnd) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.Top) {
         if (!alignEnd) { AvatarWin(avatar, won); Spacer(Modifier.width(6.dp)) }
         Column(horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start, modifier = Modifier.weight(1f, fill = false)) {
             Text(name, color = PaperInk, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = if (alignEnd) TextAlign.End else TextAlign.Start)
-            if (xy != null) Text("X:${xy.first} Y:${xy.second}", color = PaperBlue, fontSize = 15.sp)
+            if (xy != null) {
+                val x = com.example.data.ReportCoords.fromTiles(xy.first); val y = com.example.data.ReportCoords.fromTiles(xy.second)
+                CoordLink(x, y, "X:$x Y:$y", PaperBlue, 15.sp, onDone = onDone)
+            }
             Text("Kills", color = PaperInk, fontSize = 13.sp)
             Text("%,d".format(kills), color = PaperRed, fontSize = 15.sp)
         }
