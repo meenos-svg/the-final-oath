@@ -825,6 +825,7 @@ fun CrownfallMainShell(
                                         pactAllianceIds = pacts.filter { it.status == "ACTIVE" }
                                             .map { it.otherAllianceId }.toSet(),
                                         onFoundStronghold = viewModel::foundStronghold,
+                                        onRelocateStronghold = viewModel::relocateStronghold,
                                         onReinforceStronghold = viewModel::reinforceStronghold,
                                         tradeStatus = tradeState,
                                         onOpenTrade = viewModel::loadTradeStatus,

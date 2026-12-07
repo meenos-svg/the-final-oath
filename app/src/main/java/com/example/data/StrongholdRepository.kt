@@ -167,6 +167,10 @@ class StrongholdRepository {
             if (!realmId.isNullOrBlank()) put("p_realm", realmId)
         })
 
+    /** part 194 */
+    suspend fun relocateStronghold(x: Long, y: Long) =
+        call("relocate_stronghold", buildJsonObject { put("p_x", x); put("p_y", y) })
+
     suspend fun withdrawGarrison(stronghold: Stronghold) =
         call("withdraw_garrison", buildJsonObject { put("p_stronghold", stronghold.id) })
 
