@@ -384,10 +384,21 @@ class EmpireRepository(
         client.postgrest.rpc("request_alliance_help", buildJsonObject { put("p_kind", kind) }); Unit
     }
 
-    /** Helps every open request once; returns how many were helped. */
-    suspend fun helpAllAllies(): Result<Int> = supabaseResult {
-        val n = client.postgrest.rpc("help_all_allies").decodeAs<Int>()
-        n
+    /** Helps every open request once; returns how many were helped and the Pearls earned (part 185). */
+    suspend fun helpAllAllies(): Result<HelpPay> = supabaseResult {
+        HelpPay.parse(client.postgrest.rpc("help_all_allies_pearls").decodeAs<JsonObject>())
+    }
+
+    /** Helps one ally's request (part 185). */
+    suspend fun helpOneAlly(id: String): Result<HelpPay> = supabaseResult {
+        HelpPay.parse(client.postgrest.rpc("help_one_ally", buildJsonObject { put("p_help", id) }).decodeAs<JsonObject>())
+    }
+
+    /** Pearls held and Pearls still to earn from helping today (part 185). */
+    suspend fun myHelpPearls(): Result<Pair<Long, Int>> = supabaseResult {
+        val o = client.postgrest.rpc("my_help_pearls").decodeAs<JsonObject>()
+        val n = { k: String -> (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() ?: 0.0 }
+        n("pearls").toLong() to n("left").toInt()
     }
 
     // ---------------------------------------------------------------- embassy & trade (part 51)

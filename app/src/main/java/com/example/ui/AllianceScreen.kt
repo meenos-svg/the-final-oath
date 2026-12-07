@@ -45,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -133,7 +134,9 @@ fun AllianceScreen(
     onRespondApplication: (AllianceApplication, Boolean) -> Unit = { _, _ -> },
     onLoadLeaderboard: suspend (String?) -> List<LeaderboardAlliance> = { emptyList() },
     /** Part 154: rally join sheet and War Hall controls. */
-    rallyActions: RallyActions? = null
+    rallyActions: RallyActions? = null,
+    /** part 185: allies' build / research timers to help, Help All and the Pearls it pays */
+    help: com.example.data.AllianceHelpActions? = null
 ) {
     if (currentAlliance == null) {
         AllianceDirectoryView(
@@ -169,6 +172,11 @@ fun AllianceScreen(
 
         var bottom by rememberSaveable { mutableIntStateOf(0) }
         var page by remember { mutableStateOf<AlliancePage?>(null) }
+        // part 185: the Alliance Help tile opens the timer help list (Help / Help All, Pearls); resource aid is one tap from it
+        var helpOpen by remember { mutableStateOf(false) }
+        LaunchedEffect(currentAlliance.id) { help?.onLoad?.invoke() }
+        if (helpOpen && help != null) AllianceHelpScreen(help, nowEpochMs, onDismiss = { helpOpen = false },
+            onResourceAid = { helpOpen = false; page = AlliancePage.TECH })
         val openPage = page
         if (openPage != null) {
             androidx.activity.compose.BackHandler { page = null }
@@ -234,9 +242,11 @@ fun AllianceScreen(
                     when (bottom) {
                         0 -> AllianceHallTab(
                             alliance = currentAlliance, overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,
-                            aidOpen = aidRequests.count { it.requesterUid != empire.userId },
+                            aidOpen = (help?.canHelp?.size ?: 0) + aidRequests.count { it.requesterUid != empire.userId },
                             activeRallies = rallies.size,
-                            onOpen = { when (it) { AlliancePage.ALLIANCE_TECH -> onContributeTech(); AlliancePage.CITADEL -> onOpenCitadel(); else -> page = it } }, onEditAnnouncement = { showAnnouncement = true }
+                            onOpen = { when (it) { AlliancePage.ALLIANCE_TECH -> onContributeTech(); AlliancePage.CITADEL -> onOpenCitadel()
+                                AlliancePage.TECH -> if (help != null) helpOpen = true else page = it
+                                else -> page = it } }, onEditAnnouncement = { showAnnouncement = true }
                         )
                         1 -> AllianceRanksTab(
                             members = members, applications = applications.size, myRank = myRank, nowEpochMs = nowEpochMs,

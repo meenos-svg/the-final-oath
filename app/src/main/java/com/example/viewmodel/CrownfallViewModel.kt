@@ -1,5 +1,7 @@
 package com.example.viewmodel
 
+import com.example.data.formatCountdown
+
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -1720,8 +1722,27 @@ class CrownfallViewModel(
     private val _helpRequests = MutableStateFlow<List<com.example.data.HelpRequest>>(emptyList())
     val helpRequests: StateFlow<List<com.example.data.HelpRequest>> = _helpRequests
 
+    /** part 185: Pearls held and still to earn from helping today (-1 until loaded) */
+    private val _helpPearls = MutableStateFlow(0L to -1)
+    val helpPearls: StateFlow<Pair<Long, Int>> = _helpPearls
+
     fun loadHelps() {
         viewModelScope.launch { empireRepository.allianceHelpList().onSuccess { _helpRequests.value = it } }
+        viewModelScope.launch { empireRepository.myHelpPearls().onSuccess { _helpPearls.value = it } }
+    }
+
+    private fun pearlNote(p: com.example.data.HelpPay) = when {
+        p.pearls > 0 -> " +${p.pearls} Pearls"
+        p.pearlsLeft == 0 -> " (today's help Pearls are all earned)"
+        else -> ""
+    }
+
+    fun helpAlly(r: com.example.data.HelpRequest) {
+        runAction {
+            empireRepository.helpOneAlly(r.id)
+                .onSuccess { p -> postMessage("You helped ${r.playerName}: -${formatCountdown(p.seconds * 1000L)}." + pearlNote(p)); loadHelps() }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not help."); loadHelps() }
+        }
     }
 
     fun requestHelp(kind: String) {
@@ -1735,7 +1756,8 @@ class CrownfallViewModel(
     fun helpAllAllies() {
         runAction {
             empireRepository.helpAllAllies()
-                .onSuccess { n -> postMessage(if (n > 0) "You helped $n alli${if (n == 1) "y" else "es"}." else "Nobody needs help right now."); loadHelps() }
+                .onSuccess { p -> val n = p.helped
+                    postMessage(if (n > 0) "You helped $n all${if (n == 1) "y" else "ies"}." + pearlNote(p) else "Nobody needs help right now."); loadHelps() }
                 .onFailure { postMessage(it.localizedMessage ?: "Could not help.") }
         }
     }

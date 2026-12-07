@@ -1577,3 +1577,12 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 4. Hold an open border gate with land touching it: a 19 × 19 square of your colour covers the gate.
 5. Lose that gate: banners past it turn dim and dashed, and the dialog on them says "⚠ Supply Line Cut (Gate Lost)".
 6. Place a turret: a tower icon with a faint dashed 10-square range appears.
+
+## Alliance Help pays Pearls (SQL 185)
+
+1. Alliance tab → **Alliance Help** tile: the list of allies' build and research timers opens (not resource aid). The badge counts both.
+2. The top card says "Each help pays 5 Pearls" and how many are left today out of 100.
+3. Tap **Help** on one row: that ally's timer drops, the row leaves the list, and a message says "+5 Pearls".
+4. Tap **Help All**: the button shows the Pearls it will pay; afterwards the message says how many allies you helped and the Pearls earned.
+5. After 20 helps in a day the card says today's Pearls are earned; helping still works and pays Honor Coins.
+6. "Resource Aid requests →" at the bottom opens the old resource aid page.

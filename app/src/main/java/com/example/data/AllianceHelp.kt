@@ -40,13 +40,33 @@ data class HelpRequest(
     }
 }
 
-/** Alliance help, handed to the citadel screens. */
+/** What a help paid (part 185): seconds cut (one help) or allies helped (Help All), Pearls earned, Pearls still to earn today. */
+data class HelpPay(val helped: Int, val seconds: Int, val pearls: Int, val pearlsLeft: Int) {
+    companion object {
+        private fun JsonObject.n(k: String) = (this[k] as? JsonPrimitive)?.content?.toDoubleOrNull()?.toInt() ?: 0
+        fun parse(o: JsonObject) = HelpPay(o.n("helped"), o.n("seconds"), o.n("pearls"), o.n("pearls_left"))
+    }
+}
+
+/** Pearls from helping (part 185): 5 a help, 100 a day. */
+object HelpPearls {
+    const val PER_HELP = 5
+    const val DAILY = 100
+    /** How many Pearls helping [helps] allies would pay with [left] still to earn today. */
+    fun forHelps(helps: Int, left: Int): Int = minOf(helps * PER_HELP, left.coerceAtLeast(0))
+}
+
+/** Alliance help, handed to the citadel and alliance screens. */
 data class AllianceHelpActions(
     val requests: List<HelpRequest> = emptyList(),
     val myId: String = "",
     val onLoad: () -> Unit = {},
     val onRequest: (kind: String) -> Unit = {},
     val onHelpAll: () -> Unit = {},
+    /** part 185: help one request, and the Pearls still to earn from helping today (-1 = not loaded) */
+    val onHelpOne: (HelpRequest) -> Unit = {},
+    val pearlsLeft: Int = -1,
+    val pearls: Long = 0L,
     /** Alliance chests from rally bosses waiting to be opened (part 57). */
     val chests: Long = 0L,
     val onOpenChests: () -> Unit = {}
