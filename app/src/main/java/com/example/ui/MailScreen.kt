@@ -53,6 +53,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
@@ -177,6 +179,11 @@ fun MailScreen(
         MailFolder.DRAGON to Mail.unseen(logs(MailFolder.DRAGON).map { it.createdAt.ms() }, seen[MailFolder.DRAGON] ?: 0L),
         MailFolder.HARVEST to Mail.unseen(logs(MailFolder.HARVEST).map { it.createdAt.ms() }, seen[MailFolder.HARVEST] ?: 0L)
     )
+    // what was new when this folder was opened: those rows keep their red dot (until tapped) for this visit,
+    // even though opening the folder marks it seen for the badge
+    val newSince = remember(folder) { folder?.let { seen[it] } ?: 0L }
+    val tapped = remember(folder) { mutableStateListOf<String>() }
+    fun isNew(id: String, atMs: Long) = atMs > newSince && id !in tapped
     // opening a report folder marks it seen
     LaunchedEffect(folder) {
         if (folder != null && folder in reportFolders()) {
@@ -249,7 +256,7 @@ fun MailScreen(
                                     "AID" -> "🤝" to "Aid from ${m.senderName}"
                                     else -> "🛡" to "Alliance notice"
                                 }
-                                PaperListRow(icon, title, m.body, agoText(m.createdAt.ms(), nowEpochMs), bold = false, maxLines = 4, onClick = null)
+                                PaperListRow(icon, title, m.body, agoText(m.createdAt.ms(), nowEpochMs), bold = isNew(m.id, m.createdAt.ms()), maxLines = 4, onClick = null)
                             }
                         }
                         MailFolder.SCOUT -> {
@@ -261,8 +268,8 @@ fun MailScreen(
                                     title = (if (r.id in starred) "★ " else "") + if (incoming) "${r.scoutName} scouted you" else "Scouted ${r.targetName}",
                                     line = if (incoming) "They saw intel Lv ${r.intelLevel}" else "Keep Lv ${r.keepLevel} • Power ${formatCompact(r.power)} • X:${r.coordX} Y:${r.coordY}",
                                     time = agoText(r.createdAtMs, nowEpochMs),
-                                    bold = incoming && r.createdAtMs > (seen[MailFolder.SCOUT] ?: 0L)
-                                ) { onOpenScoutReport(r) }
+                                    bold = incoming && isNew(r.id, r.createdAtMs)
+                                ) { tapped += r.id; onOpenScoutReport(r) }
                             }
                         }
                         else -> {
@@ -303,9 +310,9 @@ fun MailScreen(
                                         " • losses ${formatCompact(log.troopsLost)}" +
                                         (log.lootFood + log.lootTimber + log.lootStone + log.lootGold).let { if (it > 0) " • plunder ${formatCompact(it)}" else "" },
                                     time = agoText(log.createdAt.ms(), nowEpochMs),
-                                    bold = log.createdAt.ms() > (seen[folder] ?: 0L),
+                                    bold = isNew(log.id, log.createdAt.ms()),
                                     titleColor = if (folder == MailFolder.HARVEST) PaperInk else if (won) Color(0xFF2E7A32) else PaperRed
-                                ) { battle = log }
+                                ) { tapped += log.id; battle = log }
                             }
                         }
                     }
@@ -448,15 +455,26 @@ private fun FolderRow(f: MailFolder, unread: Int, onClick: () -> Unit) {
     }
 }
 
+/** Unread mail: bright paper, gold edge and a red dot. Read mail: darker paper, faded (so new mail stands out). */
+private val PaperUnread = Color(0xFFF7F3EA)
+private val PaperRead = Color(0xFFD3CDC2)
+
+@Composable
+private fun UnreadDot(modifier: Modifier = Modifier) {
+    Box(modifier.size(9.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFD7263D)).testTag("mail_unread_dot"))
+}
+
+/** [bold] = unread / new. */
 @Composable
 private fun PaperListRow(
     icon: String, title: String, line: String, time: String, bold: Boolean, maxLines: Int = 1,
     titleColor: Color = PaperInk, onClick: (() -> Unit)?
 ) {
     Row(
-        Modifier.fillMaxWidth().background(Color(0xFFF2EFE9), RoundedCornerShape(3.dp))
-            .border(BorderStroke(1.dp, if (bold) Color(0xFFC4AE84) else Color(0xFFD2CCC0)), RoundedCornerShape(3.dp))
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(10.dp),
+        Modifier.fillMaxWidth().background(if (bold) PaperUnread else PaperRead, RoundedCornerShape(3.dp))
+            .border(BorderStroke(if (bold) 1.5.dp else 1.dp, if (bold) Color(0xFFC4AE84) else Color(0xFFBDB6AA)), RoundedCornerShape(3.dp))
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(10.dp)
+            .alpha(if (bold) 1f else 0.6f).testTag(if (bold) "mail_row_unread" else "mail_row_read"),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(icon, fontSize = 24.sp)
@@ -466,7 +484,10 @@ private fun PaperListRow(
             Text(line, color = PaperDim, fontSize = 12.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(6.dp))
-        Text(time, color = PaperDim, fontSize = 11.sp)
+        Column(horizontalAlignment = Alignment.End) {
+            Text(time, color = PaperDim, fontSize = 11.sp)
+            if (bold) UnreadDot(Modifier.padding(top = 5.dp))
+        }
     }
 }
 
@@ -490,9 +511,10 @@ private fun DirectRow(r: com.example.data.ChatRoom, myUid: String, nowMs: Long, 
     val face = peer?.id?.let { faces[it] }
     val avatar = face?.avatar ?: peer?.avatar ?: "crest:1"
     val frameArt = com.example.data.Decor.frameArt(peer?.frame)
-    Row(Modifier.fillMaxWidth().background(Color(0xFFF2EFE9), RoundedCornerShape(3.dp))
-        .border(BorderStroke(1.dp, if (r.unread > 0) Color(0xFFC4AE84) else Color(0xFFD2CCC0)), RoundedCornerShape(3.dp))
-        .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp).testTag("mail_dm_${r.id}"),
+    val fresh = r.unread > 0
+    Row(Modifier.fillMaxWidth().background(if (fresh) PaperUnread else PaperRead, RoundedCornerShape(3.dp))
+        .border(BorderStroke(if (fresh) 1.5.dp else 1.dp, if (fresh) Color(0xFFC4AE84) else Color(0xFFBDB6AA)), RoundedCornerShape(3.dp))
+        .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp).alpha(if (fresh) 1f else 0.6f).testTag("mail_dm_${r.id}"),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp)) {
             Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)) { LordAvatar(avatar = avatar, avatarUrl = face?.url, size = 44.dp) }
