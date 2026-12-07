@@ -1665,3 +1665,12 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 2. The stronghold jumps to the spot, alliance chat says so, the Treasury drops by 50K Food / Wood / Stone + 25K Gold, and garrisoned troops come home.
 3. Try again straight away: "The stronghold moved recently: it can move again in 6d 23h."
 4. Officers (R4) don't see the option; the Crownlands, walls and gate approaches are refused with the same reasons as founding.
+
+## Update highlights (part 195)
+1. Merge a PR whose description has a **Player notes:** list. When the main build finishes, the "latest" release says **What's new** with those lines, and #updates gets the post (if the webhook secret is set).
+2. On an older sideload build, open the game: the update box lists **What's new** above Download update.
+
+## Tappable report coordinates (part 196, SQL 196)
+1. Open a scout report from the Watchtower: the target's coordinates are gold-blue, underlined, with 📍, and read like map coordinates (0–899), not big numbers. Tap them: the report closes and the map opens on that castle.
+2. Open a battle report in Mail: tap **Battle Position**, or either side's X/Y under the names: the map opens on that spot.
+3. Share a battle report and a scout report to chat: both cards now show the 📍 badge; tap it to jump. Open the shared report from chat and tap its coordinates: chat closes and the map shows the spot.

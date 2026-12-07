@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `194` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `194` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `196` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `196` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -190,3 +190,4 @@ throwaway project, never on the live game.
 | 192 | The Discord bot uses the anon key: `bot_alliance`, `bot_leaderboard`, `bot_player` are callable by anon again (read-only lookups) |
 | 193 | **Tighten access** (Supabase advisor): 21 internal `cf_*` SECURITY DEFINER helpers can no longer be called straight from the API (kept: `cf_in_room`, `cf_realm_visible` for read policies, `cf_title_pct` for two invoker helpers); the 8 read policies on role `public` (castle_reinforcements, decor_items, gear_items, player_decor, realms, research_nodes, talent_nodes, trade_log) are signed-in only; the 2 plpgsql functions without a search_path get one. The 283 small SQL helpers keep no path on purpose (inlining, part 150). The bot_* lookups are unchanged |
 | 194 | **Move the stronghold**: `relocate_stronghold(x, y)`, leader only; same placement rules as founding (outer districts, off walls, away from gates / Keeps / Citadel / landmarks / castles / other strongholds); 50k Food, Wood, Stone + 25k Gold from the Treasury; 7-day cooldown (`strongholds.moved_at`); not while under siege or attacked in the last 30 min; the garrison goes home; banners stay and supply lines are recomputed. Strongholds stay open to attack at any time |
+| 196 | **Report coordinates**: shared battle and scout report cards in chat carry map squares (battle `def_xy`, scout units ÷ 14), so their 📍 badge shows and jumps to the right spot. (195 was app-only: update highlights) |

@@ -149,9 +149,23 @@ object ChatCoords {
     fun format(x: Long, y: Long) = "X:$x Y:$y"
 }
 
+/**
+ * Part 196: report positions as map squares (the X/Y the map, chat and castles use). Scout reports keep server units
+ * (14 per square); battle reports keep tiles (6 per square).
+ */
+object ReportCoords {
+    fun fromUnits(u: Long): Long = (u / SERVER_MAP_SCALE).coerceIn(0L, REALM_SQUARES - 1)
+    fun fromTiles(t: Long): Long = (t / TILES_PER_SQUARE_L).coerceIn(0L, REALM_SQUARES - 1)
+    private const val TILES_PER_SQUARE_L = 6L
+}
+
 /** Map jump requests from outside the map (chat coordinate chips, part 151). The map takes and clears them. */
 object MapJump {
     val request = kotlinx.coroutines.flow.MutableStateFlow<Pair<Long, Long>?>(null)
+    /** Part 196: asks the app to switch to the realm map (and close what's over it); counts up on each ask. */
+    val openMap = kotlinx.coroutines.flow.MutableStateFlow(0)
+    /** Show this spot on the realm map from anywhere (report coordinates, part 196). */
+    fun go(x: Long, y: Long) { request.value = x to y; openMap.value += 1 }
 }
 
 @Serializable

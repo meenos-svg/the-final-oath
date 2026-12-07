@@ -435,6 +435,12 @@ fun CrownfallMainShell(
             onDismiss = { scoutReportsOpen = false }
         )
     }
+    // part 196: a tapped report coordinate: go to the map and close the report screens over it
+    val openMapAsk by com.example.data.MapJump.openMap.collectAsStateWithLifecycle()
+    LaunchedEffect(openMapAsk) {
+        if (openMapAsk == 0) return@LaunchedEffect
+        selectedTab = 1; scoutReportsOpen = false; viewModel.showScoutReport(null); chatOpen = false; chatStartRoom = null
+    }
     openScoutReport?.let { rep ->
         ScoutReportDialog(report = rep, myUid = viewModel.currentUserId, nowEpochMs = nowEpochMs,
             onDismiss = { viewModel.showScoutReport(null) },
