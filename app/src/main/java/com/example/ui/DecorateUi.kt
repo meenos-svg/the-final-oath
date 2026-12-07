@@ -276,6 +276,7 @@ internal fun decorSwatch(key: String): Brush = when (key) {
     "PLAIN_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFEDE3C8), Color(0xFF5A5040)))
     "BULL_KEEP", "BULL_WINGS", "BULL_FRAME", "BULL_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFFF7A2A), Color(0xFF1A0806)))
     "HEART_KEEP", "HEART_WINGS", "HEART_FRAME", "HEART_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFE8455E), Color(0xFF2A0A10)))
+    "JADE_KEEP" -> Brush.radialGradient(listOf(Color(0xFF8FE8D0), Color(0xFF0E2A26)))
     "FAIRY_KEEP", "FAIRY_WINGS", "FAIRY_FRAME", "FAIRY_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFF6FD8A8), Color(0xFF0E2416)))
     else -> Brush.radialGradient(listOf(Color(0xFF5A5A50), Color(0xFF1A1A18)))
 }

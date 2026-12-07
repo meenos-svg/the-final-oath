@@ -100,6 +100,7 @@ object Decor {
         "BULL_KEEP" -> "skin_bull"
         "HEART_KEEP" -> "skin_heart"
         "FAIRY_KEEP" -> "skin_fairy"
+        "JADE_KEEP" -> "skin_jade"
         else -> null
     }
 
@@ -121,6 +122,7 @@ object Decor {
         "BULL_KEEP" -> 0xFFFF6A1E
         "HEART_KEEP" -> 0xFFFF4D6D
         "FAIRY_KEEP" -> 0xFF5FE0C0
+        "JADE_KEEP" -> 0xFF7FE8C8
         else -> null
     }
 
@@ -141,7 +143,9 @@ object Decor {
         "skin_fairy" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "wings_fairy" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "frame_fairy" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
-        "bubble_fairy" to AnimSpec(cols = 5, frames = 30, fps = 12f, pingPong = false)
+        "bubble_fairy" to AnimSpec(cols = 5, frames = 30, fps = 12f, pingPong = false),
+        // part 179: Jade Sky dragon, a 3.3 s loop
+        "skin_jade" to AnimSpec(cols = 8, frames = 40, fps = 12f, pingPong = false)
     )
 
     /** Animated chat frame art for a frame key, or null for the drawn rings. */
