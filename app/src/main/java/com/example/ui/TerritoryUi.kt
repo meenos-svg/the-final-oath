@@ -24,11 +24,15 @@ import com.example.ui.theme.WeatheredAsh
 /** Long-press on the map: officers plant banners or build the Alliance Mine (part 67); any member can burn a rival banner (part 72). */
 @Composable
 fun BannerDialog(x: Long, y: Long, empire: PlayerEmpire, banners: List<TurfBanner>, onPlant: () -> Unit, onMine: (String) -> Unit, onDismiss: () -> Unit,
-                 canPlant: Boolean = true, onBurn: (TurfBanner) -> Unit = {}, ownStrongholds: List<Pair<Long, Long>> = emptyList()) {
+                 canPlant: Boolean = true, onBurn: (TurfBanner) -> Unit = {}, ownStrongholds: List<Pair<Long, Long>> = emptyList(),
+                 nowMs: Long = System.currentTimeMillis(), onBuild: (TurfBanner) -> Unit = {}, onLeaveBuild: (TurfBanner) -> Unit = {}) {
     val ours = banners.count { it.allianceId == empire.allianceId }
     val onTurf = canPlant && Territory.inTurf(banners, empire.allianceId, x, y, ownStrongholds)
     val touches = Territory.touchesLand(banners, empire.allianceId, x, y, ownStrongholds)
     val rivals = Territory.rivalsAt(banners, empire.allianceId, x, y)
+    // part 182: our banner sites near this spot (any member can send builders)
+    val sites = banners.filter { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() && it.constructing &&
+        kotlin.math.abs(it.sqX - x) <= Territory.BANNER_RADIUS && kotlin.math.abs(it.sqY - y) <= Territory.BANNER_RADIUS }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = ForgedIron,
@@ -40,6 +44,18 @@ fun BannerDialog(x: Long, y: Long, empire: PlayerEmpire, banners: List<TurfBanne
                         "(${formatCompact(Territory.BURN_DUEL_POINTS)} points on Duel Day 6).", color = ParchmentIvory, fontSize = 13.sp)
                     OutlinedButton(onClick = { onBurn(b) }, modifier = Modifier.testTag("burn_banner")) { Text("🔥 Burn this banner") }
                 }
+                sites.forEach { b ->
+                    val pct = (b.buildProgress(nowMs) * 100).toInt()
+                    val left = b.buildLeftMs(nowMs)
+                    Text("🚧 Banner site at (${b.sqX}, ${b.sqY}): $pct% built" + (left?.let { " • done in ${com.example.data.formatCountdown(it)}" } ?: " • no builders yet"),
+                        color = CrownGold, fontSize = 13.sp)
+                    Text("Send troops to build it: the more troop power working, the faster it rises. It holds no land until it's finished.",
+                        color = WeatheredAsh, fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedButton(onClick = { onBuild(b) }, modifier = Modifier.testTag("build_banner")) { Text("🔨 Send builders") }
+                        OutlinedButton(onClick = { onLeaveBuild(b) }, modifier = Modifier.testTag("leave_banner_build")) { Text("Call mine back") }
+                    }
+                }
                 if (canPlant) {
                     val (stone, wood) = Territory.bannerCost(ours)
                     Text("A banner claims the 15 × 15 squares around it (only on its side of a wall) and must touch your connected land. " +
@@ -50,7 +66,7 @@ fun BannerDialog(x: Long, y: Long, empire: PlayerEmpire, banners: List<TurfBanne
                     Territory.PERKS.forEach { Text("• $it", color = WeatheredAsh, fontSize = 12.sp) }
                     if (!touches) Text("Too far: a new banner must touch your alliance's land.", color = WeatheredAsh, fontSize = 12.sp)
                     OutlinedButton(onClick = onPlant, enabled = touches, modifier = Modifier.testTag("plant_banner")) {
-                        Text("🚩 Plant a banner (Treasury)")
+                        Text("🚩 Place a banner site (Treasury)")
                     }
                 }
                 if (onTurf) {

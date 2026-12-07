@@ -1557,3 +1557,9 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 3. Try a banner just across a wall from your land: refused with "District gate locked …" or "Capture the … Gate to expand into …".
 4. (Admin / SQL) give your alliance a gate next to your land while it's open: banners can now be planted on the far side; give the gate to another alliance: those banners go cut off (no land drawn) until you take it back.
 5. Raising a stronghold costs nothing from your city; it's refused in the Crownlands and near gates / Capital Keeps.
+
+## Banner construction (SQL 182)
+1. Place a banner site (officer): chat says "placed a banner site … Send troops to build it!". The map shows no land for it yet.
+2. Long-press the site: "🚧 Banner site … 0% built • no builders yet" with "🔨 Send builders". Send a march: when it arrives the dialog shows the % and "done in …" (about an hour for ~50k tier-1 troops; bigger armies faster, never under 10 minutes).
+3. "Call mine back" returns your troops at once; the rest keep building.
+4. When it finishes: chat "A banner … is built", its land appears, builders are home.

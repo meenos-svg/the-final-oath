@@ -379,8 +379,16 @@ class CrownfallViewModel(
     fun plantBanner(x: Long, y: Long) {
         runAction {
             spawnRepository.plantBanner(x, y)
-                .onSuccess { postMessage("Banner planted at ($x, $y): the land around it is your alliance's.") }
+                .onSuccess { postMessage("Banner site placed at ($x, $y): send troops to build it.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't plant the banner.") }
+        }
+    }
+
+    fun leaveBannerBuild(id: String) {
+        runAction {
+            spawnRepository.leaveBannerBuild(id)
+                .onSuccess { postMessage("Your builders are heading home.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't call the builders back.") }
         }
     }
 

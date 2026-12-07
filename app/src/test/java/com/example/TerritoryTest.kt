@@ -53,4 +53,16 @@ class TerritoryTest {
         assertFalse(Territory.inTurf(emptyList(), "A", 452, 100, sh))    // across the wall: not ours
         assertFalse(Territory.touchesLand(emptyList(), "A", 455, 100, sh))   // a banner can't chain across without a gate
     }
+
+    @Test fun bannerSiteProgress() {   // part 182
+        val site = TurfBanner(id = "s", allianceId = "A", gx = 129, gy = 129, state = "CONSTRUCTING",
+            buildPoints = 0.0, buildRate = 950_000.0, buildAt = "2026-12-07T00:00:00Z", buildRequired = 3.42e9)
+        val t0 = java.time.Instant.parse("2026-12-07T00:00:00Z").toEpochMilli()
+        assertEquals(0f, site.buildProgress(t0), 0.001f)
+        assertEquals(0.5f, site.buildProgress(t0 + 30 * 60_000L), 0.01f)       // half an hour of a ~950k-power march
+        assertEquals(30 * 60_000.0, site.buildLeftMs(t0 + 30 * 60_000L)!!.toDouble(), 60_000.0)
+        assertEquals(1f, site.copy(state = "ACTIVE").buildProgress(t0), 0.001f)
+        // a huge army is capped: never under 10 minutes
+        assertEquals(1f, site.copy(buildRate = 1e12).buildProgress(t0 + 10 * 60_000L), 0.001f)
+    }
 }

@@ -13,8 +13,27 @@ data class TurfBanner(
     val gy: Int = 0,
     /** part 181: false when its supply line to the stronghold is cut (it holds no land then) */
     val connected: Boolean = true,
-    val state: String = "ACTIVE"
+    val state: String = "ACTIVE",
+    /** part 182: a new banner is a building site until builders finish it (troop power x seconds) */
+    @SerialName("build_points") val buildPoints: Double = 0.0,
+    @SerialName("build_rate") val buildRate: Double = 0.0,
+    @SerialName("build_at") val buildAt: String = "",
+    @SerialName("build_required") val buildRequired: Double = 3.42e9
 ) {
+    val constructing: Boolean get() = state == "CONSTRUCTING"
+    /** Build progress 0..1 at [nowMs] (same maths as cf_build_settle: rate capped so a site takes at least 10 minutes). */
+    fun buildProgress(nowMs: Long): Float {
+        if (!constructing) return 1f
+        val since = buildAt.toEpochMs().takeIf { it > 0 }?.let { ((nowMs - it) / 1000.0).coerceAtLeast(0.0) } ?: 0.0
+        val rate = minOf(buildRate, buildRequired / 600.0)
+        return ((buildPoints + rate * since) / buildRequired).toFloat().coerceIn(0f, 1f)
+    }
+    /** Milliseconds until the site is built at the current rate, or null when nobody is building. */
+    fun buildLeftMs(nowMs: Long): Long? {
+        val rate = minOf(buildRate, buildRequired / 600.0)
+        if (!constructing || rate <= 0) return null
+        return ((1f - buildProgress(nowMs)) * buildRequired / rate * 1000).toLong()
+    }
     /** Centre in map squares (6 tiles a square). */
     val squareX get() = gx / 6f
     val squareY get() = gy / 6f
