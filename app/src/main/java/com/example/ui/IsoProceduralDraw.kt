@@ -254,7 +254,9 @@ fun DrawScope.drawTerritory(t: TerritoryPaths, colors: Array<Color>, fillAlpha: 
  * from the stronghold (dim, dashed), turrets (a tower and their range) and the placement ghost (green / red fill).
  */
 class TurfMark(val x: Int, val y: Int, val r: Int, val color: Color, val dashed: Boolean = false, val dim: Boolean = false,
-               val progress: Float? = null, val turret: Boolean = false, val ghostOk: Boolean? = null)
+               val progress: Float? = null, val turret: Boolean = false, val ghostOk: Boolean? = null,
+               /** part 189: an occupied square: a filled square with a little flag */
+               val flag: Boolean = false)
 
 private fun isoSquare(p: Path, x0: Float, y0: Float, x1: Float, y1: Float) {
     p.reset()
@@ -285,6 +287,13 @@ fun DrawScope.drawTurfMarks(marks: List<TurfMark>, strokeWorld: Float) {
             drawCircle(Color(0xFF2A1A12), HALF_W * 0.9f, Offset(cx, cy - HALF_H * 1.2f))
             drawCircle(m.color, HALF_W * 0.9f, Offset(cx, cy - HALF_H * 1.2f), style = Stroke(strokeWorld))
             p.reset(); p.moveTo(cx, cy - HALF_H * 3.4f); p.lineTo(cx + HALF_W * 0.6f, cy - HALF_H * 1.6f); p.lineTo(cx - HALF_W * 0.6f, cy - HALF_H * 1.6f); p.close()
+            drawPath(p, m.color)
+        }
+        if (m.flag) {
+            drawPath(p.also { isoSquare(it, x0, y0, x1, y1) }, m.color.copy(alpha = 0.30f))
+            val px = cx; val base = cy - HALF_H * 0.2f; val top = base - HALF_H * 3.2f
+            drawLine(Color(0xFF2A1A12), Offset(px, base), Offset(px, top), strokeWidth = strokeWorld * 0.8f)
+            p.reset(); p.moveTo(px, top); p.lineTo(px + HALF_W * 1.1f, top + HALF_H * 0.7f); p.lineTo(px, top + HALF_H * 1.4f); p.close()
             drawPath(p, m.color)
         }
         m.progress?.let { pr ->

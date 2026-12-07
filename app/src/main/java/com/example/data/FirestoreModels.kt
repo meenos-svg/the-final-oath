@@ -333,8 +333,13 @@ data class WorldMarch(
     val arrivesAtEpochMs: Long = 0L,
     val status: String = "MARCHING",
     @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null
+    @ServerTimestamp val updatedAt: Timestamp? = null,
+    /** part 189: when an OCCUPY march started holding its square (0 = still on the way, or not an occupation) */
+    val occupiedAtEpochMs: Long = 0L
 ) {
+    /** part 189: troops standing on a square they occupy */
+    val holding: Boolean get() = marchType == "OCCUPY" && occupiedAtEpochMs > 0L
+
     fun toCreateMap(): Map<String, Any> = mapOf(
         "ownerUid" to ownerUid,
         "realmId" to realmId,

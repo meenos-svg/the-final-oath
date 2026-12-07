@@ -38,7 +38,8 @@ private data class MarchRow(
     @SerialName("troops_json") val troops: JsonObject? = null,
     @SerialName("troop_power") val troopPower: Long = 0,
     val status: String = "MARCHING",
-    val players: MarchOwner? = null
+    val players: MarchOwner? = null,
+    @SerialName("occupied_at") val occupiedAt: String? = null
 )
 
 @Serializable
@@ -149,7 +150,8 @@ class WorldWarRepository(
                 siegeSent = m.troops.count("siege"),
                 departedAtEpochMs = m.departedAt.toEpochMs(),
                 arrivesAtEpochMs = m.arrivesAt.toEpochMs(),
-                status = m.status
+                status = m.status,
+                occupiedAtEpochMs = m.occupiedAt.toEpochMs()
             )
         }
         }

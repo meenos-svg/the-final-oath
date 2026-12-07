@@ -1632,3 +1632,11 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 4. 📖 → name it, pick 👍 Friendly or 💀 Enemy (an enemy castle starts on Enemy) → Save: "📖 Bookmarked …".
 5. Left map tools → 📖 book: Friendly / Enemy tabs with counts; tap a coordinate to jump there; ✕ asks, then removes it.
 6. Sign in on another phone: the same bookmarks are there.
+
+## Occupy a square (SQL 189)
+
+1. Tap open ground on the realm map → **🚩 Occupy** → pick troops → March.
+2. When they arrive, a notice says "My troops are holding X:… Y:…" and a green flag stands on the square (no march line).
+3. Tap your flag: the ring offers **Recall**; recall brings the troops home.
+4. On another account (not an ally), tap the red flag: **Attack** sends a march; the battle report shows up in Mail. Win and the holders go home.
+5. Allies see a blue flag and get no Attack button. Nobody can build, teleport or land on a held square.
