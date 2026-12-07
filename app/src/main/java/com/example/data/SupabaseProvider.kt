@@ -5,6 +5,7 @@ package com.example.data
 import com.example.BuildConfig
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.Postgrest
@@ -45,6 +46,13 @@ object SupabaseProvider {
             install(Storage)
         }
     }
+
+    /**
+     * True while someone is signed in. Background loops check this first: after a session ends the view model and the
+     * repositories outlive the game screen, and without it they kept calling the server as a guest every second
+     * (thousands of "permission denied" errors an hour).
+     */
+    fun signedIn(): Boolean = runCatching { client.auth.currentSessionOrNull() != null }.getOrDefault(false)
 }
 
 /**

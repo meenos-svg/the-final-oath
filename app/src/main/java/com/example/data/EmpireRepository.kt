@@ -104,6 +104,7 @@ class EmpireRepository(
     }
 
     private suspend fun refreshKingdoms() {
+        if (!SupabaseProvider.signedIn()) return   // signed out: nothing to load
         val realm = viewedRealmId ?: homeRealmId ?: return
         val atHome = realm == homeRealmId
         val c = MapView.center.value
