@@ -130,6 +130,8 @@ data class PlayerEmpire(
     val troopStacks: Map<String, Map<String, Long>> = emptyMap(),
     /** Wounded per type per tier (part 109); healing takes the highest tiers first. */
     val woundedStacks: Map<String, Map<String, Long>> = emptyMap(),
+    /** part 190: Alliance Citadel jobs running; each takes a march slot like a march */
+    val citadelJobsRunning: Int = 0,
     /** The Ancient Wyrm (parts 114-115): Scales to spend, and the title / avatar frame shown. */
     val wyrmScales: Long = 0L,
     /** Part 116: the map search's last kind and each kind's level. */

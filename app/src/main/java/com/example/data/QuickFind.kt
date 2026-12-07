@@ -119,7 +119,9 @@ object QuickFind {
         val marching = myMarches.filter { it.status == "MARCHING" }.sortedBy { it.arrivesAtEpochMs }
         val marchRows = (0 until Research.marchSlots(e)).map { i ->
             val m = marching.getOrNull(i)
-            if (m != null) QuickRow("march_$i", "🐎", "March ${i + 1}", "${m.marchType.lowercase().replaceFirstChar { it.uppercase() }} → ${m.targetName} • ${left(m.arrivesAtEpochMs - now)}",
+            val working = m == null && i < marching.size + e.citadelJobsRunning   // part 190: citadel work takes a slot
+            if (working) QuickRow("march_$i", "⚒", "March ${i + 1}", "Working in the Alliance Citadel", QuickState.BUSY, QuickAction.Realm)
+            else if (m != null) QuickRow("march_$i", "🐎", "March ${i + 1}", "${m.marchType.lowercase().replaceFirstChar { it.uppercase() }} → ${m.targetName} • ${left(m.arrivesAtEpochMs - now)}",
                 QuickState.BUSY, QuickAction.Realm)
             else QuickRow("march_$i", "🐎", "March ${i + 1}", "Free • send an army", QuickState.IDLE, QuickAction.Realm)
         }

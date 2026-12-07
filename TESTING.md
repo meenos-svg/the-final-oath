@@ -1640,3 +1640,9 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 3. Tap your flag: the ring offers **Recall**; recall brings the troops home.
 4. On another account (not an ally), tap the red flag: **Attack** sends a march; the battle report shows up in Mail. Win and the holders go home.
 5. Allies see a blue flag and get no Attack button. Nobody can build, teleport or land on a held square.
+
+## Citadel work uses march slots (SQL 190, GitHub #283)
+
+1. Start a job in the Alliance Citadel.
+2. Quick Find → Dispatches: one slot shows "⚒ Working in the Alliance Citadel"; Troop Details counts it in Dispatches (e.g. 1/3).
+3. Fill the remaining slots with marches: a new march (or another citadel job) is refused with "All N march slots are busy".
