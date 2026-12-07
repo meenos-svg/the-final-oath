@@ -58,13 +58,19 @@ object DecorAnimArt {
     }
 }
 
+/**
+ * The sheet for [name], or null while it loads. The image is kept with its name, so when [name] changes (picking
+ * another piece in Decorate) the old sheet is never laid out on the new sheet's grid, which showed two stacked wings.
+ */
 @Composable
 fun rememberDecorAnim(name: String?): ImageBitmap? {
     val ctx = LocalContext.current
-    val img by produceState<ImageBitmap?>(name?.let { DecorAnimArt.cached(it) }, name) {
-        if (name != null && value == null) value = DecorAnimArt.load(ctx.applicationContext, name)
+    val loaded by produceState<Pair<String, ImageBitmap>?>(name?.let { n -> DecorAnimArt.cached(n)?.let { n to it } }, name) {
+        if (name == null) { value = null; return@produceState }
+        val img = DecorAnimArt.cached(name) ?: DecorAnimArt.load(ctx.applicationContext, name)
+        value = img?.let { name to it }
     }
-    return img
+    return loaded?.takeIf { it.first == name }?.second
 }
 
 /** A clock that ticks every frame while shown. */

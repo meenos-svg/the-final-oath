@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -90,7 +91,7 @@ fun DecorateScreen(
             val picked = list.firstOrNull { it.key == pickedKey } ?: state.equipped(tab) ?: list.firstOrNull()
 
             // ---- preview
-            Box(Modifier.fillMaxWidth().height(300.dp).background(Brush.verticalGradient(listOf(Color(0xFF2C3A24), Color(0xFF1A2216)))),
+            Box(Modifier.fillMaxWidth().height(300.dp).clipToBounds().background(Brush.verticalGradient(listOf(Color(0xFF2C3A24), Color(0xFF1A2216)))),
                 contentAlignment = Alignment.Center) {
                 // part 144: the whole look (castle with wings, portrait with frame, a chat line) with the picked piece swapped in.
                 // #233: by default only the picked piece changes, so the rest is what you really wear; a set piece offers
