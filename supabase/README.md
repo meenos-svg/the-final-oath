@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `182` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `182` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `183` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `183` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -178,3 +178,4 @@ throwaway project, never on the live game.
 | 180 | Rest of the **Jade Sky** set (gift only): wings, chat frame (the dragon curled into a ring) and chat bubble; `admin_give` 'DECOR' 'JADE_SKY' gives all four in one mail |
 | 181 | **Alliance territory, part 1 (core rules)**: banners and the stronghold are paid from the Alliance Treasury (`citadel_state`; banner 20k Stone + 10k Wood, +25% per banner up; stronghold free, officers or leader, outer districts only, away from gates / Capital Keeps / the Citadel); banners claim 15 × 15, the stronghold 21 × 21, only inside their own district; an alliance holding an open gate (inner gates: Crownlands phase or a Realm War) bridges 19 × 19 over its wall; supply lines (`cf_turf_recompute`, breadth-first from the stronghold, on every banner / stronghold / gate change) cut off banners past a lost gate (`alliance_banners.connected`); rivals can't claim gate approaches; Treasury income: 2k/2k/2k/1k an hour per stronghold level + 5% of gathering on connected land; pre-181 banners keep their land (trimmed at walls) but can't anchor across one |
 | 182 | **Alliance territory, part 2 (construction marches)**: a new banner is a site (`state = CONSTRUCTING`, no land, anchors nothing); members send builders (REINFORCE march on the BANNER); build rate = total troop power working (`banner_builders`, settled from timestamps; ~50k T1 ≈ 1 h, never under 10 min); done → ACTIVE, land appears, builders' troops return; `leave_banner_build` calls yours back; a burned site sends its builders home; finished by the district clock every minute |
+| 183 | **Alliance territory, part 3 (turrets and forward outposts)**: `alliance_banners.kind` BANNER / TURRET / OUTPOST, placed by officers or the leader with `place_alliance_building` (Treasury: turret 60k Stone 40k Wood 20k Gold, outpost 100k / 50k / 50k) and built like banners; turrets (4 max, on own connected land, no land of their own) strike enemy marches within 10 squares for 3% a minute (max 5 strikes a march, `marches.turret_hits`, most to the hospital) and give members' castles in range +10% troop defense (`cf_turret_pct` in `cf_title_pct`); a forward outpost (one per realm, Crownlands side within 9 of an inner gate the alliance holds while open) claims 15 × 15 and roots supply lines while that gate is held, so banners can chain in the Crownlands without a stronghold in that realm |

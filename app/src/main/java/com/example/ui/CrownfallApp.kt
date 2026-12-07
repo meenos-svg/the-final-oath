@@ -800,6 +800,7 @@ fun CrownfallMainShell(
                                         banners = banners,
                                         onPlantBanner = viewModel::plantBanner,
                                         onLeaveBannerBuild = viewModel::leaveBannerBuild,
+                                        onPlaceAllianceBuilding = viewModel::placeAllianceBuilding,
                                         onBuildMine = viewModel::buildAllianceMine,
                                         onRallyBoss = viewModel::rallyBoss,
                                         onLaunchRally = viewModel::launchAllianceRally,

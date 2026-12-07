@@ -51,6 +51,14 @@ class SpawnRepository {
         }); GameSignals.poke(); Unit
     }
 
+    /** part 183: place a TURRET or OUTPOST site (paid from the Alliance Treasury) */
+    suspend fun placeAllianceBuilding(kind: String, squareX: Long, squareY: Long): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("place_alliance_building", buildJsonObject {
+            put("p_kind", kind)
+            put("p_x", (squareX * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt()); put("p_y", (squareY * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt())
+        }); GameSignals.poke(); Unit
+    }
+
     /** part 182: call your builders back from a banner site */
     suspend fun leaveBannerBuild(id: String): Result<Unit> = supabaseResult {
         client.postgrest.rpc("leave_banner_build", buildJsonObject { put("p_banner", id) }); GameSignals.poke(); Unit

@@ -321,6 +321,7 @@ fun RealmMapScreen(
     banners: List<com.example.data.TurfBanner> = emptyList(),
     onPlantBanner: (Long, Long) -> Unit = { _, _ -> },
     onLeaveBannerBuild: (String) -> Unit = {},
+    onPlaceAllianceBuilding: (String, Long, Long) -> Unit = { _, _, _ -> },
     onBuildMine: (Long, Long, String) -> Unit = { _, _, _ -> },
     onRallyBoss: (com.example.data.WorldSpawn, Boolean) -> Unit = { _, _ -> },
     // part 116: the Ancient Wyrm
@@ -733,7 +734,7 @@ fun RealmMapScreen(
                 if (it.kind == "CITADEL") ISO_MAP_CONFIG.CITADEL_TERRITORY_RADIUS else ISO_MAP_CONFIG.LANDMARK_TERRITORY_RADIUS)
         }
         // part 181: 15 x 15 squares in the banner's own district; a banner cut off from the stronghold holds no land
-        banners.filter { (it.realmId.isBlank() || it.realmId == shownRealmId) && it.allianceId.isNotBlank() && it.connected && it.state == "ACTIVE" }.forEach { b ->
+        banners.filter { (it.realmId.isBlank() || it.realmId == shownRealmId) && it.allianceId.isNotBlank() && it.connected && it.state == "ACTIVE" && it.claimsLand }.forEach { b ->
             g.claim(slot(b.allianceId), b.sqX, b.sqY, Territory.BANNER_RADIUS, district = com.example.data.Districts.slot(b.sqX.toLong(), b.sqY.toLong()))
         }
         buildTerritoryPaths(g, slots.size) to Array(slots.size) { i -> allianceColor(slots.keys.elementAt(i)) }
@@ -1443,15 +1444,16 @@ fun RealmMapScreen(
             nowMs = nowEpochMs,
             onBuild = { b -> buildBanner = b; bannerSpot = null },
             onLeaveBuild = { b -> onLeaveBannerBuild(b.id); bannerSpot = null },
+            onPlaceBuilding = { kind -> onPlaceAllianceBuilding(kind, bx, by); bannerSpot = null },
             ownStrongholds = strongholdsHere.filter { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }.map { it.coordX to it.coordY })
     }
     buildBanner?.let { b ->
         val bx = (b.gx / 6).toLong(); val by = (b.gy / 6).toLong()
         DispatchScreen(
-            empire = empire, targetName = "Banner site", targetLine = "X:$bx Y:$by • ${(b.buildProgress(nowEpochMs) * 100).toInt()}% built • more troops build faster",
+            empire = empire, targetName = "${b.label.replaceFirstChar { it.uppercase() }} site", targetLine = "X:$bx Y:$by • ${(b.buildProgress(nowEpochMs) * 100).toInt()}% built • more troops build faster",
             targetAvatar = null, gather = false,
             travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, bx, by, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY)),
-            onDispatch = { army -> buildBanner = null; onDispatchMarch("REINFORCE", "BANNER", b.id, "Banner site", bx, by, army) },
+            onDispatch = { army -> buildBanner = null; onDispatchMarch("REINFORCE", "BANNER", b.id, "${b.label} site", bx, by, army) },
             onDismiss = { buildBanner = null })
     }
     burnBanner?.let { b ->

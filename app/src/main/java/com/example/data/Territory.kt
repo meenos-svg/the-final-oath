@@ -14,6 +14,8 @@ data class TurfBanner(
     /** part 181: false when its supply line to the stronghold is cut (it holds no land then) */
     val connected: Boolean = true,
     val state: String = "ACTIVE",
+    /** part 183: BANNER, TURRET (guards land, claims none) or OUTPOST (a supply-line root behind a held inner gate) */
+    val kind: String = "BANNER",
     /** part 182: a new banner is a building site until builders finish it (troop power x seconds) */
     @SerialName("build_points") val buildPoints: Double = 0.0,
     @SerialName("build_rate") val buildRate: Double = 0.0,
@@ -21,6 +23,8 @@ data class TurfBanner(
     @SerialName("build_required") val buildRequired: Double = 3.42e9
 ) {
     val constructing: Boolean get() = state == "CONSTRUCTING"
+    val claimsLand: Boolean get() = kind != "TURRET"
+    val label: String get() = when (kind) { "TURRET" -> "turret"; "OUTPOST" -> "forward outpost"; else -> "banner" }
     /** Build progress 0..1 at [nowMs] (same maths as cf_build_settle: rate capped so a site takes at least 10 minutes). */
     fun buildProgress(nowMs: Long): Float {
         if (!constructing) return 1f
@@ -55,7 +59,7 @@ object Territory {
     const val SIDE_SQUARES = (2 * BANNER_RADIUS + 1).toFloat()
     /** Map square → grid tile (centre of the square). */
     fun tileOf(square: Long) = (square * 6 + 3).toInt()
-    fun covers(b: TurfBanner, squareX: Long, squareY: Long) = b.connected &&
+    fun covers(b: TurfBanner, squareX: Long, squareY: Long) = b.connected && b.claimsLand && !b.constructing &&
         kotlin.math.abs(b.sqX - squareX) <= BANNER_RADIUS && kotlin.math.abs(b.sqY - squareY) <= BANNER_RADIUS &&
         sameDistrict(b.sqX.toLong(), b.sqY.toLong(), squareX, squareY)
     /** A stronghold at map square ([cx], [cy]) covers this square. */
@@ -70,11 +74,15 @@ object Territory {
         val ours = banners.filter { it.allianceId == allianceId }
         if (ours.isEmpty() && strongholds.isEmpty()) return true
         // part 181: only connected banners in the same district (crossing a wall needs a held gate; the server checks that)
-        return ours.any { it.connected && kotlin.math.abs(it.sqX - squareX) <= 2 * BANNER_RADIUS + 1 && kotlin.math.abs(it.sqY - squareY) <= 2 * BANNER_RADIUS + 1 &&
+        return ours.any { it.connected && it.claimsLand && !it.constructing && kotlin.math.abs(it.sqX - squareX) <= 2 * BANNER_RADIUS + 1 && kotlin.math.abs(it.sqY - squareY) <= 2 * BANNER_RADIUS + 1 &&
                 sameDistrict(it.sqX.toLong(), it.sqY.toLong(), squareX, squareY) } ||
             strongholds.any { (cx, cy) -> kotlin.math.abs(cx - squareX) <= STRONGHOLD_RADIUS + BANNER_RADIUS + 1 && kotlin.math.abs(cy - squareY) <= STRONGHOLD_RADIUS + BANNER_RADIUS + 1 &&
                 sameDistrict(cx, cy, squareX, squareY) }
     }
+    /** part 183: turret and forward outpost prices from the Treasury (cf_building_cost): Stone, Wood, Gold */
+    val TURRET_COST = Triple(60_000L, 40_000L, 20_000L)
+    val OUTPOST_COST = Triple(100_000L, 50_000L, 50_000L)
+    const val TURRET_RANGE = 10
     /** Militia guarding every banner; Turf Supremacy raises it (part 72). */
     const val BANNER_GUARD = 50_000L
     /** Duel points for burning a banner on Day 6 (part 70). */
