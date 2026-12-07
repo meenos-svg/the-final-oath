@@ -68,7 +68,7 @@ object TroopTiers {
         if (e.buildingLevel(t.building) < need) return "Tier $next needs ${t.building.displayName} Lv $need"
         if (!Research.tierResearched(e, t.firestoreField, next)) return "Tier $next needs its drills from the Academy"
         val c = promoteCost(t, next)
-        if (e.food < c.food || e.timber < c.timber || e.stone < c.stone || e.gold < c.gold) return "Not enough resources"
+        if (!c.canAfford(e) && !Bag.canUnpackFor(e, c)) return "Not enough resources"   // part 188: the bag counts
         return null
     }
 }

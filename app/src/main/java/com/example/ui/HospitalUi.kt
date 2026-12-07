@@ -131,9 +131,12 @@ fun HospitalHealScreen(
             val why = when {
                 healing -> "The hospital is already healing a group."
                 plan.troops == 0L -> "Choose how many to heal."
-                !plan.affordable(empire) -> "Not enough Food or Gold."
+                !plan.affordable(empire) && !com.example.data.Bag.canUnpackFor(empire, com.example.data.ResourceCost(food = plan.food, gold = plan.gold)) -> "Not enough Food or Gold."
                 else -> null
             }
+            // part 188: short, but the bag covers it: the Heal buttons ask to open crates first
+            if (why == null && !plan.affordable(empire)) Text("🎒 Short on Food or Gold: you'll be asked to open crates from your bag.",
+                color = Color(0xFFFFD27A), fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally).testTag("heal_bag_note"))
             if (why != null) Text(why, color = Color(0xFFFF8A80), fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             if (onQuickHealAll != null && com.example.data.Vip.level(empire.vipPoints) >= 5) {   // VIP 5 batch quick-heal (part 74)
                 val all = Fortifications.maxAffordablePick(empire, nowEpochMs)
