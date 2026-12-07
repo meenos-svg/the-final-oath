@@ -68,18 +68,46 @@ object Fortifications {
     fun healFood(n: Long, e: PlayerEmpire, nowMs: Long) = ceilDiv(n * 6L * healPricePct(e, nowMs), 100L)
     fun healGold(n: Long, e: PlayerEmpire, nowMs: Long) = ceilDiv(n * 3L * healPricePct(e, nowMs), 100L)
 
-    /** Seconds to heal n troops: 2 s each, -2% per hospital level (max -40%), at least 10 s (cf_heal_seconds). */
-    fun healSeconds(n: Long, hospitalLevel: Long): Long {
-        if (n <= 0) return 0
-        val cut = (hospitalLevel.coerceAtLeast(1L) * 2L).coerceAtMost(40L)
-        return maxOf(ceilDiv(n * 2L * (100L - cut), 100L), 10L)
+    /** part 187: seconds to heal one troop of a tier: T1 0.3, T2 0.5, T3 0.8, T4+ 1.2 (cf_heal_tier_secs). */
+    fun healTierSeconds(tier: Int): Double = when { tier <= 1 -> 0.3; tier == 2 -> 0.5; tier == 3 -> 0.8; else -> 1.2 }
+
+    /** Percent a hospital level takes off heal time: 3% a level, at most 60% (part 187). */
+    fun hospitalHealCut(hospitalLevel: Long): Long = (hospitalLevel.coerceAtLeast(1L) * 3L).coerceAtMost(60L)
+
+    /**
+     * Seconds to heal [pick] ({type: count}) before speed bonuses: each type at the average of its wounded tiers
+     * in [stacks] ({type: {tier: count}}, T1 when unknown), less the hospital cut, at least 10 (cf_heal_base_secs).
+     */
+    fun healBaseSeconds(stacks: Map<String, Map<String, Long>>, pick: Map<String, Long>, hospitalLevel: Long): Double {
+        val raw = pick.entries.sumOf { (k, q) ->
+            val s = stacks[k].orEmpty().filterValues { it > 0 }
+            val tot = s.values.sum()
+            val per = if (tot > 0) s.entries.sumOf { (t, c) -> c * healTierSeconds(t.toIntOrNull() ?: 1) } / tot else healTierSeconds(1)
+            q * per
+        }
+        return maxOf(raw * (1 - hospitalHealCut(hospitalLevel) / 100.0), 10.0)
     }
 
-    /** Heal time with Field Triage and Master Apothecaries (start_heal, part 50). */
+    /** Seconds to heal n T1 troops (cf_heal_seconds): 0.3 s each, less the hospital cut, at least 10 s. */
+    fun healSeconds(n: Long, hospitalLevel: Long): Long {
+        if (n <= 0) return 0
+        return maxOf(kotlin.math.ceil(n * 0.3 * (100 - hospitalHealCut(hospitalLevel)) / 100.0 - 1e-9).toLong(), 10L)
+    }
+
+    private fun healBonus(e: PlayerEmpire): Double = (Research.stat(e, "heal_speed") + TalentTree.stat(e, "heal_speed")).coerceAtMost(90.0)
+
+    /** Heal time for n T1 troops with Field Triage and Master Apothecaries (start_heal, part 50). */
     fun healSeconds(n: Long, e: PlayerEmpire): Long {
         if (n <= 0) return 0
         val base = healSeconds(n, e.hospitalLevel)
-        return maxOf(kotlin.math.ceil(base * (1 - (Research.stat(e, "heal_speed") + TalentTree.stat(e, "heal_speed")).coerceAtMost(90.0) / 100.0) - 1e-9).toLong(), 10L)
+        return maxOf(kotlin.math.ceil(base * (1 - healBonus(e) / 100.0) - 1e-9).toLong(), 10L)
+    }
+
+    /** Heal time for [pick] at its wounded tiers (start_heal since part 187). */
+    fun healSeconds(pick: Map<String, Long>, e: PlayerEmpire): Long {
+        if (pick.values.sum() <= 0) return 0
+        val base = healBaseSeconds(e.woundedStacks, pick, e.hospitalLevel)
+        return maxOf(kotlin.math.ceil(base * (1 - healBonus(e) / 100.0) - 1e-9).toLong(), 10L)
     }
 
     /** Hourglasses to finish s seconds of healing: 1 per 30 minutes, at least 1 (cf_heal_hourglasses). */
@@ -96,7 +124,7 @@ object Fortifications {
             if (q > 0) k to q else null
         }.toMap()
         val n = clean.values.sum()
-        val secs = healSeconds(n, e)
+        val secs = healSeconds(clean, e)
         return HealPlan(clean, n, healFood(n, e, nowMs), healGold(n, e, nowMs), secs, if (n > 0) healHourglasses(secs) else 0)
     }
 
