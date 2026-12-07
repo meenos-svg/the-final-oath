@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `190` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `190` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `191` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `191` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -186,3 +186,4 @@ throwaway project, never on the live game.
 | 188 | **Map bookmarks**: `map_bookmarks` (realm, name ≤ 40, x / y, FRIENDLY or ENEMY), private to each lord by row security, up to 200 each (`cf_bookmark_cap`). The app's 📖 book on the map lists them in Friendly / Enemy tabs |
 | 189 | **Occupy**: `dispatch_march('OCCUPY', 'SPOT', 'x:y', troops)` sends troops to hold an open square (`cf_occupy_target`: land, nothing on it). On arrival the march stays (MARCHING, uses a slot, Recall brings it home) with `marches.occupied_at`; nothing can be built, teleported or spawned there (`cf_foot_clear`). Enemies attack it with `dispatch_march('RAID', 'SPOT', <march id>)` (`cf_resolve_spot_march`: battle bonuses, losses to the hospital, a battle report); win and the occupiers go home. Allies and pact allies can't attack it |
 | 190 | **Citadel work uses march slots** (GitHub #283): each running Alliance Citadel job takes a march slot; `dispatch_march` and `citadel_start_job` count marches on the move + running jobs (`cf_slots_busy`); `players.citadel_jobs_running` (trigger on `citadel_jobs`) lets the app show them under Dispatches |
+| 191 | **Lock public functions** (Supabase advisor): trigger functions (`cf_*_trg`, `cf_rally_*`) get no API access; `cf_realm_visible` and the Discord bot lookups (`bot_alliance`, `bot_leaderboard`, `bot_player`) are signed-in / service-role only (not anon) |
