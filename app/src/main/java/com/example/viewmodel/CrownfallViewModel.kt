@@ -747,11 +747,7 @@ class CrownfallViewModel(
         val key = com.example.data.Plots.key(type, n)
         val lv = com.example.data.Plots.level(emp, type, n)
         val cost = com.example.data.GameCatalog.upgradeCost(type, lv)
-        runAction {
-            if (com.example.data.Bag.canUnpackFor(emp, cost)) {
-                val opened = empireRepository.unpackFor(cost)
-                if (opened.isFailure) { postMessage(opened.exceptionOrNull()?.localizedMessage ?: "Couldn't open the crates."); return@runAction }
-            }
+        withBag(emp, cost, "upgrading ${com.example.data.Plots.name(key)}") {
             empireRepository.startPlotUpgrade(key)
                 .onSuccess { postMessage(if (lv == 0L) "Construction begun on ${com.example.data.Plots.name(key)}!" else "Upgrading ${com.example.data.Plots.name(key)} to Lv ${lv + 1}!") }
                 .onFailure { postMessage(it.localizedMessage ?: "Upgrade failed.") }
@@ -1019,11 +1015,7 @@ class CrownfallViewModel(
     fun startResearch(type: ResearchType) {
         val emp = currentEmpireOrWarn() ?: return
         val cost = com.example.data.Research.cost(type, com.example.data.Research.level(emp, type) + 1)
-        runAction {
-            if (com.example.data.Bag.canUnpackFor(emp, cost)) {   // auto-unpack the missing crates first (part 73)
-                val opened = empireRepository.unpackFor(cost)
-                if (opened.isFailure) { postMessage(opened.exceptionOrNull()?.localizedMessage ?: "Couldn't open the crates."); return@runAction }
-            }
+        withBag(emp, cost, "researching ${type.title}") {   // part 188: asks before opening crates
             empireRepository.startResearch(type)
                 .onSuccess { postMessage("Your scholars begin researching ${type.title}.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Research failed.") }
@@ -1044,7 +1036,7 @@ class CrownfallViewModel(
     fun promoteTroops(type: TroopType) {
         val emp = currentEmpireOrWarn() ?: return
         val next = com.example.data.TroopTiers.tier(emp, type) + 1
-        runAction {
+        withBag(emp, com.example.data.TroopTiers.promoteCost(type, next), "unlocking Tier ${com.example.data.TroopTiers.roman(next)} ${type.displayName}") {
             empireRepository.promoteTroops(type)
                 .onSuccess { postMessage("Tier ${com.example.data.TroopTiers.roman(next)} ${type.displayName} unlocked: train them, or upgrade the ones you own.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Unlock failed.") }
@@ -1053,8 +1045,8 @@ class CrownfallViewModel(
 
     /** Part 109: pay the difference to lift [qty] troops from tier [from] to [to]. */
     fun upgradeTroops(type: TroopType, from: Int, to: Int, qty: Long) {
-        currentEmpireOrWarn() ?: return
-        runAction {
+        val emp = currentEmpireOrWarn() ?: return
+        withBag(emp, com.example.data.TroopTiers.upgradeCost(type, from, to, qty), "upgrading ${"%,d".format(qty)} ${type.displayName}") {
             empireRepository.upgradeTroops(type, from, to, qty)
                 .onSuccess { postMessage("${"%,d".format(qty)} ${type.displayName} upgraded to Tier ${com.example.data.TroopTiers.roman(to)}!") }
                 .onFailure { postMessage(it.localizedMessage ?: "Upgrade failed.") }
@@ -1196,9 +1188,15 @@ class CrownfallViewModel(
     }
 
     /** Heal the chosen wounded over time. */
+    private fun healCost(emp: com.example.data.PlayerEmpire, n: Long): com.example.data.ResourceCost {
+        val now = System.currentTimeMillis()
+        return com.example.data.ResourceCost(food = com.example.data.Fortifications.healFood(n, emp, now), gold = com.example.data.Fortifications.healGold(n, emp, now))
+    }
+
     fun startHeal(pick: Map<String, Long>) {
         val n = pick.values.sum()
-        runAction {
+        val emp = currentEmpireOrWarn() ?: return
+        withBag(emp, healCost(emp, n), "healing ${formatCompact(n)} troops") {
             empireRepository.startHeal(pick)
                 .onSuccess { postMessage("Healing ${formatCompact(n)} troops…") }
                 .onFailure { postMessage(it.localizedMessage ?: "Healing failed.") }
@@ -1208,7 +1206,8 @@ class CrownfallViewModel(
     /** Heal the chosen wounded right now for hourglasses. */
     fun healNow(pick: Map<String, Long>) {
         val n = pick.values.sum()
-        runAction {
+        val emp = currentEmpireOrWarn() ?: return
+        withBag(emp, healCost(emp, n), "healing ${formatCompact(n)} troops") {
             empireRepository.healNow(pick)
                 .onSuccess { done -> postMessage(if (done) "${formatCompact(n)} troops healed at once!" else "Healing ${formatCompact(n)} troops; speed-ups used.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Healing failed.") }
@@ -1652,19 +1651,12 @@ class CrownfallViewModel(
         }
     }
 
-    /** Opens just the missing crates for a troop batch (part 73); false (with a message) if that failed. */
-    private suspend fun unpackForTraining(emp: com.example.data.PlayerEmpire, type: TroopType, qty: Long, tier: Int? = null): Boolean {
-        val cost = com.example.data.GameCatalog.trainingCost(type, qty, tier ?: com.example.data.TroopTiers.tier(emp, type))
-        if (!com.example.data.Bag.canUnpackFor(emp, cost)) return true
-        val opened = empireRepository.unpackFor(cost)
-        opened.onFailure { postMessage(it.localizedMessage ?: "Couldn't open the crates.") }
-        return opened.isSuccess
-    }
+    private fun trainingCost(emp: com.example.data.PlayerEmpire, type: TroopType, qty: Long, tier: Int?) =
+        com.example.data.GameCatalog.trainingCost(type, qty, tier ?: com.example.data.TroopTiers.tier(emp, type))
 
     fun trainTroops(type: TroopType, qty: Long, tier: Int? = null) {
         val emp = currentEmpireOrWarn() ?: return
-        runAction {
-            if (!unpackForTraining(emp, type, qty, tier)) return@runAction
+        withBag(emp, trainingCost(emp, type, qty, tier), "training ${"%,d".format(qty)} ${type.displayName}") {
             empireRepository.startTroopTraining(emp, type, qty, tier)
                 .onSuccess { postMessage("Training $qty ${if (tier != null) "T$tier " else ""}${type.displayName}…") }
                 .onFailure { postMessage(it.localizedMessage ?: "Training failed.") }
@@ -1826,8 +1818,7 @@ class CrownfallViewModel(
 
     fun quickTrain(type: TroopType, qty: Long, tier: Int? = null) {
         val emp = currentEmpireOrWarn() ?: return
-        runAction {
-            if (!unpackForTraining(emp, type, qty, tier)) return@runAction
+        withBag(emp, trainingCost(emp, type, qty, tier), "training ${"%,d".format(qty)} ${type.displayName}") {
             empireRepository.quickTrain(emp, type, qty, tier)
                 .onSuccess { postMessage(it) }
                 .onFailure { postMessage(it.localizedMessage ?: "Quick training failed.") }
@@ -2306,6 +2297,35 @@ class CrownfallViewModel(
                 .onFailure { postMessage(it.localizedMessage ?: "Could not end the pact.") }
         }
     }
+
+    // ---------------------------------------------------------------- open crates from the bag? (part 188)
+    /** A pending "you're short; open crates from your bag?" question: [what] it's for, the [cost], and what runs after. */
+    data class UnpackAsk(val what: String, val cost: com.example.data.ResourceCost, val missing: Map<String, Long>, val then: suspend () -> Unit)
+    private val _unpackAsk = MutableStateFlow<UnpackAsk?>(null)
+    val unpackAsk: StateFlow<UnpackAsk?> = _unpackAsk
+
+    /**
+     * Runs [then] now when loose resources cover [cost]; when only the bag's crates cover it, asks first (true = asked).
+     * When even the bag can't cover it, [then] runs and the server explains what's missing.
+     */
+    private fun withBag(emp: com.example.data.PlayerEmpire, cost: com.example.data.ResourceCost, what: String, then: suspend () -> Unit) {
+        if (com.example.data.Bag.canUnpackFor(emp, cost)) {
+            _unpackAsk.value = UnpackAsk(what, cost, com.example.data.Bag.missing(emp, cost), then)
+        } else runAction { then() }
+    }
+
+    /** Yes: open just enough crates, then carry on. */
+    fun confirmUnpack() {
+        val ask = _unpackAsk.value ?: return
+        _unpackAsk.value = null
+        runAction {
+            empireRepository.unpackFor(ask.cost)
+                .onSuccess { ask.then() }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the crates.") }
+        }
+    }
+
+    fun cancelUnpack() { _unpackAsk.value = null }
 
     private fun runAction(block: suspend () -> Unit) {
         viewModelScope.launch {

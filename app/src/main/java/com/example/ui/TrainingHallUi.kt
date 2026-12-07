@@ -307,7 +307,7 @@ fun TrainingHallScreen(
                     val why = when {
                         !unlocked -> troop.unlockText
                         busyOther -> "Your barracks are busy training ${TroopType.fromRaw(empire.activeTrainKey)?.displayName ?: "troops"}."
-                        unpack -> "🎒 Opens " + com.example.data.Bag.missing(empire, cost).entries.joinToString(", ") { (r, n) -> "${formatCompact(n)} ${com.example.data.Bag.label(r)}" } + " from your bag first."
+                        unpack -> "🎒 Short " + com.example.data.Bag.missing(empire, cost).entries.joinToString(", ") { (r, n) -> "${formatCompact(n)} ${com.example.data.Bag.label(r)}" } + ": you'll be asked to open crates from your bag."
                         !cost.canAfford(empire) -> "Not enough resources for $qty."
                         else -> null
                     }
@@ -580,12 +580,15 @@ internal fun UpgradeDialog(t: TroopType, e: PlayerEmpire, from: Int, top: Int, o
                     modifier = Modifier.testTag("upgrade_slider"))
                 Text("${"%,d".format(n)} of ${"%,d".format(owned)}", color = ParchmentIvory, fontSize = 14.sp)
                 ResourceCostRow(cost = cost, empire = e)
-                if (!cost.canAfford(e)) Text("Not enough resources.", color = EmberCrimson, fontSize = 13.sp)
+                val bagCovers = !cost.canAfford(e) && com.example.data.Bag.canUnpackFor(e, cost)   // part 188
+                if (bagCovers) Text("🎒 Short: you'll be asked to open crates from your bag.", color = Color(0xFFFFD27A), fontSize = 13.sp)
+                else if (!cost.canAfford(e)) Text("Not enough resources.", color = EmberCrimson, fontSize = 13.sp)
             }
         },
         confirmButton = {
-            TextButton(onClick = { onUpgrade(to, n) }, enabled = cost.canAfford(e) && owned > 0, modifier = Modifier.testTag("upgrade_go")) {
-                Text("Upgrade", color = if (cost.canAfford(e)) CrownGold else WeatheredAsh, fontWeight = FontWeight.Bold)
+            val ok = cost.canAfford(e) || com.example.data.Bag.canUnpackFor(e, cost)
+            TextButton(onClick = { onUpgrade(to, n) }, enabled = ok && owned > 0, modifier = Modifier.testTag("upgrade_go")) {
+                Text("Upgrade", color = if (ok) CrownGold else WeatheredAsh, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close", color = WeatheredAsh) } }

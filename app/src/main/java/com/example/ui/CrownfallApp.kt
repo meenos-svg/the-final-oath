@@ -277,6 +277,9 @@ fun CrownfallMainShell(
     var shieldOpen by rememberSaveable { mutableStateOf(false) }
     var chatOpen by rememberSaveable { mutableStateOf(false) }
     var chatStartRoom by rememberSaveable { mutableStateOf<String?>(null) }   // part 147: a private chat opened from Mail
+    // part 188: "short on resources: open crates from your bag?" for research, training, promoting, upgrading and healing
+    val unpackAsk by viewModel.unpackAsk.collectAsStateWithLifecycle()
+    unpackAsk?.let { ask -> BagUnpackDialog(ask.what, ask.missing, onOpen = viewModel::confirmUnpack, onDismiss = viewModel::cancelUnpack) }
     if (chatOpen) {
         ChatScreen(
             viewModel = viewModel,

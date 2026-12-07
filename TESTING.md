@@ -1615,3 +1615,11 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 1. Get troops wounded, open the Hospital and pick them: the time shown is about 0.3 s per T1 troop, 0.5 s T2, 0.8 s T3, 1.2 s T4, less 3% per hospital level.
 2. Start the heal: the timer matches what the screen showed (within a second or two).
 3. Example: 3,550 T1 troops on a Lv 5 hospital with 15% heal research ≈ 13 minutes (was about 1 h 30).
+
+## Open crates from the bag when short (part 188)
+
+For each of: start a research, train troops, quick-train, unlock a troop tier, upgrade troops to a higher tier, heal (Heal and Heal + Speed Up), upgrade a 2nd–4th building plot:
+1. Have too little loose Food / Wood / Stone / Gold, but enough resource crates in the Bag to cover it.
+2. The screen says "🎒 Short …: you'll be asked to open crates from your bag" and the button stays tappable.
+3. Tap it: a "🎒 Open crates from your bag?" box lists what's missing. **Cancel** does nothing; **Open & continue** opens just enough crates and starts the action.
+4. With not enough even in the Bag, the button stays disabled / says "Not enough resources" as before.

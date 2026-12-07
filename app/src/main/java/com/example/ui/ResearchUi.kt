@@ -309,8 +309,8 @@ private fun ResearchDetail(r: ResearchType, empire: PlayerEmpire, onStart: () ->
                     Spacer(Modifier.height(8.dp))
                 }
                 val unpack = !maxed && blocker == null && com.example.data.Bag.canUnpackFor(empire, cost)   // auto-unpack (part 73)
-                if (unpack) Text("Opens " + com.example.data.Bag.missing(empire, cost).entries.joinToString(", ") { (res, n) -> "${com.example.data.formatCompact(n)} ${com.example.data.Bag.label(res)}" } +
-                    " from your bag's crates first.", color = Color(0xFFD9CDB5), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
+                if (unpack) Text("🎒 Short " + com.example.data.Bag.missing(empire, cost).entries.joinToString(", ") { (res, n) -> "${com.example.data.formatCompact(n)} ${com.example.data.Bag.label(res)}" } +
+                    ": you'll be asked to open crates from your bag.", color = Color(0xFFD9CDB5), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
                 GildedButton(
                     text = if (maxed) "Close" else if (unpack) "🎒 Open crates & research" else "Research",
                     enabled = maxed || blocker == null,
