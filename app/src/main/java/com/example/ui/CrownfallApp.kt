@@ -161,6 +161,11 @@ fun CrownfallMainShell(
     )
     val helpRequests by viewModel.helpRequests.collectAsStateWithLifecycle()
     val helpPearls by viewModel.helpPearls.collectAsStateWithLifecycle()
+    // quick help: keep allies' help requests fresh so the quick-help bubble pops up over the Alliance shield
+    val helpAllianceId = currentAlliance?.id.orEmpty()
+    LaunchedEffect(helpAllianceId) {
+        if (helpAllianceId.isNotBlank()) while (true) { viewModel.loadHelps(); kotlinx.coroutines.delay(30_000) }
+    }
     val hunting by viewModel.hunting.collectAsStateWithLifecycle()
     val incoming by viewModel.incoming.collectAsStateWithLifecycle()
     var incomingOpen by remember { mutableStateOf(false) }
@@ -622,7 +627,10 @@ fun CrownfallMainShell(
                         onLord = { profileUid = viewModel.currentUserId },
                         onChat = { chatOpen = true },
                         onHeroes = { heroesOpen = true },
-                        onBag = { bagOpen = true }
+                        onBag = { bagOpen = true },
+                        helpCount = if (currentAlliance != null) helpActions.canHelp.size else 0,
+                        helpPearls = com.example.data.HelpPearls.forHelps(helpActions.canHelp.size, helpActions.pearlsLeft),
+                        onQuickHelp = viewModel::helpAllAllies
                     )
                 }
             }

@@ -22,6 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -68,8 +70,14 @@ fun CrownfallBottomBar(
     onLord: () -> Unit,
     onChat: () -> Unit,
     onHeroes: () -> Unit = {},
-    onBag: () -> Unit = {}
+    onBag: () -> Unit = {},
+    /** quick help: allies asking for help right now; a bubble over the Alliance shield helps them all in one tap */
+    helpCount: Int = 0,
+    helpPearls: Int = 0,
+    onQuickHelp: () -> Unit = {}
 ) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val barW = maxWidth
     Column(
         Modifier.fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3000000), Color(0xF20B0806), Color(0xFF0B0806))))
@@ -169,6 +177,33 @@ fun CrownfallBottomBar(
                 }
             }
         }
+    }
+    // quick help: the quick-help bubble, floating just above the Alliance shield (over the chat line)
+    if (helpCount > 0) QuickHelpBubble(helpCount, helpPearls, onQuickHelp,
+        Modifier.align(Alignment.TopStart).offset(x = barW * SHIELD_X[3] - 26.dp, y = 0.dp))
+    }
+}
+
+/** A bobbing green "help" hand with how many allies are waiting; tap = Help All. */
+@Composable
+private fun QuickHelpBubble(count: Int, pearls: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val bob = androidx.compose.animation.core.rememberInfiniteTransition(label = "help_bob")
+    val dy by bob.animateFloat(0f, -5f, androidx.compose.animation.core.infiniteRepeatable(
+        androidx.compose.animation.core.tween(650), androidx.compose.animation.core.RepeatMode.Reverse), label = "dy")
+    Box(modifier.graphicsLayer { translationY = dy * density }.size(52.dp).testTag("quick_help")
+        .clickable(onClick = onClick)) {
+        Box(Modifier.align(Alignment.Center).size(42.dp).clip(CircleShape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF5FD08A), Color(0xFF2E8A52))))
+            .border(2.dp, Color(0xFFE8D9A8), CircleShape), contentAlignment = Alignment.Center) {
+            Text("🤝", fontSize = 21.sp)
+        }
+        Box(Modifier.align(Alignment.TopEnd).size(19.dp).clip(CircleShape).background(Color(0xFFD7263D))
+            .border(1.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
+            Text(if (count > 99) "99" else "$count", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        }
+        if (pearls > 0) Text("+$pearls🦪", color = Color(0xFF9FD8E0), fontSize = 9.sp, fontWeight = FontWeight.Bold,
+            style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 4f)),
+            modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 

@@ -1586,3 +1586,10 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 4. Tap **Help All**: the button shows the Pearls it will pay; afterwards the message says how many allies you helped and the Pearls earned.
 5. After 20 helps in a day the card says today's Pearls are earned; helping still works and pays Honor Coins.
 6. "Resource Aid requests →" at the bottom opens the old resource aid page.
+
+## Quick-help bubble over the Alliance shield
+
+1. Have an ally ask for help on a build or research.
+2. Within about 30 seconds a bobbing green 🤝 bubble shows just above the Alliance shield, with a red count and the Pearls it pays.
+3. Tap it: every open request is helped at once (same as Help All), a message shows the helps and Pearls, and the bubble goes away.
+4. With no one asking, or with no alliance, there is no bubble.
