@@ -6,6 +6,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -59,7 +60,8 @@ fun HeldSquareRing(m: WorldMarch, empire: PlayerEmpire, center: Offset, visiting
 
 /** "Build at X Y": stronghold, banner or mine. Split out of RealmMapScreen. */
 @Composable
-fun BuildSpotDialog(bx: Long, by: Long, canFound: Boolean, canBanner: Boolean, onStronghold: () -> Unit, onBanner: () -> Unit, onDismiss: () -> Unit) {
+fun BuildSpotDialog(bx: Long, by: Long, canFound: Boolean, canBanner: Boolean, onStronghold: () -> Unit, onBanner: () -> Unit, onDismiss: () -> Unit,
+                    canMove: Boolean = false, onMove: () -> Unit = {}) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = ForgedIron,
@@ -68,6 +70,8 @@ fun BuildSpotDialog(bx: Long, by: Long, canFound: Boolean, canBanner: Boolean, o
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Build at X:$bx Y:$by", color = WeatheredAsh, fontSize = 13.sp)
                 if (canFound) BuildChoice("🏰", "Alliance Stronghold", "Your alliance's centre. Claims the land around it.", "build_stronghold", onStronghold)
+                if (canMove) BuildChoice("🏰", "Move Stronghold here", "Leader only. 50K Food, Wood, Stone + 25K Gold from the Treasury; then 7 days before it can move again.",
+                    "build_move_stronghold", onMove)
                 if (canBanner) BuildChoice("🚩", "Banner", "Extends alliance territory. Must touch your land.", "build_banner", onBanner)
                 if (canBanner) BuildChoice("⛏", "Alliance Mine", "A resource mine inside your territory.", "build_mine", onBanner)
             }
@@ -90,6 +94,30 @@ class MapRingState {
     var bookmarksOpen by androidx.compose.runtime.mutableStateOf(false)
     var bookmarkAdd by androidx.compose.runtime.mutableStateOf<Pair<Pair<Long, Long>, Pair<String, Boolean>>?>(null)
     var bookmarkTick by androidx.compose.runtime.mutableIntStateOf(0)
+    /** part 194: "Move the stronghold here?" */
+    var moveSpot by androidx.compose.runtime.mutableStateOf<Pair<Long, Long>?>(null)
+}
+
+/** part 194: confirm moving the alliance stronghold to a spot. */
+@Composable
+fun MoveStrongholdDialog(ui: MapRingState, onMove: (Long, Long) -> Unit) {
+    val (mx, my) = ui.moveSpot ?: return
+    AlertDialog(
+        onDismissRequest = { ui.moveSpot = null },
+        containerColor = ForgedIron,
+        title = { Text("🏰 Move the stronghold to X:$mx Y:$my?", color = CrownGold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Costs 50K Food, 50K Wood, 50K Stone and 25K Gold from the Alliance Treasury.", color = WeatheredAsh, fontSize = 13.sp)
+                Text("• Its garrison goes home; send troops to the new spot.", color = WeatheredAsh, fontSize = 13.sp)
+                Text("• Banners stay. Any no longer linked to your land are cut off until new land reaches them.", color = WeatheredAsh, fontSize = 13.sp)
+                Text("• It can't move again for 7 days, or while it's under attack.", color = WeatheredAsh, fontSize = 13.sp)
+            }
+        },
+        confirmButton = { TextButton(onClick = { ui.moveSpot = null; onMove(mx, my) }, modifier = androidx.compose.ui.Modifier.testTag("move_stronghold_yes")) {
+            Text("Move it", color = CrownGold) } },
+        dismissButton = { TextButton(onClick = { ui.moveSpot = null }) { Text("Cancel", color = WeatheredAsh) } }
+    )
 }
 
 /** The bookmark book, the add-bookmark box and the share-to-chat box for the map ring. */

@@ -1658,3 +1658,10 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 2. While marching, the pill has **Speed up**; once it's there (holding a square, gathering, reinforcing) it has **↩ Recall** instead.
 3. An occupation reads "🚩 Holding X:… Y:…" and "Holding" (not "Arriving").
 4. Tap a pill anywhere else: its speed-up / recall box opens.
+
+## Move the stronghold (SQL 194)
+
+1. As the leader, tap open ground in an outer district → **Build** → **Move Stronghold here** → **Move it**.
+2. The stronghold jumps to the spot, alliance chat says so, the Treasury drops by 50K Food / Wood / Stone + 25K Gold, and garrisoned troops come home.
+3. Try again straight away: "The stronghold moved recently: it can move again in 6d 23h."
+4. Officers (R4) don't see the option; the Crownlands, walls and gate approaches are refused with the same reasons as founding.

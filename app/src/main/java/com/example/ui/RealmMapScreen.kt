@@ -270,6 +270,7 @@ fun RealmMapScreen(
     strongholds: List<Stronghold> = emptyList(),
     pactAllianceIds: Set<String> = emptySet(),
     onFoundStronghold: (x: Long, y: Long) -> Unit = { _, _ -> },
+    onRelocateStronghold: (x: Long, y: Long) -> Unit = { _, _ -> },
     onReinforceStronghold: (Stronghold, Army) -> Unit = { _, _ -> },
     tradeStatus: com.example.data.TradeStatus = com.example.data.TradeStatus(),
     onOpenTrade: () -> Unit = {},
@@ -1506,13 +1507,16 @@ fun RealmMapScreen(
 
     buildSpot?.let { (bx, by) ->
         BuildSpotDialog(bx, by, canFound, canBanner, onStronghold = { buildSpot = null; foundSpot = bx to by },
-            onBanner = { buildSpot = null; bannerSpot = bx to by }, onDismiss = { buildSpot = null })
+            onBanner = { buildSpot = null; bannerSpot = bx to by }, onDismiss = { buildSpot = null },
+            canMove = empire.allianceRole == "LEADER" && ownStronghold != null && !visiting,
+            onMove = { buildSpot = null; ui.moveSpot = bx to by })
     }
     inviteSpot?.let { (ix, iy) ->
         TeleportInviteDialog(ix, iy, allianceMembers.filter { it.id != empire.userId && !it.isBot },
             onInvite = { m -> onSendTeleportInvite(m, ix, iy) }, onDismiss = { inviteSpot = null })
     }
 
+    MoveStrongholdDialog(ui, onRelocateStronghold)   // part 194
     foundSpot?.let { (fx, fy) ->
         FoundStrongholdDialog(
             x = fx,

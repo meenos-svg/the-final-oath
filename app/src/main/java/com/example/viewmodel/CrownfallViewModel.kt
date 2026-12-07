@@ -2160,6 +2160,15 @@ class CrownfallViewModel(
         }
     }
 
+    /** part 194: the leader moves the alliance stronghold (Treasury cost, 7-day cooldown). */
+    fun relocateStronghold(x: Long, y: Long) {
+        runAction {
+            strongholdRepository.relocateStronghold(x, y)
+                .onSuccess { postMessage("Stronghold moved to ($x, $y). Send troops to garrison it.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not move the stronghold.") }
+        }
+    }
+
     fun reinforceStronghold(stronghold: Stronghold, army: Army) {
         dispatchMarch(
             "REINFORCE", "STRONGHOLD", stronghold.id, stronghold.displayName,
