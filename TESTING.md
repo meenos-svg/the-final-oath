@@ -1689,3 +1689,12 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 4. **Family materials (your pick)**: pick a family; that family material goes up by 3 (see Armory → Materials).
 5. Buy a daily item until it says **Sold out**; the counter says how many are left this day / week.
 6. **Gladiator title** (Gold tier): after buying it says **Owned**, and the title can be picked in your profile's cosmetics.
+
+## Hero talent trees (part 199, SQL 199)
+1. Heroes → open a summoned hero → **🌳 Talents & hidden abilities**. You start with 20 🔮 Insight Scrolls.
+2. Three branch tabs; each shows 3 talents and a purple **HIDDEN ABILITY** at the bottom. Learn the first talent: scrolls drop by its cost and "Rank 1 / 5" shows what it adds now.
+3. The 2nd talent says "Needs 3 ranks in …" until the branch has 3 ranks (6 for the 3rd, 9 for the ability).
+4. "Ranks x / 10" at 1★: at the cap every button greys out with "All 10 ranks used". Ascending adds 4 a star.
+5. **From talents** lists the total; while this hero leads, those numbers show up in My Stats (e.g. monster damage, gathering).
+6. **Reset (free)** → confirm: all scrolls come back; the next reset costs 200 Gems.
+7. Hero Store and Arena Store each sell Insight Scrolls.

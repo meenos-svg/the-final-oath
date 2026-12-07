@@ -288,6 +288,10 @@ private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () 
                     Text(Heroes.passiveText(d, h) +
                         " • March +${formatCompact(Heroes.marchCap(d, h))} • Power ${formatCompact(Heroes.power(d, h))}",
                         color = WeatheredAsh, fontSize = 12.sp)
+                    // part 199: the hero's talent tree
+                    var talentsOpen by remember(d.key) { mutableStateOf(false) }
+                    GildedButton("🌳 Talents & hidden abilities", onClick = { talentsOpen = true }, modifier = Modifier.fillMaxWidth().testTag("hero_talents_open"))
+                    if (talentsOpen) HeroTalentScreen(d, onChanged = a.onLoad, onDismiss = { talentsOpen = false })
                     if (h.stars < 5) {
                         val cost = Heroes.starCost(d, h.stars + 1)
                         GildedButton("Ascend to ${h.stars + 1}★ (${h.shards}/$cost shards)", onClick = { a.onAscend(d.key) },
