@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `191` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `191` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `193` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `193` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -187,3 +187,5 @@ throwaway project, never on the live game.
 | 189 | **Occupy**: `dispatch_march('OCCUPY', 'SPOT', 'x:y', troops)` sends troops to hold an open square (`cf_occupy_target`: land, nothing on it). On arrival the march stays (MARCHING, uses a slot, Recall brings it home) with `marches.occupied_at`; nothing can be built, teleported or spawned there (`cf_foot_clear`). Enemies attack it with `dispatch_march('RAID', 'SPOT', <march id>)` (`cf_resolve_spot_march`: battle bonuses, losses to the hospital, a battle report); win and the occupiers go home. Allies and pact allies can't attack it |
 | 190 | **Citadel work uses march slots** (GitHub #283): each running Alliance Citadel job takes a march slot; `dispatch_march` and `citadel_start_job` count marches on the move + running jobs (`cf_slots_busy`); `players.citadel_jobs_running` (trigger on `citadel_jobs`) lets the app show them under Dispatches |
 | 191 | **Lock public functions** (Supabase advisor): trigger functions (`cf_*_trg`, `cf_rally_*`) get no API access; `cf_realm_visible` and the Discord bot lookups (`bot_alliance`, `bot_leaderboard`, `bot_player`) are signed-in / service-role only (not anon) |
+| 192 | The Discord bot uses the anon key: `bot_alliance`, `bot_leaderboard`, `bot_player` are callable by anon again (read-only lookups) |
+| 193 | **Tighten access** (Supabase advisor): 21 internal `cf_*` SECURITY DEFINER helpers can no longer be called straight from the API (kept: `cf_in_room`, `cf_realm_visible` for read policies, `cf_title_pct` for two invoker helpers); the 8 read policies on role `public` (castle_reinforcements, decor_items, gear_items, player_decor, realms, research_nodes, talent_nodes, trade_log) are signed-in only; the 2 plpgsql functions without a search_path get one. The 283 small SQL helpers keep no path on purpose (inlining, part 150). The bot_* lookups are unchanged |
