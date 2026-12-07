@@ -26,7 +26,9 @@ object Districts {
 data class DistrictGate(val code: String, val name: String, val a: Int, val b: Int, val level: Int, val x: Int, val y: Int,
                         val state: String, val holderTag: String?,
                         /** part 171: its landmark id (attacks, garrisons) and open siege (DECLARED / ACTIVE) */
-                        val id: String = "", val siege: String? = null) {
+                        val id: String = "", val siege: String? = null,
+                        /** part 184: the alliance whose supply line this gate bridges now (19 x 19 over the wall), and whether it can bridge */
+                        val bridgeId: String? = null, val bridgeTag: String? = null, val bridging: Boolean = false) {
     val open: Boolean get() = state == "OPEN"
 }
 data class DistrictCapital(val id: String, val name: String, val kind: String, val slot: Int, val x: Int, val y: Int, val holderTag: String?,

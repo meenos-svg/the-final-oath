@@ -247,6 +247,55 @@ fun DrawScope.drawTerritory(t: TerritoryPaths, colors: Array<Color>, fillAlpha: 
     }
 }
 
+// ---------------------------------------------------------------- alliance building marks (part 184)
+
+/**
+ * A square of [r] squares each way round ([x], [y]): building sites (dashed, with a progress bar), banners cut off
+ * from the stronghold (dim, dashed), turrets (a tower and their range) and the placement ghost (green / red fill).
+ */
+class TurfMark(val x: Int, val y: Int, val r: Int, val color: Color, val dashed: Boolean = false, val dim: Boolean = false,
+               val progress: Float? = null, val turret: Boolean = false, val ghostOk: Boolean? = null)
+
+private fun isoSquare(p: Path, x0: Float, y0: Float, x1: Float, y1: Float) {
+    p.reset()
+    p.moveTo(IsoMath.worldX(x0, y0), IsoMath.worldY(x0, y0)); p.lineTo(IsoMath.worldX(x1, y0), IsoMath.worldY(x1, y0))
+    p.lineTo(IsoMath.worldX(x1, y1), IsoMath.worldY(x1, y1)); p.lineTo(IsoMath.worldX(x0, y1), IsoMath.worldY(x0, y1)); p.close()
+}
+
+fun DrawScope.drawTurfMarks(marks: List<TurfMark>, strokeWorld: Float) {
+    if (marks.isEmpty()) return
+    val p = Path()
+    val dash = PathEffect.dashPathEffect(floatArrayOf(strokeWorld * 4f, strokeWorld * 3f))
+    for (m in marks) {
+        val x0 = (m.x - m.r).toFloat(); val y0 = (m.y - m.r).toFloat(); val x1 = (m.x + m.r + 1).toFloat(); val y1 = (m.y + m.r + 1).toFloat()
+        isoSquare(p, x0, y0, x1, y1)
+        m.ghostOk?.let { ok ->
+            val c = if (ok) Color(0xFF4CAF50) else Color(0xFFE53935)
+            drawPath(p, c.copy(alpha = 0.28f)); drawPath(p, c, style = Stroke(strokeWorld * 1.4f))
+        }
+        if (m.ghostOk == null) {
+            val c = if (m.dim) m.color.copy(alpha = 0.45f) else m.color
+            drawPath(p, c, style = Stroke(strokeWorld, cap = StrokeCap.Round, pathEffect = if (m.dashed) dash else null))
+        }
+        val cx = IsoMath.worldX(m.x + 0.5f, m.y + 0.5f); val cy = IsoMath.worldY(m.x + 0.5f, m.y + 0.5f)
+        if (m.turret) {
+            // the tower, and its 10-square reach as a faint dashed square
+            isoSquare(p, m.x - 9.5f, m.y - 9.5f, m.x + 10.5f, m.y + 10.5f)
+            drawPath(p, m.color.copy(alpha = 0.35f), style = Stroke(strokeWorld * 0.7f, pathEffect = dash))
+            drawCircle(Color(0xFF2A1A12), HALF_W * 0.9f, Offset(cx, cy - HALF_H * 1.2f))
+            drawCircle(m.color, HALF_W * 0.9f, Offset(cx, cy - HALF_H * 1.2f), style = Stroke(strokeWorld))
+            p.reset(); p.moveTo(cx, cy - HALF_H * 3.4f); p.lineTo(cx + HALF_W * 0.6f, cy - HALF_H * 1.6f); p.lineTo(cx - HALF_W * 0.6f, cy - HALF_H * 1.6f); p.close()
+            drawPath(p, m.color)
+        }
+        m.progress?.let { pr ->
+            val w = HALF_W * 6f; val h = HALF_H * 0.7f; val top = cy - HALF_H * 4f
+            drawRect(Color(0xCC15100C), Offset(cx - w / 2, top), Size(w, h))
+            drawRect(Color(0xFFF2C14E), Offset(cx - w / 2, top), Size(w * pr.coerceIn(0f, 1f), h))
+            drawRect(Color(0xFFF2C14E), Offset(cx - w / 2, top), Size(w, h), style = Stroke(strokeWorld * 0.5f))
+        }
+    }
+}
+
 // ---------------------------------------------------------------- terrain
 
 /** The vector ground for the visible window (close zoom): one diamond per tile, batched into one path per terrain. */

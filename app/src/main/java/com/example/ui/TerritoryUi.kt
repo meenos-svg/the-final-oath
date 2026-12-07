@@ -1,6 +1,8 @@
 package com.example.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
@@ -26,7 +28,7 @@ import com.example.ui.theme.WeatheredAsh
 fun BannerDialog(x: Long, y: Long, empire: PlayerEmpire, banners: List<TurfBanner>, onPlant: () -> Unit, onMine: (String) -> Unit, onDismiss: () -> Unit,
                  canPlant: Boolean = true, onBurn: (TurfBanner) -> Unit = {}, ownStrongholds: List<Pair<Long, Long>> = emptyList(),
                  nowMs: Long = System.currentTimeMillis(), onBuild: (TurfBanner) -> Unit = {}, onLeaveBuild: (TurfBanner) -> Unit = {},
-                 onPlaceBuilding: (String) -> Unit = {}) {
+                 onPlaceBuilding: (String) -> Unit = {}, blocker: String? = null, turfInfo: Territory.TurfInfo? = null) {
     val ours = banners.count { it.allianceId == empire.allianceId && it.kind == "BANNER" }
     val turrets = banners.count { it.allianceId == empire.allianceId && it.kind == "TURRET" }
     val onTurf = canPlant && Territory.inTurf(banners, empire.allianceId, x, y, ownStrongholds)
@@ -41,6 +43,17 @@ fun BannerDialog(x: Long, y: Long, empire: PlayerEmpire, banners: List<TurfBanne
         title = { Text("Alliance land at ($x, $y)", color = CrownGold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // part 184: the Alliance Treasury pays for every alliance building
+                if (canPlant) turfInfo?.let { t ->
+                    Text("🏛 Alliance Treasury: ${formatCompact(t.food)} Food • ${formatCompact(t.wood)} Wood • ${formatCompact(t.stone)} Stone • ${formatCompact(t.gold)} Gold",
+                        color = CrownGold, fontSize = 12.sp, modifier = Modifier.testTag("turf_treasury"))
+                }
+                // our banners near here that are cut off
+                banners.filter { it.allianceId == empire.allianceId && !it.connected && it.claimsLand && !it.constructing &&
+                    kotlin.math.abs(it.sqX - x) <= Territory.BANNER_RADIUS && kotlin.math.abs(it.sqY - y) <= Territory.BANNER_RADIUS }.forEach { b ->
+                    Text("⚠ Supply Line Cut (Gate Lost): the ${b.label} at (${b.sqX}, ${b.sqY}) holds no land and gives no bonuses until the line to the stronghold is restored.",
+                        color = androidx.compose.ui.graphics.Color(0xFFFF8A65), fontSize = 12.sp, modifier = Modifier.testTag("supply_cut"))
+                }
                 rivals.forEach { b ->
                     Text("A rival ${b.label} stands here. ${formatCompact(Territory.BANNER_GUARD)}+ militia guard it; burn it to free the land " +
                         "(${formatCompact(Territory.BURN_DUEL_POINTS)} points on Duel Day 6).", color = ParchmentIvory, fontSize = 13.sp)
@@ -66,8 +79,11 @@ fun BannerDialog(x: Long, y: Long, empire: PlayerEmpire, banners: List<TurfBanne
                     Text("Paid from the Alliance Treasury, not your city: ${formatCompact(stone)} Stone + ${formatCompact(wood)} Wood (each banner costs a little more).",
                         color = CrownGold, fontSize = 12.sp)
                     Territory.PERKS.forEach { Text("• $it", color = WeatheredAsh, fontSize = 12.sp) }
-                    if (!touches) Text("Too far: a new banner must touch your alliance's land.", color = WeatheredAsh, fontSize = 12.sp)
-                    OutlinedButton(onClick = onPlant, enabled = touches, modifier = Modifier.testTag("plant_banner")) {
+                    blocker?.let { Text("⛔ $it", color = androidx.compose.ui.graphics.Color(0xFFFF6B6B), fontSize = 13.sp,
+                        modifier = Modifier.background(androidx.compose.ui.graphics.Color(0x33FF6B6B), androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                            .padding(horizontal = 10.dp, vertical = 4.dp).testTag("banner_blocker")) }
+                    if (blocker == null) Text("✅ This spot works: green on the map.", color = androidx.compose.ui.graphics.Color(0xFF81C784), fontSize = 12.sp)
+                    OutlinedButton(onClick = onPlant, enabled = blocker == null, modifier = Modifier.testTag("plant_banner")) {
                         Text("🚩 Place a banner site (Treasury)")
                     }
                 }

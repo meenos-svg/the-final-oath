@@ -65,4 +65,29 @@ class TerritoryTest {
         // a huge army is capped: never under 10 minutes
         assertEquals(1f, site.copy(buildRate = 1e12).buildProgress(t0 + 10 * 60_000L), 0.001f)
     }
+
+    // part 184: the exact reason a banner spot is blocked (same rules as plant_banner)
+    private fun gate(bridging: Boolean, holder: String?, bridgeId: String? = null) =
+        com.example.data.DistrictGate("G12", "Pass", 1, 2, 1, 450, 100, "OPEN", holder, bridging = bridging, bridgeId = bridgeId)
+
+    @Test fun bannerBlockerReasons() {
+        val home = listOf(100L to 100L)
+        assertEquals("R4/R5 Rank Required", Territory.bannerBlocker(115, 100, false, "A", "AAA", emptyList(), home, emptyList(), null))
+        assertEquals(null, Territory.bannerBlocker(115, 100, true, "A", "AAA", emptyList(), home, emptyList(), null))
+        assertEquals("Insufficient Stronghold Vault Resources", Territory.bannerBlocker(115, 100, true, "A", "AAA", emptyList(), home, emptyList(),
+            Territory.TurfInfo(0, 0, 0, 0, 0, 20, 0)))
+        assertEquals("Can't Build on a District Wall", Territory.bannerBlocker(450, 100, true, "A", "AAA", emptyList(), home, emptyList(), null))
+        // across the wall from a stronghold at (440, 100): the gate decides
+        val edge = listOf(440L to 100L)
+        assertEquals("District Gate Locked (Opens during District War)",
+            Territory.bannerBlocker(456, 100, true, "A", "AAA", emptyList(), edge, listOf(gate(false, null)), null))
+        assertEquals("Must Capture Border Gate to Expand into Frostcrag",
+            Territory.bannerBlocker(456, 100, true, "A", "AAA", emptyList(), edge, listOf(gate(true, "BBB")), null))
+        // holding the gate with the supply line through it bridges the wall
+        assertEquals(null, Territory.bannerBlocker(456, 100, true, "A", "AAA", emptyList(), edge, listOf(gate(true, "AAA", "A")), null))
+        // a cut-off banner is not an anchor
+        val cut = TurfBanner(id = "c", allianceId = "A", gx = 130 * 6, gy = 100 * 6, connected = false)
+        assertEquals("Supply Line Disconnected from Stronghold",
+            Territory.bannerBlocker(145, 100, true, "A", "AAA", listOf(cut), home, emptyList(), null))
+    }
 }

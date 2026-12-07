@@ -393,6 +393,11 @@ fun RealmMapScreen(
 
     var foundSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var bannerSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    // part 184: the Treasury for the land dialog, fetched when it opens
+    val turfRepo = remember { com.example.data.SpawnRepository() }
+    val turfInfo by produceState<com.example.data.Territory.TurfInfo?>(null, bannerSpot) {
+        value = if (bannerSpot != null) turfRepo.myTurf().getOrNull() else null
+    }
     // Tapping open ground (part 126): ring menu, then build / teleport / invite
     var spotRing by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var buildSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
@@ -716,7 +721,7 @@ fun RealmMapScreen(
     }
 
     /** Alliance territory: fortresses claim 13 x 13, held landmarks 7 x 7, banners their own squares. */
-    val territoryData = remember(grid, demo, strongholdsHere, landmarksHere, banners, empire.allianceId, pactAllianceIds) {
+    val territoryData = remember(grid, demo, strongholdsHere, landmarksHere, banners, empire.allianceId, pactAllianceIds, realmLayout) {
         val g = grid ?: return@remember null
         if (demo != null) {
             // the seeder already claimed its alliances' land
@@ -737,6 +742,8 @@ fun RealmMapScreen(
         banners.filter { (it.realmId.isBlank() || it.realmId == shownRealmId) && it.allianceId.isNotBlank() && it.connected && it.state == "ACTIVE" && it.claimsLand }.forEach { b ->
             g.claim(slot(b.allianceId), b.sqX, b.sqY, Territory.BANNER_RADIUS, district = com.example.data.Districts.slot(b.sqX.toLong(), b.sqY.toLong()))
         }
+        // part 184: a gate an alliance holds (open, its supply line reaching it) bridges 19 x 19 over its wall
+        realmLayout.gates.forEach { gt -> gt.bridgeId?.takeIf { it.isNotBlank() }?.let { a -> g.claim(slot(a), gt.x, gt.y, 9) } }
         buildTerritoryPaths(g, slots.size) to Array(slots.size) { i -> allianceColor(slots.keys.elementAt(i)) }
     }
 
@@ -857,10 +864,29 @@ fun RealmMapScreen(
                 MarchVisual(fx, fy, tx, ty, Color(0xFFF2B33D), r.startMs, r.endMs, timed = true)
             }
         }
+        // part 184: sites (dashed + progress), cut-off banners (dim dashed), turrets, and the banner placement ghost
+        val ownStrongholdSquares = strongholdsHere.filter { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }.map { it.coordX to it.coordY }
+        val bannerBlock = bannerSpot?.let { (bx, by) ->
+            Territory.bannerBlocker(bx, by, canBanner, empire.allianceId, empire.allianceTag, banners, ownStrongholdSquares, realmLayout.gates, turfInfo)
+        }
+        val turfMarks = remember(banners, bannerSpot, bannerBlock, nowEpochMs / 5000, shownRealmId) {
+            val list = ArrayList<TurfMark>()
+            banners.filter { (it.realmId.isBlank() || it.realmId == shownRealmId) && it.allianceId.isNotBlank() }.forEach { b ->
+                val c = allianceColor(b.allianceId)
+                when {
+                    b.constructing -> list += TurfMark(b.sqX, b.sqY, if (b.kind == "TURRET") 1 else Territory.BANNER_RADIUS, c, dashed = true,
+                        progress = b.buildProgress(nowEpochMs))
+                    b.kind == "TURRET" -> list += TurfMark(b.sqX, b.sqY, 1, c, dim = !b.connected, turret = true)
+                    !b.connected -> list += TurfMark(b.sqX, b.sqY, Territory.BANNER_RADIUS, c, dashed = true, dim = true)
+                }
+            }
+            bannerSpot?.let { (bx, by) -> if (canBanner) list += TurfMark(bx.toInt(), by.toInt(), Territory.BANNER_RADIUS, CrownGold, ghostOk = bannerBlock == null) }
+            list
+        }
         val pickedIndex = if (demo != null) debugPicked else (ringTarget ?: selectedTarget)?.let { t -> sceneData.targets.indexOf(t) } ?: -1
         val frame = grid?.let {
             RealmFrame(it, ground, chunkCache, decals, mapArt?.decals ?: emptyArray(), (mapArt?.sprites ?: emptyMap()) + animArt, sceneData.scene, sceneData.visuals, territoryData?.first, territoryData?.second ?: emptyArray(),
-                marchVisuals, pickedIndex, ghost)
+                marchVisuals, pickedIndex, ghost, turfMarks)
         }
         Canvas(
             modifier = Modifier
@@ -1445,6 +1471,9 @@ fun RealmMapScreen(
             onBuild = { b -> buildBanner = b; bannerSpot = null },
             onLeaveBuild = { b -> onLeaveBannerBuild(b.id); bannerSpot = null },
             onPlaceBuilding = { kind -> onPlaceAllianceBuilding(kind, bx, by); bannerSpot = null },
+            blocker = Territory.bannerBlocker(bx, by, canBanner, empire.allianceId, empire.allianceTag, banners,
+                strongholdsHere.filter { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }.map { it.coordX to it.coordY }, realmLayout.gates, turfInfo),
+            turfInfo = turfInfo,
             ownStrongholds = strongholdsHere.filter { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }.map { it.coordX to it.coordY })
     }
     buildBanner?.let { b ->

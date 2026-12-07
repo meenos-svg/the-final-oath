@@ -31,7 +31,8 @@ class RealmLayoutRepository {
             districts = o.arr("districts").map { DistrictInfo(it["slot"].int(), it["name"].str().orEmpty(), it["cap"].int(),
                 it["lords"].int(), it["bots"].int(), it["ruler"].str()) },
             gates = o.arr("gates").map { DistrictGate(it["code"].str().orEmpty(), it["name"].str().orEmpty(), it["a"].int(), it["b"].int(),
-                it["level"].int(), it["x"].int(), it["y"].int(), it["state"].str() ?: "OPEN", it["holder"].str(), it["id"].str().orEmpty(), it["siege"].str()) },
+                it["level"].int(), it["x"].int(), it["y"].int(), it["state"].str() ?: "OPEN", it["holder"].str(), it["id"].str().orEmpty(), it["siege"].str(),
+                bridgeId = it["bridge_id"].str(), bridgeTag = it["bridge"].str(), bridging = (it["bridging"] as? JsonPrimitive)?.booleanOrNull ?: false) },
             capitals = o.arr("capitals").map { DistrictCapital(it["id"].str().orEmpty(), it["name"].str().orEmpty(), it["kind"].str().orEmpty(),
                 it["slot"].int(), it["x"].int(), it["y"].int(), it["holder"].str(), it["siege"].str()) })
     }

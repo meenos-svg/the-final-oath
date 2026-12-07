@@ -107,7 +107,9 @@ class RealmFrame(
     val marches: List<MarchVisual>,
     val selected: Int,
     /** Teleport placement (part 129): the see-through castle and its green / red footprint squares. */
-    val ghost: TeleportGhost? = null
+    val ghost: TeleportGhost? = null,
+    /** part 184: building sites, cut-off banners, turrets and the banner placement ghost */
+    val marks: List<TurfMark> = emptyList()
 )
 
 /** A castle being placed: top-left square [gx], [gy] of an [n] x [n] footprint; [ok] per square, row by row. */
@@ -210,6 +212,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
             val a = if (tier == LodTier.STRATEGIC) ISO_MAP_CONFIG.TERRITORY_FILL_ALPHA_STRATEGIC else ISO_MAP_CONFIG.TERRITORY_FILL_ALPHA
             drawTerritory(it, frame.territoryColors, a, (ISO_MAP_CONFIG.TERRITORY_EDGE_DP * density * px * 1.6f).coerceAtLeast(3f))
         }
+        drawTurfMarks(frame.marks, (ISO_MAP_CONFIG.TERRITORY_EDGE_DP * density * px * 1.6f).coerceAtLeast(3f))   // part 184
 
         // 3. ground decals: selection ring, march lines
         if (frame.selected in 0 until scene.count) {
