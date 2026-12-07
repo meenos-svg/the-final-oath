@@ -1609,3 +1609,9 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 3. Each district has a **Storehouse** (Northwatch, Frostcrag, Duskmarsh, Sunspire, Crownlands). Tap one: it shows "1.2K Food • 1.2K Wood • 900 Stone • 420 Gold / hour, paid into the holding alliance's Stronghold Treasury" (Crownlands double).
 4. Capture a Storehouse: within about 5 minutes the alliance's Treasury (banner dialog / Alliance Citadel) goes up.
 5. The Ancient Shrine still pays alliance tech XP.
+
+## Faster healing (SQL 187)
+
+1. Get troops wounded, open the Hospital and pick them: the time shown is about 0.3 s per T1 troop, 0.5 s T2, 0.8 s T3, 1.2 s T4, less 3% per hospital level.
+2. Start the heal: the timer matches what the screen showed (within a second or two).
+3. Example: 3,550 T1 troops on a Lv 5 hospital with 15% heal research ≈ 13 minutes (was about 1 h 30).

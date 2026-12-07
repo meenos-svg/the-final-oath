@@ -16,10 +16,15 @@ class HospitalHealTest {
 
     @Test
     fun `heal time and hourglasses match the server`() {
-        // cf_heal_seconds(337, 1) = 661, (250, 5) = 450, at least 10 s
-        assertEquals(661L, Fortifications.healSeconds(337, 1))
-        assertEquals(450L, Fortifications.healSeconds(250, 5))
+        // part 187: cf_heal_seconds(337, 1) = 99, (250, 5) = 64, at least 10 s
+        assertEquals(99L, Fortifications.healSeconds(337, 1))
+        assertEquals(64L, Fortifications.healSeconds(250, 5))
         assertEquals(10L, Fortifications.healSeconds(1, 1))
+        // by tier, as cf_heal_base_secs: 3,550 T1 on a Lv 5 hospital = 905 s; 20,000 T4 on Lv 20 = 9,600 s
+        assertEquals(905.0, Fortifications.healBaseSeconds(mapOf("infantry" to mapOf("1" to 3550L)), mapOf("infantry" to 3550L), 5), 0.5)
+        assertEquals(9600.0, Fortifications.healBaseSeconds(mapOf("infantry" to mapOf("4" to 20_000L)), mapOf("infantry" to 20_000L), 20), 0.5)
+        // a mixed stack heals at its average tier: half T1, half T2 = 0.4 s each
+        assertEquals(400.0, Fortifications.healBaseSeconds(mapOf("cavalry" to mapOf("1" to 500L, "2" to 500L)), mapOf("cavalry" to 1000L), 0) / 0.97, 0.5)
         assertEquals(1L, Fortifications.healHourglasses(1))
         assertEquals(3L, Fortifications.healHourglasses(3601))
     }
