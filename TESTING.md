@@ -1563,3 +1563,8 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 2. Long-press the site: "🚧 Banner site … 0% built • no builders yet" with "🔨 Send builders". Send a march: when it arrives the dialog shows the % and "done in …" (about an hour for ~50k tier-1 troops; bigger armies faster, never under 10 minutes).
 3. "Call mine back" returns your troops at once; the rest keep building.
 4. When it finishes: chat "A banner … is built", its land appears, builders are home.
+
+## Turrets and forward outposts (SQL 183)
+1. Officer, long-press your own land: "🏹 Place a turret site" (Treasury cost shown, 4 max). Build it with "Send builders".
+2. A finished turret: enemy marches passing within 10 squares lose 3% a minute (up to 5 times); your castle within 10 squares gets +10% defense (Stats).
+3. In the Crownlands just inside an inner gate your alliance holds (while open): "🏕 Place a forward outpost site". Once built, banners can be chained from it even without a stronghold in this realm; losing the gate cuts the outpost and its banners off.

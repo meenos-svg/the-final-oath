@@ -384,6 +384,14 @@ class CrownfallViewModel(
         }
     }
 
+    fun placeAllianceBuilding(kind: String, x: Long, y: Long) {
+        runAction {
+            spawnRepository.placeAllianceBuilding(kind, x, y)
+                .onSuccess { postMessage("${if (kind == "TURRET") "Turret" else "Forward outpost"} site placed at ($x, $y): send troops to build it.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't place it there.") }
+        }
+    }
+
     fun leaveBannerBuild(id: String) {
         runAction {
             spawnRepository.leaveBannerBuild(id)

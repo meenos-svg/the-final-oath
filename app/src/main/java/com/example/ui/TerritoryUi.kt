@@ -25,8 +25,10 @@ import com.example.ui.theme.WeatheredAsh
 @Composable
 fun BannerDialog(x: Long, y: Long, empire: PlayerEmpire, banners: List<TurfBanner>, onPlant: () -> Unit, onMine: (String) -> Unit, onDismiss: () -> Unit,
                  canPlant: Boolean = true, onBurn: (TurfBanner) -> Unit = {}, ownStrongholds: List<Pair<Long, Long>> = emptyList(),
-                 nowMs: Long = System.currentTimeMillis(), onBuild: (TurfBanner) -> Unit = {}, onLeaveBuild: (TurfBanner) -> Unit = {}) {
-    val ours = banners.count { it.allianceId == empire.allianceId }
+                 nowMs: Long = System.currentTimeMillis(), onBuild: (TurfBanner) -> Unit = {}, onLeaveBuild: (TurfBanner) -> Unit = {},
+                 onPlaceBuilding: (String) -> Unit = {}) {
+    val ours = banners.count { it.allianceId == empire.allianceId && it.kind == "BANNER" }
+    val turrets = banners.count { it.allianceId == empire.allianceId && it.kind == "TURRET" }
     val onTurf = canPlant && Territory.inTurf(banners, empire.allianceId, x, y, ownStrongholds)
     val touches = Territory.touchesLand(banners, empire.allianceId, x, y, ownStrongholds)
     val rivals = Territory.rivalsAt(banners, empire.allianceId, x, y)
@@ -40,14 +42,14 @@ fun BannerDialog(x: Long, y: Long, empire: PlayerEmpire, banners: List<TurfBanne
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 rivals.forEach { b ->
-                    Text("A rival banner holds this land. ${formatCompact(Territory.BANNER_GUARD)}+ militia guard it; burn it to free the land " +
+                    Text("A rival ${b.label} stands here. ${formatCompact(Territory.BANNER_GUARD)}+ militia guard it; burn it to free the land " +
                         "(${formatCompact(Territory.BURN_DUEL_POINTS)} points on Duel Day 6).", color = ParchmentIvory, fontSize = 13.sp)
-                    OutlinedButton(onClick = { onBurn(b) }, modifier = Modifier.testTag("burn_banner")) { Text("🔥 Burn this banner") }
+                    OutlinedButton(onClick = { onBurn(b) }, modifier = Modifier.testTag("burn_banner")) { Text("🔥 Burn this ${b.label}") }
                 }
                 sites.forEach { b ->
                     val pct = (b.buildProgress(nowMs) * 100).toInt()
                     val left = b.buildLeftMs(nowMs)
-                    Text("🚧 Banner site at (${b.sqX}, ${b.sqY}): $pct% built" + (left?.let { " • done in ${com.example.data.formatCountdown(it)}" } ?: " • no builders yet"),
+                    Text("🚧 ${b.label.replaceFirstChar { it.uppercase() }} site at (${b.sqX}, ${b.sqY}): $pct% built" + (left?.let { " • done in ${com.example.data.formatCountdown(it)}" } ?: " • no builders yet"),
                         color = CrownGold, fontSize = 13.sp)
                     Text("Send troops to build it: the more troop power working, the faster it rises. It holds no land until it's finished.",
                         color = WeatheredAsh, fontSize = 12.sp)
@@ -68,6 +70,21 @@ fun BannerDialog(x: Long, y: Long, empire: PlayerEmpire, banners: List<TurfBanne
                     OutlinedButton(onClick = onPlant, enabled = touches, modifier = Modifier.testTag("plant_banner")) {
                         Text("🚩 Place a banner site (Treasury)")
                     }
+                }
+                if (canPlant && onTurf) {
+                    // part 183: turrets on our land
+                    val (ts, tw, tg) = Territory.TURRET_COST
+                    Text("🏹 A turret strikes enemy marches within ${Territory.TURRET_RANGE} squares every minute and gives members' castles in range +10% defense. " +
+                        "$turrets of 4 up. Treasury: ${formatCompact(ts)} Stone, ${formatCompact(tw)} Wood, ${formatCompact(tg)} Gold.", color = ParchmentIvory, fontSize = 12.sp)
+                    OutlinedButton(onClick = { onPlaceBuilding("TURRET") }, enabled = turrets < 4, modifier = Modifier.testTag("place_turret")) { Text("🏹 Place a turret site") }
+                }
+                if (canPlant && com.example.data.Districts.slot(x, y) == 5) {
+                    // part 183: a forward outpost just inside an inner gate the alliance holds
+                    val (os, ow, og) = Territory.OUTPOST_COST
+                    Text("🏕 Forward outpost: just inside an inner gate your alliance holds while it's open. It carries your supply line into the Crownlands " +
+                        "even without a stronghold in this realm. Treasury: ${formatCompact(os)} Stone, ${formatCompact(ow)} Wood, ${formatCompact(og)} Gold.",
+                        color = ParchmentIvory, fontSize = 12.sp)
+                    OutlinedButton(onClick = { onPlaceBuilding("OUTPOST") }, modifier = Modifier.testTag("place_outpost")) { Text("🏕 Place a forward outpost site") }
                 }
                 if (onTurf) {
                     Text("Build the Alliance Mine here (it moves if you already have one):", color = ParchmentIvory, fontSize = 12.sp)
