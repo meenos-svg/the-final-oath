@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `179` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `179` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `180` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `180` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -175,3 +175,4 @@ throwaway project, never on the live game.
 | 177 | **Crowned Heart** set (gift only, like Bullishness): animated castle (`HEART_KEEP`), wings, chat frame and chat bubble; `admin_give` 'DECOR' 'CROWNED_HEART' gives all four in one mail |
 | 178 | **Glimmerwood** set (gift only, keys `FAIRY_*`): the castle skin is the fairy queen herself on her pool, plus wings, chat frame and chat bubble; `admin_give` 'DECOR' 'FAIRY_QUEEN' gives all four in one mail |
 | 179 | **Jade Sky** castle skin (gift only, `JADE_KEEP`): a jade sky dragon coiled on a cloud bed instead of a building |
+| 180 | Rest of the **Jade Sky** set (gift only): wings, chat frame (the dragon curled into a ring) and chat bubble; `admin_give` 'DECOR' 'JADE_SKY' gives all four in one mail |

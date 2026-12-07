@@ -1536,3 +1536,4 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 ## Jade Sky castle skin (SQL 179)
 1. Admin panel → Give → Decoration → "Jade Sky dragon (castle)" to yourself, then use it in Decorate.
 2. Realm map: your castle becomes a coiled jade dragon on a bed of clouds, breathing and swaying, with a pale jade glow ring.
+3. (SQL 180) Admin panel → "★ Jade Sky set (all 4)": one mail with the dragon, wings, frame and bubble. Chat: the frame is the dragon curled around your portrait with its head on top; the bubble has the dragon head and pearl on top and the cloud tail at the bottom left, with a dark teal inside.
