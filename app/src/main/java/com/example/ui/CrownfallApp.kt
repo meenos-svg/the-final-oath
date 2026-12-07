@@ -969,7 +969,9 @@ fun CrownfallMainShell(
                                     // Part 134: Lord skill quick-cast on the city and realm screens
                                     LordSkillHudButton(
                                         empire = emp, onClick = { skillDrawerOpen = true },
-                                        modifier = if (fit.skillBeside) Modifier.align(Alignment.TopEnd).padding(top = hudTop + 116.dp, end = 82.dp)
+                                        // map HUD tidy: on the realm map the crown sits at the right end of the location / Return row
+                                        modifier = if (selectedTab == 1) Modifier.align(Alignment.BottomEnd).padding(bottom = hudBottom).padding(end = 8.dp, bottom = 2.dp)
+                                        else if (fit.skillBeside) Modifier.align(Alignment.TopEnd).padding(top = hudTop + 116.dp, end = 82.dp)
                                         else Modifier.align(Alignment.BottomEnd).padding(bottom = hudBottom).padding(end = 8.dp, bottom = HudSideLayout.SKILL_BOTTOM)
                                     )
                                 }
