@@ -32,6 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -64,53 +67,80 @@ data class BattleFlash(val x: Long, val y: Long, val untilMs: Long)
 data class RingAction(val icon: String, val label: String, val tag: String, val onClick: () -> Unit)
 
 /**
- * The ring that opens around a tapped castle or site: up to four round actions around it
- * (top-left, top-right, left, right), and the name and coordinates underneath.
+ * The ring that opens around a tapped castle or site (part 189: smaller, so the map stays tappable): up to six
+ * round actions spread over the top of a 170dp ring, and the name and coordinates underneath, with a 📖 bookmark
+ * button on the left of the coordinates and a share button on the right.
  */
 @Composable
-fun CastleRing(center: Offset, title: String, coords: String, actions: List<RingAction>, onDismiss: () -> Unit) {
-    val ring: Dp = 230.dp
-    val ringPx = with(androidx.compose.ui.platform.LocalDensity.current) { ring.toPx() }
+fun CastleRing(center: Offset, title: String, coords: String, actions: List<RingAction>, onDismiss: () -> Unit,
+               onBookmark: (() -> Unit)? = null, onShare: (() -> Unit)? = null) {
+    val ring: Dp = 170.dp
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val ringPx = with(density) { ring.toPx() }
+    val btnPx = with(density) { 46.dp.toPx() }
     Box(Modifier.fillMaxSize().clickable(interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = onDismiss)) {
         Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((center.x - ringPx / 2).roundToInt(), (center.y - ringPx / 2).roundToInt()) }.size(ring)) {
             Canvas(Modifier.fillMaxSize()) {
                 drawCircle(Brush.radialGradient(listOf(Color(0x33FFFFFF), Color(0x22000000), Color(0x00000000))), radius = size.minDimension / 2f)
-                drawCircle(Color(0x66000000), radius = size.minDimension * 0.36f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 18f))
-            }
-            val spots = listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.CenterStart, Alignment.CenterEnd)
-            val offs = listOf(Offset(18f, 0f), Offset(-18f, 0f), Offset(-26f, 26f), Offset(26f, 26f))
-            actions.take(4).forEachIndexed { i, a ->
-                RingButton(a, Modifier.align(spots[i]).offset(offs[i].x.dp, offs[i].y.dp))
+                drawCircle(Color(0x66000000), radius = size.minDimension * 0.36f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 12f))
             }
         }
-        // name + coordinates strip below the castle
+        // the buttons sit on the ring's edge, spread from left over the top to right
+        val shown = actions.take(6)
+        val r = ringPx * 0.5f
+        shown.forEachIndexed { i, a ->
+            val n = shown.size
+            val (from, to) = if (n <= 4) 180.0 to 0.0 else 200.0 to -20.0
+            val deg = if (n == 1) 90.0 else from - i * (from - to) / (n - 1)
+            val rad = Math.toRadians(deg)
+            val bx = center.x + (r * kotlin.math.cos(rad)).toFloat()
+            val by = center.y - (r * kotlin.math.sin(rad)).toFloat()
+            RingButton(a, Modifier.offset { androidx.compose.ui.unit.IntOffset((bx - btnPx / 2).roundToInt(), (by - btnPx / 2).roundToInt()) })
+        }
+        // name + coordinates strip below the ring: 📖 bookmark | name & coordinates | share
         Column(
-            Modifier.offset { androidx.compose.ui.unit.IntOffset(0, (center.y + ringPx * 0.42f).roundToInt()) }.fillMaxWidth(),
+            Modifier.offset { androidx.compose.ui.unit.IntOffset(0, (center.y + ringPx * 0.46f).roundToInt()) }.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(
+            Row(
                 Modifier.background(Brush.horizontalGradient(listOf(Color(0x00000000), Color(0xCC000000), Color(0xCC000000), Color(0x00000000))))
-                    .padding(horizontal = 46.dp, vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(horizontal = 22.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(title, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(coords, color = RingGold, fontSize = 20.sp, fontFamily = FontFamily.Serif)
+                if (onBookmark != null) StripIcon("📖", "Bookmark this spot", "ring_bookmark", onBookmark)
+                Column(Modifier.padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(title, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(coords, color = RingGold, fontSize = 17.sp, fontFamily = FontFamily.Serif, maxLines = 1)
+                }
+                if (onShare != null) StripIcon("📤", "Share coordinates", "ring_share", onShare)
             }
         }
     }
 }
 
 @Composable
+private fun StripIcon(icon: String, label: String, tag: String, onClick: () -> Unit) {
+    Box(Modifier.size(38.dp).clip(RoundedCornerShape(8.dp))
+        .background(Brush.radialGradient(listOf(Color(0xFF4A3F33), Color(0xFF15100C))))
+        .border(BorderStroke(1.5.dp, RingGold), RoundedCornerShape(8.dp))
+        .clickable(onClick = onClick).testTag(tag)
+        .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center) { Text(icon, fontSize = 19.sp) }
+}
+
+@Composable
 private fun RingButton(a: RingAction, modifier: Modifier) {
-    Column(modifier.clickable(onClick = a.onClick).testTag(a.tag), horizontalAlignment = Alignment.CenterHorizontally) {
+    Box(modifier.size(46.dp).clickable(onClick = a.onClick).testTag(a.tag)) {
         Box(
-            Modifier.size(62.dp).clip(CircleShape)
+            Modifier.fillMaxSize().clip(CircleShape)
                 .background(Brush.radialGradient(listOf(Color(0xFF4A3F33), Color(0xFF15100C))))
                 .border(BorderStroke(2.dp, Brush.linearGradient(listOf(Color(0xFFFFE6A0), RingGold, Color(0xFF7A5A20)))), CircleShape),
             contentAlignment = Alignment.Center
-        ) { Text(a.icon, fontSize = 30.sp) }
-        Text(a.label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            modifier = Modifier.offset(y = (-6).dp).background(Color(0xCC15100C), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 1.dp))
+        ) { Text(a.icon, fontSize = 21.sp) }
+        Text(a.label, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.align(Alignment.BottomCenter).offset(y = 12.dp).wrapContentWidth(unbounded = true)
+                .background(Color(0xCC15100C), RoundedCornerShape(8.dp)).padding(horizontal = 6.dp))
     }
 }
 
