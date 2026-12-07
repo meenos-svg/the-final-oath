@@ -41,7 +41,7 @@ object Admin {
         "FAIRY_QUEEN" to "★ Glimmerwood set (all 4)",
         "FAIRY_KEEP" to "Glimmerwood castle", "FAIRY_WINGS" to "Glimmerwood wings", "FAIRY_FRAME" to "Glimmerwood frame", "FAIRY_BUBBLE" to "Glimmerwood bubble",
         "WYRMSCALE" to "Wyrmscale frame", "MOONLIT_SILVER" to "Moonlit Silver frame", "PEARL_CROWN" to "Pearl Crown frame",
-        "EMBER_DRAGON" to "Ember Dragon frame", "PHANTOM_RIDERS" to "Phantom Riders march", "BANNER_GUARD" to "Banner Guard march",
+        "EMBER_DRAGON" to "Ember Dragon frame", "GLADIATOR_RING" to "Gladiator's Ring frame", "PHANTOM_RIDERS" to "Phantom Riders march", "BANNER_GUARD" to "Banner Guard march",
         "BONE_LEGION" to "Bone Legion march", "RISE_CITADEL" to "Rise of the Citadel castle", "OBSIDIAN_BASTION" to "Obsidian Bastion castle",
         "FROST_CITADEL" to "Frost Citadel castle", "EMBER_WINGS" to "Ember Wings", "SILVER_SERAPH" to "Silver Seraph wings")
 

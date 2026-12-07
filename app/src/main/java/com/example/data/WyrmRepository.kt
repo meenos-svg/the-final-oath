@@ -109,11 +109,13 @@ object Cosmetics {
     fun titleName(key: String?): String? = when (key) {
         null, "" -> null
         "WYRMSLAYER" -> "Wyrmslayer"
+        "GLADIATOR" -> "Gladiator"
         else -> key.lowercase().replaceFirstChar { it.uppercase() }
     }
     fun frameName(key: String?): String? = when (key) {
         null, "" -> null
         "WYRMSCALE" -> "Wyrmscale"
+        "GLADIATOR_RING" -> "Gladiator's Ring"
         else -> key.lowercase().replaceFirstChar { it.uppercase() }
     }
 }
