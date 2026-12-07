@@ -402,20 +402,9 @@ fun RealmMapScreen(
     // Tapping open ground (part 126): ring menu, then build / teleport / invite
     var spotRing by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     // part 152 / 189: "📣 Share" of a spot (x, y, label); part 189: the bookmark book and "📖 bookmark this spot"
-    var shareSpot by remember { mutableStateOf<Triple<Long, Long, String>?>(null) }
-    // part 189: Occupy an open square, or the ring on a held one (and attacking it)
-    var occupySpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
-    var heldRing by remember { mutableStateOf<WorldMarch?>(null) }
+    // part 152 / 189: share / bookmark / occupy state lives in one holder (keeps this function under the JVM size limit)
+    val ui = remember { MapRingState() }
     val marchesNow by androidx.compose.runtime.rememberUpdatedState(activeMarches)   // the tap handler outlives recompositions
-    var attackHeld by remember { mutableStateOf<WorldMarch?>(null) }
-    var bookmarksOpen by remember { mutableStateOf(false) }
-    var bookmarkAdd by remember { mutableStateOf<Pair<Pair<Long, Long>, Pair<String, Boolean>>?>(null) }
-    val bookmarkRepo = remember { com.example.data.BookmarkRepository() }
-    var bookmarkTick by remember { mutableIntStateOf(0) }
-    val bookmarkScope = androidx.compose.runtime.rememberCoroutineScope()
-    val bookmarks by produceState<List<com.example.data.MapBookmark>?>(null, bookmarkTick, bookmarksOpen) {
-        if (bookmarksOpen || bookmarkTick > 0) value = bookmarkRepo.list().getOrNull() ?: value
-    }
     var buildSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     // Teleport placement (part 129): a see-through castle you drag around; squares go green where it can land
     var placing by remember { mutableStateOf<Pair<Long, Long>?>(null) }
@@ -925,13 +914,13 @@ fun RealmMapScreen(
                             if (hit is MapTarget.PlayerCastle || hit is MapTarget.CampSite || hit is MapTarget.NpcSite) ringTarget = hit
                             else selectedTarget = hit
                         } else {
-                            if (ringTarget == null && spotRing == null && heldRing == null && !visiting && placing == null) {
+                            if (ringTarget == null && spotRing == null && ui.heldRing == null && !visiting && placing == null) {
                                 val spot = screenToWorld(tap, canvasSize)
                                 // part 189: someone holds this square
                                 val held = marchesNow.firstOrNull { it.holding && it.toX == spot.first && it.toY == spot.second }
-                                if (held != null) heldRing = held
+                                if (held != null) ui.heldRing = held
                                 else if (spot.first in 0 until REALM_SQUARES && spot.second in 0 until REALM_SQUARES) spotRing = spot
-                            } else { spotRing = null; heldRing = null }
+                            } else { spotRing = null; ui.heldRing = null }
                             ringTarget = null
                             debugPicked = i
                         }
@@ -1045,7 +1034,7 @@ fun RealmMapScreen(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MapToolButton("🗺", "World", "map_overview") { overviewOpen = true }
                 MapToolButton("🔎", "Search", "map_search") { searchOpen = true }
-                MapToolButton("📖", "Bookmarks", "map_bookmarks") { bookmarksOpen = true }   // part 189
+                MapToolButton("📖", "Bookmarks", "map_bookmarks") { ui.bookmarksOpen = true }   // part 189
                 if (realms.size > 1) MapToolButton("🌍", "Realms", "map_realms") { realmsOpen = true }
                 if (realmWar != null) MapToolButton("⚔", "War", "map_realm_war") { realmWarOpen = true }   // part 173
             }
@@ -1185,7 +1174,7 @@ fun RealmMapScreen(
                 if (canBanner || canFound) add(RingAction("🏗", "Build", "ring_build") { spotRing = null; buildSpot = spot })
                 if (canBanner) add(RingAction("📨", "Teleport Invite", "ring_invite") { spotRing = null; inviteSpot = spot })
                 add(RingAction("🌀", "Teleport", "ring_teleport") { spotRing = null; placing = spot; centerOn(sx + 1, sy + 1) })
-                add(RingAction("🚩", "Occupy", "ring_occupy") { spotRing = null; occupySpot = spot })   // part 189
+                add(RingAction("🚩", "Occupy", "ring_occupy") { spotRing = null; ui.occupySpot = spot })   // part 189
             }
             CastleRing(
                 center = centreOnScreen(sx, sy),
@@ -1193,18 +1182,18 @@ fun RealmMapScreen(
                 coords = "X: $sx, Y: $sy",
                 actions = actions,
                 onDismiss = { spotRing = null },
-                onBookmark = { spotRing = null; bookmarkAdd = (sx to sy) to ("" to false) },
-                onShare = { spotRing = null; shareSpot = Triple(sx, sy, "Open ground") }
+                onBookmark = { spotRing = null; ui.bookmarkAdd = (sx to sy) to ("" to false) },
+                onShare = { spotRing = null; ui.shareSpot = Triple(sx, sy, "Open ground") }
             )
         }
 
-        heldRing?.let { m ->
+        ui.heldRing?.let { m ->
             HeldSquareRing(m, empire, centreOnScreen(m.toX, m.toY), visiting,
-                onRecall = { heldRing = null; onRecallMarch(m) }, onAttack = { heldRing = null; attackHeld = m },
-                onInfo = { heldRing = null; onViewProfile(m.ownerUid) },
-                onBookmark = { enemy -> heldRing = null; bookmarkAdd = (m.toX to m.toY) to ("Held by ${m.ownerName}".take(40) to enemy) },
-                onShare = { heldRing = null; shareSpot = Triple(m.toX, m.toY, "Square held by ${m.ownerName}") },
-                onDismiss = { heldRing = null })
+                onRecall = { ui.heldRing = null; onRecallMarch(m) }, onAttack = { ui.heldRing = null; ui.attackHeld = m },
+                onInfo = { ui.heldRing = null; onViewProfile(m.ownerUid) },
+                onBookmark = { enemy -> ui.heldRing = null; ui.bookmarkAdd = (m.toX to m.toY) to ("Held by ${m.ownerName}".take(40) to enemy) },
+                onShare = { ui.heldRing = null; ui.shareSpot = Triple(m.toX, m.toY, "Square held by ${m.ownerName}") },
+                onDismiss = { ui.heldRing = null })
         }
 
         placing?.let { (px, py) ->
@@ -1242,8 +1231,8 @@ fun RealmMapScreen(
                 coords = "X: ${t.coordX}, Y: ${t.coordY} · ${com.example.data.Districts.nameAt(t.coordX, t.coordY)}",   // part 170
                 actions = actions,
                 onDismiss = { ringTarget = null },
-                onBookmark = { ringTarget = null; bookmarkAdd = (t.coordX to t.coordY) to (t.name to hostile) },
-                onShare = { ringTarget = null; shareSpot = Triple(t.coordX, t.coordY, t.name) }
+                onBookmark = { ringTarget = null; ui.bookmarkAdd = (t.coordX to t.coordY) to (t.name to hostile) },
+                onShare = { ringTarget = null; ui.shareSpot = Triple(t.coordX, t.coordY, t.name) }
             )
         }
     }
@@ -1401,28 +1390,11 @@ fun RealmMapScreen(
             onDismiss = { pendingRally = null })
     }
 
-    // part 189: the bookmark book and adding a bookmark
-    if (bookmarksOpen) BookmarksScreen(bookmarks.orEmpty(), loading = bookmarks == null,
-        onGo = { b -> bookmarksOpen = false; selectedTarget = null; com.example.data.MapJump.request.value = b.x.toLong() to b.y.toLong() },
-        onRemove = { b -> bookmarkScope.launch { bookmarkRepo.remove(b.id); bookmarkTick++ } },
-        onDismiss = { bookmarksOpen = false })
-    bookmarkAdd?.let { (spot, hint) ->
-        AddBookmarkDialog(spot.first, spot.second, hint.first, hint.second,
-            onSave = { name, friendly ->
-                bookmarkAdd = null
-                bookmarkScope.launch {
-                    bookmarkRepo.add(shownRealmId, name, spot.first, spot.second, friendly)
-                        .onSuccess { notice = "📖 Bookmarked ${com.example.data.Bookmarks.cleanName(name)}" to nowEpochMs + 2_500L; bookmarkTick++ }
-                        .onFailure { notice = (it.localizedMessage ?: "Couldn't save the bookmark.") to nowEpochMs + 3_500L }
-                }
-            },
-            onDismiss = { bookmarkAdd = null })
-    }
-
-    // part 152: "📣 Share" on a map sheet: pick a chat and a note, and the spot goes out as a card
-    shareSpot?.let { (sx, sy, label) ->
-        ShareToChatDialog("$label (X:$sx Y:$sy)", onShare = { t, n -> shareSpot = null; onShareSpot(sx, sy, label, t, n) }, onDismiss = { shareSpot = null })
-    }
+    // part 189: the bookmark book, adding a bookmark, and "📣 Share" of a spot
+    MapRingLayer(ui, shownRealmId,
+        onGo = { b -> selectedTarget = null; com.example.data.MapJump.request.value = b.x.toLong() to b.y.toLong() },
+        onNotice = { msg -> notice = msg to nowEpochMs + 3_000L },
+        onShareSpot = onShareSpot)
 
     (selectedTarget as? MapTarget.SpawnSite)?.let { site ->
         val live = spawnsHere.firstOrNull { it.id == site.spawn.id }
@@ -1433,7 +1405,7 @@ fun RealmMapScreen(
             onRally = { ten -> selectedTarget = null; onRallyBoss(live, ten) },
             onDismiss = { selectedTarget = null },
             lootPreview = lootPreview, onLoadLoot = onLoadLoot,
-            onShare = { shareSpot = Triple(live.gridX.toLong(), live.gridY.toLong(), "${live.name} Lv ${live.level}") }
+            onShare = { ui.shareSpot = Triple(live.gridX.toLong(), live.gridY.toLong(), "${live.name} Lv ${live.level}") }
         )
     }
 
@@ -1503,13 +1475,13 @@ fun RealmMapScreen(
             turfInfo = turfInfo,
             ownStrongholds = strongholdsHere.filter { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }.map { it.coordX to it.coordY })
     }
-    occupySpot?.let { (ox, oy) ->
+    ui.occupySpot?.let { (ox, oy) ->
         MarchToSpot(empire, alliance, "Occupy X:$ox Y:$oy", "Your troops hold this square until you recall them (uses a march slot)", ox, oy,
-            onSend = { army -> occupySpot = null; onDispatchMarch("OCCUPY", "SPOT", "$ox:$oy", "X:$ox Y:$oy", ox, oy, army) }, onDismiss = { occupySpot = null })
+            onSend = { army -> ui.occupySpot = null; onDispatchMarch("OCCUPY", "SPOT", "$ox:$oy", "X:$ox Y:$oy", ox, oy, army) }, onDismiss = { ui.occupySpot = null })
     }
-    attackHeld?.let { m ->
+    ui.attackHeld?.let { m ->
         MarchToSpot(empire, alliance, "Square held by ${m.ownerName}", "X:${m.toX} Y:${m.toY} • ${formatCompact(m.troopPower)} power holding it", m.toX, m.toY,
-            onSend = { army -> attackHeld = null; onDispatchMarch("RAID", "SPOT", m.id, "${m.ownerName}'s square", m.toX, m.toY, army) }, onDismiss = { attackHeld = null })
+            onSend = { army -> ui.attackHeld = null; onDispatchMarch("RAID", "SPOT", m.id, "${m.ownerName}'s square", m.toX, m.toY, army) }, onDismiss = { ui.attackHeld = null })
     }
     buildBanner?.let { b ->
         val bx = (b.gx / 6).toLong(); val by = (b.gy / 6).toLong()
@@ -1655,7 +1627,7 @@ fun RealmMapScreen(
                             style = MaterialTheme.typography.headlineSmall,
                             color = ParchmentIvory
                         )
-                        ShareChip({ shareSpot = Triple(target.coordX, target.coordY,
+                        ShareChip({ ui.shareSpot = Triple(target.coordX, target.coordY,
                             if (target is MapTarget.PlayerCastle) (target.kingdom.allianceTag.takeIf { it.isNotBlank() }?.let { "[$it] " } ?: "") + target.name else target.name) })
                         if (target is MapTarget.PlayerCastle) {
                             Text(
