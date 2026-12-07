@@ -78,7 +78,8 @@ fun ResearchScreen(
     onStart: (ResearchType) -> Unit,
     onSpeedup: () -> Unit,
     onDismiss: () -> Unit,
-    help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions()
+    help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
+    onGoToBuilding: ((com.example.data.BuildingType) -> Unit)? = null
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { help.onLoad() }
     var branch by remember { mutableStateOf<ResearchBranch?>(null) }
@@ -152,7 +153,9 @@ fun ResearchScreen(
         }
     }
 
-    picked?.let { r -> ResearchDetail(r, empire, onStart = { onStart(r); picked = null }, onDismiss = { picked = null }) }
+    picked?.let { r -> ResearchDetail(r, empire, onStart = { onStart(r); picked = null }, onDismiss = { picked = null },
+        onGoToAcademy = onGoToBuilding?.let { go -> { picked = null; go(com.example.data.BuildingType.ACADEMY) } },
+        onOpenResearch = { p -> picked = p }) }
 }
 
 /** First page: the books around the current study, with research speed and power. */
@@ -258,7 +261,8 @@ private fun TreeNode(r: ResearchType, empire: PlayerEmpire, running: Boolean, on
 }
 
 @Composable
-private fun ResearchDetail(r: ResearchType, empire: PlayerEmpire, onStart: () -> Unit, onDismiss: () -> Unit) {
+private fun ResearchDetail(r: ResearchType, empire: PlayerEmpire, onStart: () -> Unit, onDismiss: () -> Unit,
+                           onGoToAcademy: (() -> Unit)? = null, onOpenResearch: (ResearchType) -> Unit = {}) {
     val lv = Research.level(empire, r)
     val maxed = lv >= r.maxLevel
     val cost = Research.cost(r, lv + 1)
@@ -271,9 +275,12 @@ private fun ResearchDetail(r: ResearchType, empire: PlayerEmpire, onStart: () ->
                 Text("Lv $lv/${r.maxLevel} • ${r.branch.title} • ${if (r.isLegacy) "Mastery" else "Tier ${r.tier.roman}"}", color = Color(0xFFBDB3A0), fontSize = 13.sp)
                 Spacer(Modifier.height(8.dp))
                 // what it needs
-                Need("Research Academy Lv ${r.reqAcademy}", empire.academyLevel >= r.reqAcademy)
+                // each missing requirement has a Go: the Academy opens in the city with its bubbles, a research opens here
+                Need("Research Academy Lv ${r.reqAcademy}", empire.academyLevel >= r.reqAcademy, onGoToAcademy)
                 if (r.isLegacy || r.tierN >= 2) Need("Banner Command I, Signal Runners, Academy Lv 6", Research.tier2Open(empire))
-                r.prereqTypes.forEach { (p, need) -> Need("${p.title} Lv $need (now ${Research.level(empire, p)})", Research.level(empire, p) >= need) }
+                r.prereqTypes.forEach { (p, need) ->
+                    Need("${p.title} Lv $need (now ${Research.level(empire, p)})", Research.level(empire, p) >= need) { onOpenResearch(p) }
+                }
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(r.effect, color = ParchmentIvory, fontFamily = FontFamily.Serif, fontSize = 16.sp, modifier = Modifier.weight(1f))
@@ -316,8 +323,13 @@ private fun ResearchDetail(r: ResearchType, empire: PlayerEmpire, onStart: () ->
 }
 
 @Composable
-private fun Need(text: String, ok: Boolean) {
-    Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) Green else Red, fontSize = 13.sp, modifier = Modifier.fillMaxWidth())
+private fun Need(text: String, ok: Boolean, onGo: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text((if (ok) "✓ " else "✗ ") + text, color = if (ok) Green else Red, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        if (!ok && onGo != null) Text("Go", color = Color(0xFF2A1D0C), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(12.dp)).background(Gold)
+                .clickable(onClick = onGo).padding(horizontal = 12.dp, vertical = 3.dp).testTag("research_need_go"))
+    }
 }
 
 @Composable

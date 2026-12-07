@@ -994,6 +994,15 @@
       stateSeen = true;
     },
     hideMenu: function () { hideMenu(); },
+    // a requirement's Go (upgrade / research pages): glide to the building and open its bubbles
+    showBuilding: function (key) {
+      key = String(key || "");
+      if (!BUILDINGS[key] || !nodes[key]) return;
+      vel.x = vel.y = 0; target = null;
+      showMenu(key);
+      var b = BUILDINGS[key], sz = screenSize();
+      pan = { tx: sz.w / 2 - b.x * cam.z, ty: sz.h * 0.42 - b.y * cam.z };
+    },
     tutorialPoint: function (key, action) { tutorialPoint(key, action); },
     zoomIn: function () { target = { z: Math.min(maxZ, cam.z * 1.25) }; },
     zoomOut: function () { target = { z: Math.max(minZ, cam.z * 0.8) }; },
