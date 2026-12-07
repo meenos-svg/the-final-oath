@@ -72,6 +72,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -406,6 +409,7 @@ fun RealmMapScreen(
     val spawnsHere = spawns.filter { it.realmId == shownRealmId }
     val wyrmHere = wyrm?.alive?.takeIf { !visiting }
     var wyrmOpen by remember { mutableStateOf(false) }
+    var marchLogOpen by rememberSaveable { mutableStateOf(true) }
     // part 159: tell the castle loader where we're looking (map squares)
     val viewSquare = IsoMath.worldToGrid(camera.centerX, camera.centerY)
     LaunchedEffect(viewSquare.first / 10, viewSquare.second / 10, shownRealmId) {
@@ -941,7 +945,7 @@ fun RealmMapScreen(
             if (dragonRealm != null && !dragonRealm.isAlive && dragonRealm.respawnAtMs > 0L) {
                 DragonAwayBanner(dragonRealm, nowEpochMs)
             }
-            if (!visiting) WyrmBanner(wyrm, nowEpochMs, onOpen = { wyrmOpen = true })
+            // map HUD tidy: the Wyrm's countdown lives in the Event Center now; while it is awake the Events button shows a badge
             teleportInvites.firstOrNull()?.let { inv ->
                 Surface(
                     color = BasaltSlate.copy(alpha = 0.94f),
@@ -983,7 +987,7 @@ fun RealmMapScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             QuestsButton(badge = questsBadge, onClick = onOpenQuests, label = "Quests")
-            QuestsButton(badge = 0, onClick = onOpenEvents, icon = "🏆", label = "Events")
+            QuestsButton(badge = if (wyrm?.wyrm?.isAlive == true && !visiting) 1 else 0, onClick = onOpenEvents, icon = "🏆", label = "Events")
         }
 
         // Bottom Controls: map tools, coordinates + Return, active marches
@@ -995,8 +999,8 @@ fun RealmMapScreen(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Left: map tools
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Left: map tools (icons only, grouped tight just above the location bar)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MapToolButton("🗺", "World", "map_overview") { overviewOpen = true }
                 MapToolButton("🔎", "Search", "map_search") { searchOpen = true }
                 if (realms.size > 1) MapToolButton("🌍", "Realms", "map_realms") { realmsOpen = true }
@@ -1008,50 +1012,45 @@ fun RealmMapScreen(
             // Coordinates of the middle of the screen, a go-to search, and Return home
             val (cxw, cyw) = if (canvasSize.width > 0) screenToWorld(Offset(canvasSize.width / 2f, canvasSize.height / 2f), canvasSize)
                 else empire.coordX to empire.coordY
+            // map HUD tidy: one small line for where you are, and a small Return that says how far home is.
+            // Left-aligned so the Lord skill crown can sit at the right end of this row.
+            val vx = cxw.coerceIn(0L, REALM_SQUARES - 1); val vy = cyw.coerceIn(0L, REALM_SQUARES - 1)
+            val homeDist = MapHud.distance(vx, vy, empire.coordX, empire.coordY)
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth().padding(end = 64.dp),
+                horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Color(0xD915100C))
-                        .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)), RoundedCornerShape(24.dp))
-                        .clickable { gotoOpen = true }
-                        .padding(start = 6.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color(0xCC15100C))
+                        .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.4f)), RoundedCornerShape(16.dp))
+                        .padding(start = 8.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
                         .testTag("map_coords"),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        Modifier.size(34.dp).background(Color(0xFF2A211A), CircleShape).border(BorderStroke(1.5.dp, CrownGold), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) { Text("🔍", fontSize = 15.sp) }
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text("X:${cxw.coerceIn(0L, REALM_SQUARES)}   Y:${cyw.coerceIn(0L, REALM_SQUARES)}", color = ParchmentIvory, fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
-                        // part 170: the district the view is over
-                        Text(com.example.data.Districts.nameAt(cxw.coerceIn(0L, REALM_SQUARES - 1), cyw.coerceIn(0L, REALM_SQUARES - 1)) + " ›",
-                            color = CrownGold, fontSize = 11.sp, modifier = Modifier.testTag("map_district").clickable {
-                                districtPanelSlot = com.example.data.Districts.slot(cxw.coerceIn(0L, REALM_SQUARES - 1), cyw.coerceIn(0L, REALM_SQUARES - 1))
-                            })
-                    }
+                    Text("🔍 X:$vx Y:$vy", color = ParchmentIvory, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        modifier = Modifier.clickable { gotoOpen = true })
+                    // part 170: the district the view is over
+                    Text(" · ${com.example.data.Districts.nameAt(vx, vy)} ›", color = CrownGold, fontSize = 11.sp, maxLines = 1,
+                        modifier = Modifier.testTag("map_district").clickable { districtPanelSlot = com.example.data.Districts.slot(vx, vy) })
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(6.dp))
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(24.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(Brush.verticalGradient(listOf(Color(0xFF6B4A22), Color(0xFF3A2614))))
-                        .border(BorderStroke(1.dp, CrownGold), RoundedCornerShape(24.dp))
+                        .border(BorderStroke(1.dp, CrownGold), RoundedCornerShape(16.dp))
                         .clickable { camera = IsoCamera.lookingAt(empire.coordX + 1f, empire.coordY + 1f).clamped() }
-                        .padding(horizontal = 14.dp, vertical = 9.dp)
+                        .padding(horizontal = 9.dp, vertical = 5.dp)
                         .testTag("map_recenter_button"),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("🏰", fontSize = 15.sp)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Return", color = GildedHighlight, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("🏰", fontSize = 12.sp)
+                    Spacer(Modifier.width(4.dp))
+                    Text(MapHud.returnLabel(homeDist), color = GildedHighlight, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1,
+                        modifier = Modifier.testTag("map_home_distance"))
                 }
             }
 
@@ -1063,12 +1062,27 @@ fun RealmMapScreen(
             flashes.filter { it.untilMs > nowEpochMs }.forEach { f -> BattleFire(centreOnScreen(f.x, f.y)) }
         }
 
-        // timer pills, top left
+        // timer pills, top left: a collapsible march log (map HUD tidy). The header shows how many are out and the
+        // soonest timer; tap it to show or hide every march with its timer and Speed up.
         Column(
             Modifier.align(Alignment.TopStart).padding(top = hudPadding.calculateTopPadding() + 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            myMarches.forEach { m ->
+            val outCount = myMarches.size + scoutRuns.size
+            if (outCount > 0) {
+                val soonest = (myMarches.map { it.arrivesAtEpochMs } + scoutRuns.map { it.endMs }).minOrNull()?.minus(nowEpochMs) ?: 0L
+                Row(
+                    Modifier.clip(RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp)).background(Color(0xE61A120B))
+                        .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)), RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp))
+                        .clickable { marchLogOpen = !marchLogOpen }.padding(horizontal = 10.dp, vertical = 5.dp).testTag("march_log_toggle"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("⚔ Marches $outCount", color = ParchmentIvory, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("  ${if (soonest > 0) formatCountdown(soonest) else "Arriving"}", color = CrownGold, fontSize = 12.sp)
+                    Text(if (marchLogOpen) "  ▴" else "  ▾", color = CrownGold, fontSize = 12.sp)
+                }
+            }
+            if (marchLogOpen) myMarches.forEach { m ->
                 val total = (m.arrivesAtEpochMs - m.departedAtEpochMs).coerceAtLeast(1000L)
                 val left = m.arrivesAtEpochMs - nowEpochMs
                 MarchPill(
@@ -1077,7 +1091,7 @@ fun RealmMapScreen(
                     onSpeedup = if (left > 0) ({ speedMarch = m }) else null, tag = "march_pill_${m.id}"
                 )
             }
-            scoutRuns.forEach { r ->
+            if (marchLogOpen) scoutRuns.forEach { r ->
                 MarchPill("Scouting ${r.name}", r.endMs - nowEpochMs,
                     (nowEpochMs - r.startMs).toFloat() / (r.endMs - r.startMs).coerceAtLeast(1), scout = true, onSpeedup = null, tag = "scout_pill")
             }
@@ -1870,17 +1884,30 @@ private fun MapLegendDot(color: Color, label: String) {
 
 @Composable
 private fun MapToolButton(icon: String, label: String, tag: String, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
+    // map HUD tidy: icon only (the label stays for screen readers)
+    Box(Modifier.semantics { contentDescription = label }) {
         Box(
-            Modifier.size(52.dp).clip(CircleShape)
+            Modifier.size(44.dp).clip(CircleShape)
                 .background(Brush.radialGradient(listOf(Color(0xFF3A2C1E), Color(0xE6120D09))))
                 .border(BorderStroke(2.dp, Brush.linearGradient(listOf(Color(0xFFFFE6A0), CrownGold, Color(0xFF7A5A20)))), CircleShape)
                 .clickable(onClick = onClick)
                 .testTag(tag),
             contentAlignment = Alignment.Center
-        ) { Text(icon, fontSize = 24.sp) }
-        Text(label, color = Color(0xFFF7EBD0), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-            modifier = Modifier.padding(top = 2.dp).background(Color(0x99000000), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp))
+        ) { Text(icon, fontSize = 20.sp) }
+    }
+}
+
+/** Small helpers for the realm map HUD. */
+object MapHud {
+    /** Squares from the view centre to your castle (straight line, rounded). */
+    fun distance(x: Long, y: Long, homeX: Long, homeY: Long): Long =
+        kotlin.math.round(kotlin.math.hypot((x - homeX).toDouble(), (y - homeY).toDouble())).toLong()
+
+    /** "Home" when the castle is in view, otherwise how far it is. */
+    fun returnLabel(dist: Long): String = when {
+        dist <= 3 -> "Home"
+        dist >= 10_000 -> "${dist / 1000}k away"
+        else -> "$dist away"
     }
 }
 

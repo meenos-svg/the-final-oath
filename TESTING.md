@@ -1537,3 +1537,11 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 1. Admin panel → Give → Decoration → "Jade Sky dragon (castle)" to yourself, then use it in Decorate.
 2. Realm map: your castle becomes a coiled jade dragon on a bed of clouds, breathing and swaying, with a pale jade glow ring.
 3. (SQL 180) Admin panel → "★ Jade Sky set (all 4)": one mail with the dragon, wings, frame and bubble. Chat: the frame is the dragon curled around your portrait with its head on top; the bubble has the dragon head and pearl on top and the cloud tail at the bottom left, with a dark teal inside.
+
+## Realm map HUD tidy (app only)
+1. World / Search / Realms are icon-only buttons, grouped tight just above the location bar.
+2. The location bar is one small line ("🔍 X:605 Y:375 · Frostcrag ›"): tap the coordinates to go to a spot, the district name for its panel.
+3. Return is small and shows how far your castle is from the middle of the screen ("34 away", or "Home" when you're there).
+4. The Lord skill crown sits at the right end of that row on the realm map (the city keeps it where it was).
+5. The Ancient Wyrm countdown is gone from the map; it's in the Event Center. While the Wyrm is awake, the Events button shows a badge.
+6. With armies out, a "⚔ Marches N  timer ▴" tab sits top left: tap it to hide or show every march with its timer and Speed up.
