@@ -101,7 +101,7 @@ fun TroopDetailsScreen(
                     Stat("🌾 Food upkeep", upkeepPerHour?.let { "%,d/h".format(it.roundToLong()) } ?: "…", Modifier.weight(1f))
                 }
                 Row {
-                    Stat("🥾 Dispatches", "${mine.size}/${Research.marchSlots(empire)}", Modifier.weight(1f))
+                    Stat("🥾 Dispatches", "${mine.size + empire.citadelJobsRunning}/${Research.marchSlots(empire)}", Modifier.weight(1f))
                     Stat("⛑ Wounded", "${formatCompact(wounded)}/${formatCompact(Fortifications.beds(empire))}", Modifier.weight(1f))
                 }
             }

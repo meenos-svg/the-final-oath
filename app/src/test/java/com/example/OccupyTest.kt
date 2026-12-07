@@ -12,3 +12,12 @@ class OccupyTest {
         assertFalse(WorldMarch(marchType = "RAID", occupiedAtEpochMs = 1_000L).holding)
     }
 }
+
+class CitadelSlotsTest {
+    @Test fun citadelWorkFillsDispatchRows() {
+        val e = com.example.data.PlayerEmpire(citadelJobsRunning = 1)
+        val (_, military) = com.example.data.QuickFind.sections(e, 0L, emptyList())
+        val rows = military.first { it.title == "Dispatches" }.rows
+        org.junit.Assert.assertEquals("Working in the Alliance Citadel", rows.first().status)
+    }
+}

@@ -117,6 +117,8 @@ data class PlayerRow(
     @SerialName("troop_tiers") val troopTiers: Map<String, Long> = emptyMap(),
     @SerialName("troop_stacks") val troopStacks: Map<String, Map<String, Long>> = emptyMap(),
     @SerialName("wounded_stacks") val woundedStacks: Map<String, Map<String, Long>> = emptyMap(),
+    /** part 190: Alliance Citadel jobs running (each uses a march slot) */
+    @SerialName("citadel_jobs_running") val citadelJobsRunning: Int = 0,
     @SerialName("wyrm_scales") val wyrmScales: Long = 0,
     @SerialName("map_search") val mapSearch: MapSearchPrefs = MapSearchPrefs(),
     @SerialName("march_formations") val marchFormations: Map<String, FormationRow> = emptyMap(),
@@ -255,6 +257,7 @@ fun PlayerRow.toEmpire(): PlayerEmpire = PlayerEmpire(
     troopTiers = troopTiers,
     troopStacks = troopStacks,
     woundedStacks = woundedStacks,
+    citadelJobsRunning = citadelJobsRunning,
     wyrmScales = wyrmScales,
     mapSearch = mapSearch,
     marchFormations = marchFormations.mapNotNull { (k, v) -> k.toIntOrNull()?.takeIf { it in 1..5 }?.let { it to MarchFormation(it, v.name, Army.fromJson(v.army)) } }.toMap(),
