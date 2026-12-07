@@ -187,7 +187,7 @@ private fun DecorPreview(item: DecorItem, empire: PlayerEmpire, castleKey: Strin
             val art = Decor.bubbleArt(item.key)!!; val spec = bubbleSpec(art)
             Box(Modifier.widthIn(max = 260.dp)) {
                 AnimatedSliceBubble(art, spec, Modifier.matchParentSize())
-                Text(when (item.key) { "BULL_BUBBLE" -> "The herd rides at dawn."; "FAIRY_BUBBLE" -> "Follow the lantern light."; else -> "My heart is sworn to the realm." }, color = Color(0xFFFFEBD2), fontSize = 16.sp,
+                Text(when (item.key) { "BULL_BUBBLE" -> "The herd rides at dawn."; "FAIRY_BUBBLE" -> "Follow the lantern light."; "JADE_BUBBLE" -> "The sky dragon wakes."; else -> "My heart is sworn to the realm." }, color = Color(0xFFFFEBD2), fontSize = 16.sp,
                     modifier = Modifier.padding(start = spec.padStart, end = spec.padEnd, top = spec.padTop + 3.dp, bottom = spec.padBottom + 6.dp))
             }
         } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -276,6 +276,7 @@ internal fun decorSwatch(key: String): Brush = when (key) {
     "PLAIN_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFEDE3C8), Color(0xFF5A5040)))
     "BULL_KEEP", "BULL_WINGS", "BULL_FRAME", "BULL_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFFF7A2A), Color(0xFF1A0806)))
     "HEART_KEEP", "HEART_WINGS", "HEART_FRAME", "HEART_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFE8455E), Color(0xFF2A0A10)))
+    "JADE_KEEP", "JADE_WINGS", "JADE_FRAME", "JADE_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFF8FE8D0), Color(0xFF0E2A26)))
     "FAIRY_KEEP", "FAIRY_WINGS", "FAIRY_FRAME", "FAIRY_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFF6FD8A8), Color(0xFF0E2416)))
     else -> Brush.radialGradient(listOf(Color(0xFF5A5A50), Color(0xFF1A1A18)))
 }

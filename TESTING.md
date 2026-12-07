@@ -1532,3 +1532,8 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 1. Admin panel → Give → Decoration → "★ Glimmerwood set (all 4)" to yourself: one mail, all four pieces.
 2. Realm map: your castle is replaced by the Glimmerwood fairy queen standing on her glowing pool, with a teal glow ring; with the set wings on, a large pair of dragonfly wings sits behind her.
 3. Chat: the leaf ring frame has its lantern hanging over the top of your portrait; the bubble has the winged lantern on top, the vine tail at the bottom left and a dark green inside, at any message length.
+
+## Jade Sky castle skin (SQL 179)
+1. Admin panel → Give → Decoration → "Jade Sky dragon (castle)" to yourself, then use it in Decorate.
+2. Realm map: your castle becomes a coiled jade dragon on a bed of clouds, breathing and swaying, with a pale jade glow ring.
+3. (SQL 180) Admin panel → "★ Jade Sky set (all 4)": one mail with the dragon, wings, frame and bubble. Chat: the frame is the dragon curled around your portrait with its head on top; the bubble has the dragon head and pearl on top and the cloud tail at the bottom left, with a dark teal inside.
