@@ -799,6 +799,7 @@ fun CrownfallMainShell(
                                         spawns = spawns,
                                         banners = banners,
                                         onPlantBanner = viewModel::plantBanner,
+                                        onLeaveBannerBuild = viewModel::leaveBannerBuild,
                                         onBuildMine = viewModel::buildAllianceMine,
                                         onRallyBoss = viewModel::rallyBoss,
                                         onLaunchRally = viewModel::launchAllianceRally,

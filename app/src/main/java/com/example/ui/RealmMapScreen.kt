@@ -320,6 +320,7 @@ fun RealmMapScreen(
     spawns: List<com.example.data.WorldSpawn> = emptyList(),
     banners: List<com.example.data.TurfBanner> = emptyList(),
     onPlantBanner: (Long, Long) -> Unit = { _, _ -> },
+    onLeaveBannerBuild: (String) -> Unit = {},
     onBuildMine: (Long, Long, String) -> Unit = { _, _, _ -> },
     onRallyBoss: (com.example.data.WorldSpawn, Boolean) -> Unit = { _, _ -> },
     // part 116: the Ancient Wyrm
@@ -401,6 +402,7 @@ fun RealmMapScreen(
         while (empire.allianceId.isNotBlank()) { onLoadTeleportInvites(); kotlinx.coroutines.delay(60_000L) }
     }
     var burnBanner by remember { mutableStateOf<TurfBanner?>(null) }
+    var buildBanner by remember { mutableStateOf<TurfBanner?>(null) }   // part 182: builders for a banner site
     val canBanner = empire.allianceId.isNotBlank() && empire.allianceRole in setOf("LEADER", "OFFICER")
     val ownStronghold = strongholds.firstOrNull { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }
     val canFound = empire.allianceRole == "LEADER" && ownStronghold == null &&
@@ -1438,7 +1440,19 @@ fun RealmMapScreen(
             onDismiss = { bannerSpot = null },
             canPlant = canBanner,
             onBurn = { b -> burnBanner = b; bannerSpot = null },
+            nowMs = nowEpochMs,
+            onBuild = { b -> buildBanner = b; bannerSpot = null },
+            onLeaveBuild = { b -> onLeaveBannerBuild(b.id); bannerSpot = null },
             ownStrongholds = strongholdsHere.filter { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }.map { it.coordX to it.coordY })
+    }
+    buildBanner?.let { b ->
+        val bx = (b.gx / 6).toLong(); val by = (b.gy / 6).toLong()
+        DispatchScreen(
+            empire = empire, targetName = "Banner site", targetLine = "X:$bx Y:$by • ${(b.buildProgress(nowEpochMs) * 100).toInt()}% built • more troops build faster",
+            targetAvatar = null, gather = false,
+            travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, bx, by, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY)),
+            onDispatch = { army -> buildBanner = null; onDispatchMarch("REINFORCE", "BANNER", b.id, "Banner site", bx, by, army) },
+            onDismiss = { buildBanner = null })
     }
     burnBanner?.let { b ->
         val bx = (b.gx / 6).toLong(); val by = (b.gy / 6).toLong()
