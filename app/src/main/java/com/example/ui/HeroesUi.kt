@@ -95,9 +95,9 @@ fun HeroesScreen(actions: HeroActions, onDismiss: () -> Unit) {
                 Text("Leading heroes add their bonuses to every battle and march. Castle 10 and 20 open more slots.",
                     color = WeatheredAsh, fontSize = 11.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = actions.onOpenArena, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_arena")) { Text("🏟 Arena", color = CrownGold, fontSize = 13.sp, maxLines = 1) }
-                    OutlinedButton(onClick = actions.onOpenExpedition, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_expedition")) { Text("🗺 Expedition", color = CrownGold, fontSize = 13.sp, maxLines = 1) }
-                    OutlinedButton(onClick = { storeOpen = true }, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_store")) { Text("🏅 Store", color = CrownGold, fontSize = 13.sp, maxLines = 1) }
+                    OutlinedButton(onClick = actions.onOpenArena, border = BorderStroke(1.dp, CrownGold), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp), modifier = Modifier.weight(1f).testTag("heroes_arena")) { Text("🏟 Arena", color = CrownGold, fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                    OutlinedButton(onClick = actions.onOpenExpedition, border = BorderStroke(1.dp, CrownGold), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp), modifier = Modifier.weight(1f).testTag("heroes_expedition")) { Text("🗺 Expedition", color = CrownGold, fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                    OutlinedButton(onClick = { storeOpen = true }, border = BorderStroke(1.dp, CrownGold), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp), modifier = Modifier.weight(1f).testTag("heroes_store")) { Text("🏅 Store", color = CrownGold, fontSize = 12.sp, maxLines = 1, softWrap = false) }
                 }
                 Spacer(Modifier.height(8.dp))
                 LazyVerticalGrid(columns = GridCells.Fixed(3), horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -176,9 +176,14 @@ private fun HeroCard(d: HeroDef, h: OwnedHero, leading: Boolean, onClick: () -> 
             else Text(d.icon, fontSize = 30.sp)
         }
         // name across the foot of the portrait
-        Text(d.name.substringBefore(","), color = if (h.summoned) ParchmentIvory else WeatheredAsh, fontSize = 10.sp,
-            fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.Center,
-            modifier = bx(46f, 250f, 256f, 276f).background(Color(0xAA000000)).wrapContentHeight(Alignment.CenterVertically))
+        // the strip is a full line tall (it was shorter than the text, so names were cut in half)
+        Box(bx(46f, 236f, 256f, 276f).background(Color(0xB3000000)), contentAlignment = Alignment.Center) {
+            Text(d.name.substringBefore(","), color = if (h.summoned) ParchmentIvory else WeatheredAsh, fontSize = 9.sp, lineHeight = 10.sp,
+                fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                style = TextStyle(platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp).testTag("hero_name_${d.key}"))
+        }
         // the painted stars: the ones not earned yet are darkened
         HC_STARS.forEachIndexed { i, cx ->
             if (i >= h.stars) Box(bx(cx - 12f, 296f, cx + 12f, 320f).clip(CircleShape).background(Color(0xB80B0806)))
