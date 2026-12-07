@@ -1651,3 +1651,10 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 
 1. On account A, start a rally. On account B (same alliance, app open), a "📯 Rally!" box appears: leader, target, time to march, joined count and power.
 2. **Join** opens the usual join sheet; **Later** closes it. Each rally pops up once; your own rallies, ones you've joined, full ones and ones about to march never pop up.
+
+## March pills: recall and fold (part 194)
+
+1. Send a march: the top-left "⚔ Marches 1 … ▼ Show" header starts folded; tap it to show the pills ("▲ Hide" folds them again).
+2. While marching, the pill has **Speed up**; once it's there (holding a square, gathering, reinforcing) it has **↩ Recall** instead.
+3. An occupation reads "🚩 Holding X:… Y:…" and "Holding" (not "Arriving").
+4. Tap a pill anywhere else: its speed-up / recall box opens.

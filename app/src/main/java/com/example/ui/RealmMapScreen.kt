@@ -422,7 +422,7 @@ fun RealmMapScreen(
     val spawnsHere = spawns.filter { it.realmId == shownRealmId }
     val wyrmHere = wyrm?.alive?.takeIf { !visiting }
     var wyrmOpen by remember { mutableStateOf(false) }
-    var marchLogOpen by rememberSaveable { mutableStateOf(true) }
+    var marchLogOpen by rememberSaveable { mutableStateOf(false) }   // part 194: starts folded; tap the header to open
     // part 159: tell the castle loader where we're looking (map squares)
     val viewSquare = IsoMath.worldToGrid(camera.centerX, camera.centerY)
     LaunchedEffect(viewSquare.first / 10, viewSquare.second / 10, shownRealmId) {
@@ -1109,18 +1109,28 @@ fun RealmMapScreen(
                         .clickable { marchLogOpen = !marchLogOpen }.padding(horizontal = 10.dp, vertical = 5.dp).testTag("march_log_toggle"),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val holding = myMarches.count { it.holding }
                     Text("⚔ Marches $outCount", color = ParchmentIvory, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text("  ${if (soonest > 0) formatCountdown(soonest) else "Arriving"}", color = CrownGold, fontSize = 12.sp)
-                    Text(if (marchLogOpen) "  ▴" else "  ▾", color = CrownGold, fontSize = 12.sp)
+                    Text("  ${if (soonest > 0) formatCountdown(soonest) else if (holding > 0 && holding == myMarches.size) "Holding" else "Arriving"}",
+                        color = CrownGold, fontSize = 12.sp)
+                    Text(if (marchLogOpen) "  ▲ Hide" else "  ▼ Show", color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
             if (marchLogOpen) myMarches.forEach { m ->
                 val total = (m.arrivesAtEpochMs - m.departedAtEpochMs).coerceAtLeast(1000L)
                 val left = m.arrivesAtEpochMs - nowEpochMs
+                // part 194: ↩ Recall once it's there (holding a square, gathering, reinforcing); tap the pill for its box
                 MarchPill(
-                    title = if (m.marchType == "GATHER") "Gather ${m.targetName}" else "To X:${m.toX} Y:${m.toY}",
-                    leftMs = left, progress = 1f - left.toFloat() / total, scout = false,
-                    onSpeedup = if (left > 0) ({ speedMarch = m }) else null, tag = "march_pill_${m.id}"
+                    title = when {
+                        m.holding -> "🚩 Holding X:${m.toX} Y:${m.toY}"
+                        m.marchType == "GATHER" -> "Gather ${m.targetName}"
+                        else -> "To X:${m.toX} Y:${m.toY}"
+                    },
+                    leftMs = left, progress = if (m.holding) 1f else 1f - left.toFloat() / total, scout = false,
+                    onSpeedup = if (left > 0) ({ speedMarch = m }) else null, tag = "march_pill_${m.id}",
+                    status = if (m.holding) "Holding" else null,
+                    onRecall = if (left <= 0) ({ onRecallMarch(m) }) else null,
+                    onTap = { speedMarch = m }
                 )
             }
             if (marchLogOpen) scoutRuns.forEach { r ->

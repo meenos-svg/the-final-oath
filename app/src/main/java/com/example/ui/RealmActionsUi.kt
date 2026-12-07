@@ -201,12 +201,17 @@ fun BattleFire(pos: Offset) {
     }
 }
 
-/** The timer pill for one army on the move: where to, time left, progress, and Speed up. */
+/**
+ * The timer pill for one army: where to, time left (or [status], e.g. "Holding"), progress, Speed up while it travels
+ * and ↩ Recall once it's there (part 194). Tapping the pill opens the march's own speed-up / recall box ([onTap]).
+ */
 @Composable
-fun MarchPill(title: String, leftMs: Long, progress: Float, scout: Boolean, onSpeedup: (() -> Unit)?, tag: String) {
+fun MarchPill(title: String, leftMs: Long, progress: Float, scout: Boolean, onSpeedup: (() -> Unit)?, tag: String,
+              status: String? = null, onRecall: (() -> Unit)? = null, onTap: (() -> Unit)? = null) {
     Row(
-        Modifier.width(276.dp).height(46.dp).clip(RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp))
-            .background(Brush.horizontalGradient(listOf(Color(0xE61A120B), Color(0xCC3A1E14)))).testTag(tag),
+        Modifier.width(250.dp).height(42.dp).clip(RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp))
+            .background(Brush.horizontalGradient(listOf(Color(0xE61A120B), Color(0xCC3A1E14))))
+            .let { if (onTap != null) it.clickable(onClick = onTap) else it }.testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.padding(start = 4.dp).size(36.dp).clip(CircleShape).background(Color(0xFF2A2420)).border(BorderStroke(1.dp, RingGold), CircleShape),
@@ -214,7 +219,7 @@ fun MarchPill(title: String, leftMs: Long, progress: Float, scout: Boolean, onSp
         Column(Modifier.weight(1f).padding(horizontal = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Text(if (leftMs > 0) formatCountdown(leftMs) else "Arriving", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(status ?: if (leftMs > 0) formatCountdown(leftMs) else "Arriving", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
             Box(Modifier.padding(top = 3.dp).fillMaxWidth().height(5.dp).background(Color(0xFF15100C))) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).background(Color(0xFFFF8A2B)))
@@ -226,6 +231,12 @@ fun MarchPill(title: String, leftMs: Long, progress: Float, scout: Boolean, onSp
                     .clickable(onClick = onSpeedup).testTag("${tag}_speedup"),
                 contentAlignment = Alignment.Center
             ) { Text("Speed up", color = Color.White, fontSize = 15.sp) }
+        } else if (onRecall != null) {
+            Box(
+                Modifier.fillMaxHeight().width(72.dp).background(Brush.verticalGradient(listOf(Color(0xFFB0383A), Color(0xFF7A1F22))))
+                    .clickable(onClick = onRecall).testTag("${tag}_recall"),
+                contentAlignment = Alignment.Center
+            ) { Text("↩ Recall", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
         } else Spacer(Modifier.width(8.dp))
     }
 }
