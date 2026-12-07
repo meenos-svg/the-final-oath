@@ -60,8 +60,7 @@ class TerritoryTest {
         val t0 = java.time.Instant.parse("2026-12-07T00:00:00Z").toEpochMilli()
         assertEquals(0f, site.buildProgress(t0), 0.001f)
         assertEquals(0.5f, site.buildProgress(t0 + 30 * 60_000L), 0.01f)       // half an hour of a ~950k-power march
-        assertEquals(30 * 60_000L, site.buildLeftMs(t0 + 30 * 60_000L)!!.toDouble(), 60_000.0)
-        assertFalse(Territory.covers(site, 21, 21).not() && false)
+        assertEquals(30 * 60_000.0, site.buildLeftMs(t0 + 30 * 60_000L)!!.toDouble(), 60_000.0)
         assertEquals(1f, site.copy(state = "ACTIVE").buildProgress(t0), 0.001f)
         // a huge army is capped: never under 10 minutes
         assertEquals(1f, site.copy(buildRate = 1e12).buildProgress(t0 + 10 * 60_000L), 0.001f)
