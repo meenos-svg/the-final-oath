@@ -160,12 +160,14 @@ fun CrownfallMainShell(
         onSavePreset = viewModel::savePreset, onApplyPreset = viewModel::applyPreset
     )
     val helpRequests by viewModel.helpRequests.collectAsStateWithLifecycle()
+    val helpPearls by viewModel.helpPearls.collectAsStateWithLifecycle()
     val hunting by viewModel.hunting.collectAsStateWithLifecycle()
     val incoming by viewModel.incoming.collectAsStateWithLifecycle()
     var incomingOpen by remember { mutableStateOf(false) }
     val helpActions = com.example.data.AllianceHelpActions(
         requests = helpRequests, myId = viewModel.currentUserId, onLoad = viewModel::loadHelps,
         onRequest = viewModel::requestHelp, onHelpAll = viewModel::helpAllAllies,
+        onHelpOne = viewModel::helpAlly, pearls = helpPearls.first, pearlsLeft = helpPearls.second,
         chests = hunting.chests, onOpenChests = viewModel::openAllianceChests
     )
     val tradeState by viewModel.tradeStatus.collectAsStateWithLifecycle()
@@ -870,6 +872,7 @@ fun CrownfallMainShell(
 
                                     2 -> AllianceScreen(
                                         empire = emp,
+                                        help = helpActions,
                                         currentAlliance = currentAlliance,
                                         allAlliances = alliances,
                                         kingdoms = kingdoms,

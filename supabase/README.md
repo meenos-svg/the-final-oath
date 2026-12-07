@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `184` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `184` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `185` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `185` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -180,3 +180,4 @@ throwaway project, never on the live game.
 | 182 | **Alliance territory, part 2 (construction marches)**: a new banner is a site (`state = CONSTRUCTING`, no land, anchors nothing); members send builders (REINFORCE march on the BANNER); build rate = total troop power working (`banner_builders`, settled from timestamps; ~50k T1 ≈ 1 h, never under 10 min); done → ACTIVE, land appears, builders' troops return; `leave_banner_build` calls yours back; a burned site sends its builders home; finished by the district clock every minute |
 | 183 | **Alliance territory, part 3 (turrets and forward outposts)**: `alliance_banners.kind` BANNER / TURRET / OUTPOST, placed by officers or the leader with `place_alliance_building` (Treasury: turret 60k Stone 40k Wood 20k Gold, outpost 100k / 50k / 50k) and built like banners; turrets (4 max, on own connected land, no land of their own) strike enemy marches within 10 squares for 3% a minute (max 5 strikes a march, `marches.turret_hits`, most to the hospital) and give members' castles in range +10% troop defense (`cf_turret_pct` in `cf_title_pct`); a forward outpost (one per realm, Crownlands side within 9 of an inner gate the alliance holds while open) claims 15 × 15 and roots supply lines while that gate is held, so banners can chain in the Crownlands without a stronghold in that realm |
 | 184 | **Alliance territory, part 4 (map)**: `realm_layout` gate entries gain `bridge_id` / `bridge` (the alliance whose supply line the gate bridges now, drawn as its 19 × 19 land over the wall) and `bridging` (whether the gate can bridge in this phase); the app draws building sites (dashed, progress bar), cut-off banners (dim dashed), turrets with their range, a green / red placement ghost, the Treasury and the exact blocker reason |
+| 185 | **Alliance Help pays Pearls**: every help (one request with `help_one_ally`, or `help_all_allies_pearls` for all) pays the helper 5 Pearls for the Alliance Citadel, up to 100 a day from helping (`players.help_pearls_day` / `help_pearls_today`, apart from the citadel job allowance); bots earn none; `my_help_pearls` for the Help page. Hooked into `cf_apply_help`, so the old `help_all_allies` / `help_ally` pay too |

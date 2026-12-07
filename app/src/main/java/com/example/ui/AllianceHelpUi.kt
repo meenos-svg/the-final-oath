@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.AllianceHelpActions
+import com.example.data.HelpPearls
 import com.example.data.HelpRequest
 import com.example.data.formatCountdown
 
@@ -47,7 +48,7 @@ private val HDim = Color(0xFF8E8A80)
 
 /** Full-page "Alliance Help": allies' open timers, plus one Help All button at the bottom. */
 @Composable
-fun AllianceHelpScreen(help: AllianceHelpActions, nowEpochMs: Long, onDismiss: () -> Unit) {
+fun AllianceHelpScreen(help: AllianceHelpActions, nowEpochMs: Long, onDismiss: () -> Unit, onResourceAid: (() -> Unit)? = null) {
     LaunchedEffect(Unit) { help.onLoad() }
     val open = help.canHelp
     val mine = help.requests.filter { it.playerId == help.myId }
@@ -55,16 +56,22 @@ fun AllianceHelpScreen(help: AllianceHelpActions, nowEpochMs: Long, onDismiss: (
         Column(Modifier.fillMaxSize().background(HBg).statusBarsPadding().navigationBarsPadding().testTag("alliance_help_page")) {
             ReportTitleBar("Alliance Help", onBack = onDismiss)
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // part 185: helping pays Pearls for the Alliance Citadel
+                item { PearlBanner(help) }
                 if (open.isEmpty()) item {
                     Box(Modifier.fillMaxWidth().padding(top = 80.dp), contentAlignment = Alignment.Center) {
                         Text("No allies need help right now.", color = HDim, fontSize = 15.sp, textAlign = TextAlign.Center,
                             modifier = Modifier.testTag("help_empty"))
                     }
                 }
-                items(open, key = { it.id }) { r -> HelpRow(r, nowEpochMs) }
+                items(open, key = { it.id }) { r -> HelpRow(r, nowEpochMs, onHelp = { help.onHelpOne(r) }, pearls = HelpPearls.forHelps(1, help.pearlsLeft)) }
                 if (mine.isNotEmpty()) {
                     item { Text("YOUR REQUESTS", color = HGold, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp)) }
                     items(mine, key = { "mine_" + it.id }) { r -> HelpRow(r, nowEpochMs, own = true) }
+                }
+                if (onResourceAid != null) item {
+                    Text("Resource Aid requests →", color = HGold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 12.dp).clickable { onResourceAid() }.padding(8.dp).testTag("help_resource_aid"))
                 }
             }
             val enabled = open.isNotEmpty()
@@ -77,15 +84,35 @@ fun AllianceHelpScreen(help: AllianceHelpActions, nowEpochMs: Long, onDismiss: (
                     .testTag("help_all_page"),
                 contentAlignment = Alignment.Center
             ) {
-                Text(if (enabled) "Help All (${open.size})" else "Help All", color = if (enabled) Color.White else HDim,
-                    fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                val earn = HelpPearls.forHelps(open.size, help.pearlsLeft)
+                Text(if (enabled) "Help All (${open.size})" + (if (earn > 0) "  •  +$earn 🦪" else "") else "Help All",
+                    color = if (enabled) Color.White else HDim, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
 }
 
 @Composable
-private fun HelpRow(r: HelpRequest, nowEpochMs: Long, own: Boolean = false) {
+private fun PearlBanner(help: AllianceHelpActions) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Color(0xFF1F2A2E))
+        .border(BorderStroke(1.dp, Color(0xFF3E6B73)), RoundedCornerShape(8.dp)).padding(12.dp).testTag("help_pearls"),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text("🦪", fontSize = 26.sp)
+        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            Text("Each help pays ${HelpPearls.PER_HELP} Pearls", color = HText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            val left = help.pearlsLeft
+            Text(when {
+                left < 0 -> "Spend Pearls in the Alliance Citadel. Up to ${HelpPearls.DAILY} a day from helping."
+                left == 0 -> "Today's ${HelpPearls.DAILY} help Pearls are earned. Helping still cuts allies' timers and pays Honor Coins."
+                else -> "$left of ${HelpPearls.DAILY} left today • Spend them in the Alliance Citadel"
+            }, color = HDim, fontSize = 12.sp)
+        }
+        if (help.pearls > 0) Text(com.example.data.formatCompact(help.pearls), color = Color(0xFF9FD8E0), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun HelpRow(r: HelpRequest, nowEpochMs: Long, own: Boolean = false, onHelp: (() -> Unit)? = null, pearls: Int = 0) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(HCard)
         .border(BorderStroke(1.dp, Color(0xFF2C2F38)), RoundedCornerShape(8.dp)).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -95,6 +122,15 @@ private fun HelpRow(r: HelpRequest, nowEpochMs: Long, own: Boolean = false) {
             }
             val left = r.endsAtMs - nowEpochMs
             if (r.endsAtMs > 0 && left > 0) Text(formatCountdown(left), color = HGold, fontSize = 13.sp)
+            // part 185: help just this one
+            if (onHelp != null) {
+                Box(Modifier.padding(start = 10.dp).clip(RoundedCornerShape(6.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF4FC07A), Color(0xFF2E8A52))))
+                    .clickable { onHelp() }.padding(horizontal = 14.dp, vertical = 8.dp).testTag("help_one_" + r.id),
+                    contentAlignment = Alignment.Center) {
+                    Text(if (pearls > 0) "Help +$pearls🦪" else "Help", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
         Spacer(Modifier.height(8.dp))
         val frac = if (r.maxHelps > 0) (r.helps.toFloat() / r.maxHelps).coerceIn(0f, 1f) else 0f
