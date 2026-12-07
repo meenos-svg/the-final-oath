@@ -461,6 +461,7 @@ fun LandmarkSheet(
     val sentPower = army.power
     val payout = if (landmark.kind == "CITADEL") "The Sovereign Citadel. Hold it 3 hours of a Throne War and your alliance leader is crowned High Sovereign for 14 days. Black Soil: no shields, half march speed. Garrison up to 1,000,000 troops, led by the first lord's stats."
     else if (landmark.kind == "TURRET") "An Elemental Turret. During a Throne War it strikes the Citadel garrison for 3% every minute, unless its holders hold the Citadel."
+    else if (landmark.kind == "STOREHOUSE") com.example.data.Storehouse.payoutText(landmark.yieldPerHour)
     else if (landmark.resource == null) "${formatCompact(landmark.yieldPerHour)} alliance tech XP / hour"
     else "${formatCompact(landmark.yieldPerHour)} ${landmark.resource.displayName} / hour, shared by the garrison"
 
