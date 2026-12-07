@@ -889,7 +889,7 @@ fun RealmMapScreen(
             Territory.bannerBlocker(bx, by, canBanner, empire.allianceId, empire.allianceTag, banners, ownStrongholdSquares, realmLayout.gates, turfInfo)
         }
         val turfMarks = remember(banners, bannerSpot, bannerBlock, nowEpochMs / 5000, shownRealmId, activeMarches) {
-            buildTurfMarks(banners, activeMarches, shownRealmId, empire, nowEpochMs, bannerSpot.takeIf { canBanner }, bannerBlock)
+            buildTurfMarks(banners, activeMarches, shownRealmId, empire, nowEpochMs, bannerSpot.takeIf { canBanner }, bannerBlock, ::allianceColor)
         }
         val pickedIndex = if (demo != null) debugPicked else (ringTarget ?: selectedTarget)?.let { t -> sceneData.targets.indexOf(t) } ?: -1
         val frame = grid?.let {
@@ -2042,7 +2042,7 @@ internal fun BuildChoice(icon: String, title: String, blurb: String, tag: String
 
 /** part 184 / 189: building sites, cut-off banners, turrets, occupied squares and the banner placement ghost. */
 internal fun buildTurfMarks(banners: List<com.example.data.TurfBanner>, marches: List<WorldMarch>, realmId: String, empire: PlayerEmpire,
-                            nowMs: Long, ghost: Pair<Long, Long>?, ghostBlock: String?): List<TurfMark> {
+                            nowMs: Long, ghost: Pair<Long, Long>?, ghostBlock: String?, allianceColor: (String) -> Color): List<TurfMark> {
     val list = ArrayList<TurfMark>()
     banners.filter { (it.realmId.isBlank() || it.realmId == realmId) && it.allianceId.isNotBlank() }.forEach { b ->
         val c = allianceColor(b.allianceId)
