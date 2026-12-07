@@ -1646,3 +1646,8 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 1. Start a job in the Alliance Citadel.
 2. Quick Find → Dispatches: one slot shows "⚒ Working in the Alliance Citadel"; Troop Details counts it in Dispatches (e.g. 1/3).
 3. Fill the remaining slots with marches: a new march (or another citadel job) is refused with "All N march slots are busy".
+
+## Rally pop-up (GitHub #278)
+
+1. On account A, start a rally. On account B (same alliance, app open), a "📯 Rally!" box appears: leader, target, time to march, joined count and power.
+2. **Join** opens the usual join sheet; **Later** closes it. Each rally pops up once; your own rallies, ones you've joined, full ones and ones about to march never pop up.
