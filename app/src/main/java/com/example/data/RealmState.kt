@@ -53,12 +53,14 @@ class RealmTiles(val terrain: ByteArray = ByteArray(TILE_COUNT)) {
         territory.fill(-1); claimX0 = Int.MAX_VALUE; claimY0 = Int.MAX_VALUE; claimX1 = -1; claimY1 = -1
     }
 
-    /** Claims a (2r+1)-square around (cx, cy) for [slot]; tiles someone else already owns stay theirs. */
-    fun claim(slot: Int, cx: Int, cy: Int, r: Int) {
+    /** Claims a (2r+1)-square around (cx, cy) for [slot]; tiles someone else already owns stay theirs.
+     *  [district] > 0 keeps the claim inside that district (part 181: claims stop at the walls). */
+    fun claim(slot: Int, cx: Int, cy: Int, r: Int, district: Int = 0) {
         claimX0 = minOf(claimX0, (cx - r).coerceAtLeast(0)); claimY0 = minOf(claimY0, (cy - r).coerceAtLeast(0))
         claimX1 = maxOf(claimX1, (cx + r).coerceAtMost(GRID_SIZE - 1)); claimY1 = maxOf(claimY1, (cy + r).coerceAtMost(GRID_SIZE - 1))
         for (y in (cy - r).coerceAtLeast(0)..(cy + r).coerceAtMost(GRID_SIZE - 1))
             for (x in (cx - r).coerceAtLeast(0)..(cx + r).coerceAtMost(GRID_SIZE - 1)) {
+                if (district > 0 && Districts.slot(x.toLong(), y.toLong()) != district) continue
                 val i = tileIndex(x, y); if (territory[i] < 0) territory[i] = slot
             }
     }

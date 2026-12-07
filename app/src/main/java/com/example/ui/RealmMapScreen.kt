@@ -723,14 +723,16 @@ fun RealmMapScreen(
         val slots = LinkedHashMap<String, Int>()
         fun slot(a: String) = slots.getOrPut(a) { slots.size }
         strongholdsHere.filter { it.allianceId.isNotBlank() }.forEach {
-            g.claim(slot(it.allianceId), it.coordX.toInt(), it.coordY.toInt(), ISO_MAP_CONFIG.FORTRESS_TERRITORY_RADIUS)
+            g.claim(slot(it.allianceId), it.coordX.toInt(), it.coordY.toInt(), ISO_MAP_CONFIG.FORTRESS_TERRITORY_RADIUS,
+                district = com.example.data.Districts.slot(it.coordX, it.coordY))   // part 181: 21 x 21, stops at the walls
         }
         landmarksHere.filter { it.isHeld }.forEach {
             g.claim(slot(it.holderAllianceId), it.coordX.toInt(), it.coordY.toInt(),
                 if (it.kind == "CITADEL") ISO_MAP_CONFIG.CITADEL_TERRITORY_RADIUS else ISO_MAP_CONFIG.LANDMARK_TERRITORY_RADIUS)
         }
-        banners.filter { (it.realmId.isBlank() || it.realmId == shownRealmId) && it.allianceId.isNotBlank() }.forEach { b ->
-            g.claim(slot(b.allianceId), b.sqX, b.sqY, Territory.BANNER_RADIUS)   // 5 x 5 squares (part 140)
+        // part 181: 15 x 15 squares in the banner's own district; a banner cut off from the stronghold holds no land
+        banners.filter { (it.realmId.isBlank() || it.realmId == shownRealmId) && it.allianceId.isNotBlank() && it.connected && it.state == "ACTIVE" }.forEach { b ->
+            g.claim(slot(b.allianceId), b.sqX, b.sqY, Territory.BANNER_RADIUS, district = com.example.data.Districts.slot(b.sqX.toLong(), b.sqY.toLong()))
         }
         buildTerritoryPaths(g, slots.size) to Array(slots.size) { i -> allianceColor(slots.keys.elementAt(i)) }
     }
