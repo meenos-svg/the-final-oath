@@ -1,5 +1,8 @@
 package com.example.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -196,12 +199,28 @@ private fun UpdatePanel(u: com.example.update.UpdateState, onDownload: () -> Uni
                 UpdateButton("Try again", Modifier.fillMaxWidth().testTag("update_retry"), onDownload)
             }
             is com.example.update.UpdateState.Offer -> {
-                Text("New features and fixes. Your progress is kept on the server.", color = ink, fontSize = 12.sp, textAlign = TextAlign.Center)
+                if (u.info.highlights.isNotEmpty()) UpdateHighlights(u.info.highlights, goldText, ink)
+                Text(if (u.info.highlights.isEmpty()) "New features and fixes. Your progress is kept on the server." else "Your progress is kept on the server.",
+                    color = ink, fontSize = 12.sp, textAlign = TextAlign.Center)
                 UpdateButton("Download update", Modifier.fillMaxWidth().testTag("update_download"), onDownload)
             }
         }
         if (u !is com.example.update.UpdateState.Downloading) Text("Later", color = Color(0xFFB59B74), fontSize = 14.sp,
             modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onLater).padding(horizontal = 16.dp, vertical = 6.dp).testTag("update_later"))
+    }
+}
+
+/** Part 195: "What's new" — the update's highlights, scrolling when there are many. */
+@Composable
+private fun UpdateHighlights(lines: List<String>, gold: Color, ink: Color) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Color(0x66000000)).padding(10.dp).testTag("update_highlights")) {
+        Text("What's new", color = gold, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+        Column(Modifier.fillMaxWidth().heightIn(max = 170.dp).verticalScroll(rememberScrollState()).padding(top = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            lines.forEach { line ->
+                Row { Text("•  ", color = gold, fontSize = 12.sp); Text(line, color = ink, fontSize = 12.sp) }
+            }
+        }
     }
 }
 

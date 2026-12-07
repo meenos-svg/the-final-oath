@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
+  actions: read
 
 jobs:
   build-android:
@@ -82,11 +84,23 @@ jobs:
           cp TheFinalOath-latest.apk Crownfall-latest.apk
           rm -f my-upload-key.jks
 
-      # Part 123: the app's loading screen reads this to offer the update
+      # Part 195: update highlights from the pull requests merged since the last build
+      - name: Update highlights
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .github/scripts/release_notes.py || echo '{"highlights": []}' > notes.json
+
+      # Part 123: the app's loading screen reads this to offer the update (part 195: with its highlights)
       - name: Write version.json
         run: |
           SIZE=$(stat -c %s TheFinalOath-latest.apk)
-          echo "{\"versionCode\": $((100 + GITHUB_RUN_NUMBER)), \"versionName\": \"4.0.$GITHUB_RUN_NUMBER\", \"apk\": \"TheFinalOath-latest.apk\", \"size\": $SIZE}" > version.json
+          python3 - <<PY
+          import json
+          notes = json.load(open("notes.json")).get("highlights", [])
+          json.dump({"versionCode": 100 + $GITHUB_RUN_NUMBER, "versionName": "4.0.$GITHUB_RUN_NUMBER",
+                     "apk": "TheFinalOath-latest.apk", "size": $SIZE, "highlights": notes}, open("version.json", "w"))
+          PY
           cat version.json
 
       - name: Publish APK Release
@@ -101,5 +115,29 @@ jobs:
             TheFinalOath-play.aab
           fail_on_unmatched_files: false
           prerelease: false
+          body_path: notes.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Part 195: post the update and its highlights to Discord, if a webhook for the updates channel is set
+      # (Discord channel → Edit Channel → Integrations → Webhooks → New Webhook → Copy URL → GitHub secret
+      # DISCORD_UPDATES_WEBHOOK). Skipped when the secret isn't there.
+      - name: Post update to Discord
+        env:
+          DISCORD_UPDATES_WEBHOOK: ${{ secrets.DISCORD_UPDATES_WEBHOOK }}
+        run: |
+          if [ -z "$DISCORD_UPDATES_WEBHOOK" ]; then echo "No DISCORD_UPDATES_WEBHOOK secret: skipping."; exit 0; fi
+          python3 - <<'PY'
+          import json, os, urllib.request
+          v = json.load(open("version.json"))
+          notes = v.get("highlights") or ["Fixes and improvements"]
+          desc = "\n".join("• " + n for n in notes)[:3900]
+          url = "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/releases/latest/download/TheFinalOath-latest.apk"
+          body = {"username": "The Final Oath", "embeds": [{
+              "title": "⚔ Update " + v["versionName"] + " is out",
+              "description": desc + "\n\n[Download the update](" + url + ") or open the game to update.",
+              "color": 0xE8C25A}]}
+          req = urllib.request.Request(os.environ["DISCORD_UPDATES_WEBHOOK"], data=json.dumps(body).encode(),
+                                       headers={"Content-Type": "application/json", "User-Agent": "TheFinalOath-CI"})
+          print(urllib.request.urlopen(req).status)
+          PY

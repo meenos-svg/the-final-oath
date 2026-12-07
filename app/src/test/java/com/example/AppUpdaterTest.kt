@@ -28,4 +28,11 @@ class AppUpdaterTest {
         assertEquals(0.5f, UpdateState.Downloading(i, 50, 100).fraction, 0.001f)
         assertEquals(0f, UpdateState.Downloading(i, 50, 0).fraction, 0.001f)
     }
+
+    @Test fun readsHighlights() {
+        val i = AppUpdater.parse("""{"versionCode": 300, "highlights": ["Move your stronghold", "  ", "Heal faster", 5]}""")!!
+        assertEquals(listOf("Move your stronghold", "Heal faster", "5"), i.highlights)
+        assertEquals(emptyList<String>(), AppUpdater.parse("""{"versionCode": 300}""")!!.highlights)
+        assertEquals(emptyList<String>(), AppUpdater.parse("""{"versionCode": 300, "highlights": "oops"}""")!!.highlights)
+    }
 }

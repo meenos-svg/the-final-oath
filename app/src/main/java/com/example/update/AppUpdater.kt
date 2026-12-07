@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
@@ -18,7 +19,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /** A newer build published by CI (version.json on the "latest" GitHub release). */
-data class UpdateInfo(val versionCode: Int, val versionName: String, val apkUrl: String, val sizeBytes: Long = 0L)
+data class UpdateInfo(val versionCode: Int, val versionName: String, val apkUrl: String, val sizeBytes: Long = 0L,
+                      /** Part 195: what's new in this build, one line each (from the pull requests merged since the last build). */
+                      val highlights: List<String> = emptyList())
 
 /** What the loading screen shows while an update is offered, downloading or ready. */
 sealed interface UpdateState {
@@ -49,13 +52,14 @@ object AppUpdater {
         installer == "com.android.vending" || installer == "com.amazon.venezia"
     }.getOrDefault(false)
 
-    /** Reads version.json: {"versionCode": 152, "versionName": "4.0.152", "apk": "TheFinalOath-latest.apk", "size": 28000000}. */
+    /** Reads version.json: {"versionCode": 152, "versionName": "4.0.152", "apk": "TheFinalOath-latest.apk", "size": 28000000, "highlights": ["…"]}. */
     fun parse(json: String): UpdateInfo? = runCatching {
         val o = Json.parseToJsonElement(json) as JsonObject
         fun s(k: String) = (o[k] as? JsonPrimitive)?.content
         val code = s("versionCode")?.toIntOrNull() ?: return null
         val apk = s("apk")?.takeIf { it.isNotBlank() } ?: "TheFinalOath-latest.apk"
-        UpdateInfo(code, s("versionName") ?: code.toString(), if (apk.startsWith("https://")) apk else BASE + apk, s("size")?.toLongOrNull() ?: 0L)
+        val notes = (o["highlights"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content?.trim()?.takeIf(String::isNotEmpty) }.take(12)
+        UpdateInfo(code, s("versionName") ?: code.toString(), if (apk.startsWith("https://")) apk else BASE + apk, s("size")?.toLongOrNull() ?: 0L, notes)
     }.getOrNull()
 
     fun isNewer(info: UpdateInfo?, current: Int = BuildConfig.VERSION_CODE): Boolean = info != null && info.versionCode > current
