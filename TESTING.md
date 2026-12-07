@@ -1681,3 +1681,11 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 3. **Daily**: buy Skill Medals: "4 of 5 left this day"; medals in the Heroes header go up by 200. After 5 buys it says **Sold out**.
 4. **Weekly**: Gold Key adds a Gold key in the Tavern. Ember Key says **Locked** until the Ember banner opens.
 5. **Spare shards**: a hero with more shards than it needs for 5★ shows here; **Trade all** turns them into badges.
+
+## Arena Store (part 198, SQL 198)
+1. Arena → **Shop** opens the full Arena Store: your coins and tier at the top, then Daily, Weekly and Cosmetics.
+2. Items above your tier say **Locked** with "Needs Gold tier" (etc.) and can't be bought.
+3. **Legendary shard (your pick)**: tap a hero chip, then buy; that hero's shards go up by 1. Without a pick the button stays grey.
+4. **Family materials (your pick)**: pick a family; that family material goes up by 3 (see Armory → Materials).
+5. Buy a daily item until it says **Sold out**; the counter says how many are left this day / week.
+6. **Gladiator title** (Gold tier): after buying it says **Owned**, and the title can be picked in your profile's cosmetics.

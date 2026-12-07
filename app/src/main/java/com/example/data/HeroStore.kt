@@ -11,11 +11,16 @@ import kotlinx.serialization.json.put
 /** Part 197: the Hero Store, paid with Hero Badges (from Tavern pulls and spare shards). */
 data class HeroStoreItem(
     val key: String, val label: String, val qty: Int, val price: Int, val limit: Int, val period: String, val left: Int,
-    val locked: String? = null
+    val locked: String? = null,
+    /** Part 198: the choices for a pick item (hero keys or gear family keys); empty for a plain item. */
+    val options: List<String> = emptyList()
 ) {
     val weekly: Boolean get() = period == "W"
+    val once: Boolean get() = period == "O"
     val icon: String get() = when (key) {
-        "MEDALS" -> "🎖"; "TOMES" -> "📘"; "SILVER_KEY" -> "🗝"; "GOLD_KEY" -> "🔑"; "EMBER_KEY" -> "🔥"; else -> "🎁"
+        "MEDALS" -> "🎖"; "TOMES" -> "📘"; "SILVER_KEY" -> "🗝"; "GOLD_KEY" -> "🔑"; "EMBER_KEY" -> "🔥"
+        "SPEED60" -> "⏩"; "MAT_RARE", "EPIC_MAT", "MAT_LEG" -> "◆"; "LEG_SHARD" -> "🎲"; "PICK_LEG", "PICK_SOV" -> "⭐"
+        "PICK_FAM" -> "🧰"; "TITLE_GLADIATOR" -> "📜"; "FRAME_GLADIATOR" -> "⭕"; else -> "🎁"
     }
 }
 
@@ -44,12 +49,15 @@ data class HeroStoreState(
         private fun JsonObject.i(k: String) = l(k).toInt()
         private fun JsonObject.list(k: String) = (this[k] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
 
+        fun parseItem(it: JsonObject) = HeroStoreItem(it.s("key").orEmpty(), it.s("label").orEmpty(), it.i("qty"), it.i("price"), it.i("limit"),
+            it.s("period") ?: "D", it.i("left"), it.s("locked"),
+            (it["options"] as? JsonArray).orEmpty().mapNotNull { o -> (o as? JsonPrimitive)?.contentOrNull })
+        internal fun JsonObject.listOf(k: String) = list(k)
+        internal fun JsonObject.longOf(k: String) = l(k)
+
         fun parse(o: JsonObject) = HeroStoreState(
             badges = o.l("badges"),
-            items = o.list("items").map {
-                HeroStoreItem(it.s("key").orEmpty(), it.s("label").orEmpty(), it.i("qty"), it.i("price"), it.i("limit"),
-                    it.s("period") ?: "D", it.i("left"), it.s("locked"))
-            },
+            items = o.list("items").map(::parseItem),
             deals = o.list("deals").map { HeroStoreDeal(it.s("key").orEmpty(), it.s("hero").orEmpty(), it.i("rarity"), it.i("shards"), it.i("price"), it.i("left")) },
             spare = o.list("spare").map { SpareShards(it.s("hero").orEmpty(), it.i("spare"), it.i("badges")) },
             dayResetsInSec = o.l("day_resets_in"),
@@ -70,5 +78,34 @@ class HeroStoreRepository {
 
     suspend fun tradeSpare(): Result<HeroStoreState> = supabaseResult {
         HeroStoreState.parse(client.postgrest.rpc("trade_spare_shards").decodeAs<JsonObject>())
+    }
+}
+
+/** Part 198: the Arena Store, paid with Arena Coins; better Arena tiers unlock better stock. */
+data class ArenaStoreState(
+    val coins: Long = 0, val tierLevel: Int = 0, val items: List<HeroStoreItem> = emptyList(),
+    val dayResetsInSec: Long = 0, val weekResetsInSec: Long = 0
+) {
+    fun canBuy(it: HeroStoreItem, pick: String?) =
+        it.locked == null && it.left > 0 && coins >= it.price && (it.options.isEmpty() || (pick != null && pick in it.options))
+
+    companion object {
+        val TIERS = listOf("Bronze", "Silver", "Gold", "Diamond", "Sovereign")
+        fun parse(o: JsonObject): ArenaStoreState = with(HeroStoreState.Companion) {
+            ArenaStoreState(o.longOf("coins"), o.longOf("tier_level").toInt(), o.listOf("items").map { parseItem(it) },
+                o.longOf("day_resets_in"), o.longOf("week_resets_in"))
+        }
+    }
+}
+
+class ArenaStoreRepository {
+    private val client get() = SupabaseProvider.client
+
+    suspend fun load(): Result<ArenaStoreState> = supabaseResult { ArenaStoreState.parse(client.postgrest.rpc("arena_store").decodeAs<JsonObject>()) }
+
+    suspend fun buy(key: String, pick: String? = null): Result<ArenaStoreState> = supabaseResult {
+        ArenaStoreState.parse(client.postgrest.rpc("arena_store_buy", buildJsonObject {
+            put("p_key", key); put("p_qty", 1); if (pick != null) put("p_pick", pick)
+        }).decodeAs<JsonObject>())
     }
 }

@@ -81,6 +81,8 @@ fun frameBrush(frame: String?): Brush? = when (frame) {
     // part 142: Decorate frames (painted ring art replaces these when it arrives)
     "MOONLIT_SILVER" -> Brush.sweepGradient(listOf(Color(0xFFE8EEF6), Color(0xFF7FA8D8), Color(0xFFB8C4D0), Color(0xFF4A6A9A), Color(0xFFE8EEF6)))
     "PEARL_CROWN" -> Brush.sweepGradient(listOf(Color(0xFFF4EEE0), Color(0xFFD4AF37), Color(0xFF6FB8A8), Color(0xFFF4EEE0), Color(0xFFD4AF37), Color(0xFFF4EEE0)))
+    // part 198: the Arena Store's frame: crimson, gold and steel
+    "GLADIATOR_RING" -> Brush.sweepGradient(listOf(Color(0xFF8A1E1E), Color(0xFFD4AF37), Color(0xFFB8C0C8), Color(0xFF5A0F0F), Color(0xFFD4AF37), Color(0xFF8A1E1E)))
     "EMBER_DRAGON" -> Brush.sweepGradient(listOf(Color(0xFF2A1410), WEmber, Color(0xFFFFB347), Color(0xFF8A1E12), Color(0xFF2A1410)))
     else -> null
 }

@@ -263,12 +263,8 @@ fun ArenaScreen(
                 EaButton("Save team", pick.isNotEmpty(), Modifier.fillMaxWidth(), "arena_save_team") { onSetTeam(pick); picking = false }
             }
             when (sheet) {
-                "SHOP" -> EaSheet("Arena Shop", onDismiss = { sheet = null }) {
-                    Text("${formatCompact(st?.coins ?: 0)} Arena Coins • each item costs ${ArenaState.SHOP_PRICE}", color = EaIvory, fontSize = 15.sp)
-                    val can = (st?.coins ?: 0) >= ArenaState.SHOP_PRICE
-                    EaButton("Legendary hero shard", can, Modifier.fillMaxWidth()) { onShop("LEG_SHARD") }
-                    EaButton("Epic forge material", can, Modifier.fillMaxWidth()) { onShop("EPIC_MAT") }
-                }
+                // part 198: the full Arena Store (tiers unlock better stock)
+                "SHOP" -> ArenaStoreScreen(onChanged = onLoad, onDismiss = { sheet = null })
                 "RULES" -> EaSheet("How the Arena works", onDismiss = { sheet = null }) {
                     Text("Five heroes fight, each leading 1,000 troops of its class (tier by stars). Nobody is wounded. A win takes rating from your rival.",
                         color = EaIvory, fontSize = 15.sp, lineHeight = 21.sp)
