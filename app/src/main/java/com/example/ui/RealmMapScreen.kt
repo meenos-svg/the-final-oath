@@ -889,27 +889,7 @@ fun RealmMapScreen(
             Territory.bannerBlocker(bx, by, canBanner, empire.allianceId, empire.allianceTag, banners, ownStrongholdSquares, realmLayout.gates, turfInfo)
         }
         val turfMarks = remember(banners, bannerSpot, bannerBlock, nowEpochMs / 5000, shownRealmId, activeMarches) {
-            val list = ArrayList<TurfMark>()
-            banners.filter { (it.realmId.isBlank() || it.realmId == shownRealmId) && it.allianceId.isNotBlank() }.forEach { b ->
-                val c = allianceColor(b.allianceId)
-                when {
-                    b.constructing -> list += TurfMark(b.sqX, b.sqY, if (b.kind == "TURRET") 1 else Territory.BANNER_RADIUS, c, dashed = true,
-                        progress = b.buildProgress(nowEpochMs))
-                    b.kind == "TURRET" -> list += TurfMark(b.sqX, b.sqY, 1, c, dim = !b.connected, turret = true)
-                    !b.connected -> list += TurfMark(b.sqX, b.sqY, Territory.BANNER_RADIUS, c, dashed = true, dim = true)
-                }
-            }
-            // part 189: occupied squares: ours green, allies blue, enemies red
-            activeMarches.filter { it.holding && (it.realmId.isBlank() || it.realmId == shownRealmId) }.forEach { m ->
-                val c = when {
-                    m.ownerUid == empire.userId -> Color(0xFF3FE04A)
-                    empire.allianceId.isNotBlank() && m.allianceId == empire.allianceId -> RoyalAzure
-                    else -> EmberCrimson
-                }
-                list += TurfMark(m.toX.toInt(), m.toY.toInt(), 0, c, flag = true)
-            }
-            bannerSpot?.let { (bx, by) -> if (canBanner) list += TurfMark(bx.toInt(), by.toInt(), Territory.BANNER_RADIUS, CrownGold, ghostOk = bannerBlock == null) }
-            list
+            buildTurfMarks(banners, activeMarches, shownRealmId, empire, nowEpochMs, bannerSpot.takeIf { canBanner }, bannerBlock)
         }
         val pickedIndex = if (demo != null) debugPicked else (ringTarget ?: selectedTarget)?.let { t -> sceneData.targets.indexOf(t) } ?: -1
         val frame = grid?.let {
@@ -1219,22 +1199,12 @@ fun RealmMapScreen(
         }
 
         heldRing?.let { m ->
-            val mine = m.ownerUid == empire.userId
-            val ally = !mine && empire.allianceId.isNotBlank() && m.allianceId == empire.allianceId
-            val actions = buildList {
-                if (mine) add(RingAction("↩", "Recall", "ring_recall_hold") { heldRing = null; onRecallMarch(m) })
-                else if (!ally && !visiting) add(RingAction("⚔", "Attack", "ring_attack_hold") { heldRing = null; attackHeld = m })
-                if (!mine) add(RingAction("🪪", "User Info", "ring_info_hold") { heldRing = null; onViewProfile(m.ownerUid) })
-            }
-            CastleRing(
-                center = centreOnScreen(m.toX, m.toY),
-                title = "🚩 Held by ${if (mine) "you" else m.ownerName} • ${formatCompact(m.troopPower)} power",
-                coords = "X: ${m.toX}, Y: ${m.toY}",
-                actions = actions,
-                onDismiss = { heldRing = null },
-                onBookmark = { heldRing = null; bookmarkAdd = (m.toX to m.toY) to ("Held by ${m.ownerName}".take(40) to (!mine && !ally)) },
-                onShare = { heldRing = null; shareSpot = Triple(m.toX, m.toY, "Square held by ${m.ownerName}") }
-            )
+            HeldSquareRing(m, empire, centreOnScreen(m.toX, m.toY), visiting,
+                onRecall = { heldRing = null; onRecallMarch(m) }, onAttack = { heldRing = null; attackHeld = m },
+                onInfo = { heldRing = null; onViewProfile(m.ownerUid) },
+                onBookmark = { enemy -> heldRing = null; bookmarkAdd = (m.toX to m.toY) to ("Held by ${m.ownerName}".take(40) to enemy) },
+                onShare = { heldRing = null; shareSpot = Triple(m.toX, m.toY, "Square held by ${m.ownerName}") },
+                onDismiss = { heldRing = null })
         }
 
         placing?.let { (px, py) ->
@@ -1557,62 +1527,27 @@ fun RealmMapScreen(
             ownStrongholds = strongholdsHere.filter { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }.map { it.coordX to it.coordY })
     }
     occupySpot?.let { (ox, oy) ->
-        DispatchScreen(
-            empire = empire, targetName = "Occupy X:$ox Y:$oy", targetLine = "Your troops hold this square until you recall them (uses a march slot)",
-            targetAvatar = null, gather = false,
-            travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, ox, oy, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY)),
-            onDispatch = { army -> occupySpot = null; onDispatchMarch("OCCUPY", "SPOT", "$ox:$oy", "X:$ox Y:$oy", ox, oy, army) },
-            onDismiss = { occupySpot = null })
+        MarchToSpot(empire, alliance, "Occupy X:$ox Y:$oy", "Your troops hold this square until you recall them (uses a march slot)", ox, oy,
+            onSend = { army -> occupySpot = null; onDispatchMarch("OCCUPY", "SPOT", "$ox:$oy", "X:$ox Y:$oy", ox, oy, army) }, onDismiss = { occupySpot = null })
     }
     attackHeld?.let { m ->
-        DispatchScreen(
-            empire = empire, targetName = "Square held by ${m.ownerName}", targetLine = "X:${m.toX} Y:${m.toY} • ${formatCompact(m.troopPower)} power holding it",
-            targetAvatar = null, gather = false,
-            travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, m.toX, m.toY, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY)),
-            onDispatch = { army -> attackHeld = null; onDispatchMarch("RAID", "SPOT", m.id, "${m.ownerName}'s square", m.toX, m.toY, army) },
-            onDismiss = { attackHeld = null })
+        MarchToSpot(empire, alliance, "Square held by ${m.ownerName}", "X:${m.toX} Y:${m.toY} • ${formatCompact(m.troopPower)} power holding it", m.toX, m.toY,
+            onSend = { army -> attackHeld = null; onDispatchMarch("RAID", "SPOT", m.id, "${m.ownerName}'s square", m.toX, m.toY, army) }, onDismiss = { attackHeld = null })
     }
     buildBanner?.let { b ->
         val bx = (b.gx / 6).toLong(); val by = (b.gy / 6).toLong()
-        DispatchScreen(
-            empire = empire, targetName = "${b.label.replaceFirstChar { it.uppercase() }} site", targetLine = "X:$bx Y:$by • ${(b.buildProgress(nowEpochMs) * 100).toInt()}% built • more troops build faster",
-            targetAvatar = null, gather = false,
-            travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, bx, by, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY)),
-            onDispatch = { army -> buildBanner = null; onDispatchMarch("REINFORCE", "BANNER", b.id, "${b.label} site", bx, by, army) },
-            onDismiss = { buildBanner = null })
+        MarchToSpot(empire, alliance, "${b.label.replaceFirstChar { it.uppercase() }} site", "X:$bx Y:$by • ${(b.buildProgress(nowEpochMs) * 100).toInt()}% built • more troops build faster", bx, by,
+            onSend = { army -> buildBanner = null; onDispatchMarch("REINFORCE", "BANNER", b.id, "${b.label} site", bx, by, army) }, onDismiss = { buildBanner = null })
     }
     burnBanner?.let { b ->
         val bx = (b.gx / 6).toLong(); val by = (b.gy / 6).toLong()
-        DispatchScreen(
-            empire = empire, targetName = "Rival banner", targetLine = "X:$bx Y:$by • ${formatCompact(Territory.BANNER_GUARD)}+ militia",
-            targetAvatar = null, gather = false,
-            travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, bx, by, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY)),
-            onDispatch = { army -> burnBanner = null; onDispatchMarch("RAID", "BANNER", b.id, "Rival banner", bx, by, army) },
-            onDismiss = { burnBanner = null })
+        MarchToSpot(empire, alliance, "Rival banner", "X:$bx Y:$by • ${formatCompact(Territory.BANNER_GUARD)}+ militia", bx, by,
+            onSend = { army -> burnBanner = null; onDispatchMarch("RAID", "BANNER", b.id, "Rival banner", bx, by, army) }, onDismiss = { burnBanner = null })
     }
 
     buildSpot?.let { (bx, by) ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { buildSpot = null },
-            containerColor = ForgedIron,
-            title = { Text("Alliance Territory", color = CrownGold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Build at X:$bx Y:$by", color = WeatheredAsh, fontSize = 13.sp)
-                    if (canFound) BuildChoice("🏰", "Alliance Stronghold", "Your alliance's centre. Claims the land around it.", "build_stronghold") {
-                        buildSpot = null; foundSpot = bx to by
-                    }
-                    if (canBanner) BuildChoice("🚩", "Banner", "Extends alliance territory. Must touch your land.", "build_banner") {
-                        buildSpot = null; bannerSpot = bx to by
-                    }
-                    if (canBanner) BuildChoice("⛏", "Alliance Mine", "A resource mine inside your territory.", "build_mine") {
-                        buildSpot = null; bannerSpot = bx to by
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { buildSpot = null }) { Text("Close", color = WeatheredAsh) } }
-        )
+        BuildSpotDialog(bx, by, canFound, canBanner, onStronghold = { buildSpot = null; foundSpot = bx to by },
+            onBanner = { buildSpot = null; bannerSpot = bx to by }, onDismiss = { buildSpot = null })
     }
     inviteSpot?.let { (ix, iy) ->
         val picks = allianceMembers.filter { it.id != empire.userId && !it.isBot }
@@ -2087,7 +2022,7 @@ private fun GoToDialog(onGo: (Long, Long) -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun BuildChoice(icon: String, title: String, blurb: String, tag: String, onClick: () -> Unit) {
+internal fun BuildChoice(icon: String, title: String, blurb: String, tag: String, onClick: () -> Unit) {
     Surface(
         color = BasaltSlate,
         border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)),
@@ -2103,4 +2038,30 @@ private fun BuildChoice(icon: String, title: String, blurb: String, tag: String,
             }
         }
     }
+}
+
+/** part 184 / 189: building sites, cut-off banners, turrets, occupied squares and the banner placement ghost. */
+internal fun buildTurfMarks(banners: List<com.example.data.TurfBanner>, marches: List<WorldMarch>, realmId: String, empire: PlayerEmpire,
+                            nowMs: Long, ghost: Pair<Long, Long>?, ghostBlock: String?): List<TurfMark> {
+    val list = ArrayList<TurfMark>()
+    banners.filter { (it.realmId.isBlank() || it.realmId == realmId) && it.allianceId.isNotBlank() }.forEach { b ->
+        val c = allianceColor(b.allianceId)
+        when {
+            b.constructing -> list += TurfMark(b.sqX, b.sqY, if (b.kind == "TURRET") 1 else Territory.BANNER_RADIUS, c, dashed = true,
+                progress = b.buildProgress(nowMs))
+            b.kind == "TURRET" -> list += TurfMark(b.sqX, b.sqY, 1, c, dim = !b.connected, turret = true)
+            !b.connected -> list += TurfMark(b.sqX, b.sqY, Territory.BANNER_RADIUS, c, dashed = true, dim = true)
+        }
+    }
+    // occupied squares: ours green, allies blue, enemies red
+    marches.filter { it.holding && (it.realmId.isBlank() || it.realmId == realmId) }.forEach { m ->
+        val c = when {
+            m.ownerUid == empire.userId -> Color(0xFF3FE04A)
+            empire.allianceId.isNotBlank() && m.allianceId == empire.allianceId -> RoyalAzure
+            else -> EmberCrimson
+        }
+        list += TurfMark(m.toX.toInt(), m.toY.toInt(), 0, c, flag = true)
+    }
+    ghost?.let { (bx, by) -> list += TurfMark(bx.toInt(), by.toInt(), Territory.BANNER_RADIUS, CrownGold, ghostOk = ghostBlock == null) }
+    return list
 }
