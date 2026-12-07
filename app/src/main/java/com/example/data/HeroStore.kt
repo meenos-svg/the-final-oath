@@ -20,7 +20,7 @@ data class HeroStoreItem(
     val icon: String get() = when (key) {
         "MEDALS" -> "🎖"; "TOMES" -> "📘"; "SILVER_KEY" -> "🗝"; "GOLD_KEY" -> "🔑"; "EMBER_KEY" -> "🔥"
         "SPEED60" -> "⏩"; "MAT_RARE", "EPIC_MAT", "MAT_LEG" -> "◆"; "LEG_SHARD" -> "🎲"; "PICK_LEG", "PICK_SOV" -> "⭐"
-        "PICK_FAM" -> "🧰"; "TITLE_GLADIATOR" -> "📜"; "FRAME_GLADIATOR" -> "⭕"; else -> "🎁"
+        "PICK_FAM" -> "🧰"; "INSIGHT" -> "🔮"; "TITLE_GLADIATOR" -> "📜"; "FRAME_GLADIATOR" -> "⭕"; else -> "🎁"
     }
 }
 
