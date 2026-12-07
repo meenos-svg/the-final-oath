@@ -280,6 +280,9 @@ fun CrownfallMainShell(
     // part 188: "short on resources: open crates from your bag?" for research, training, promoting, upgrading and healing
     val unpackAsk by viewModel.unpackAsk.collectAsStateWithLifecycle()
     unpackAsk?.let { ask -> BagUnpackDialog(ask.what, ask.missing, onOpen = viewModel::confirmUnpack, onDismiss = viewModel::cancelUnpack) }
+    // part 192 (#278): an ally starts a rally: pop up "Join?" once per rally
+    RallyAlertLayer(empire, rallies, nowEpochMs, RallyActions(empire, eta = { viewModel.rallyJoinEta(it) },
+        send = { r, t, done -> viewModel.joinRallyWith(r, t, done) }))
     if (chatOpen) {
         ChatScreen(
             viewModel = viewModel,
