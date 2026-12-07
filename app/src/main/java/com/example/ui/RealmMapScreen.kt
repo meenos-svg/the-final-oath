@@ -454,6 +454,8 @@ fun RealmMapScreen(
     }
     var realmWarOpen by remember { mutableStateOf(false) }
     val warScope = androidx.compose.runtime.rememberCoroutineScope()
+    val searchScope = androidx.compose.runtime.rememberCoroutineScope()
+    val searchRepo = remember { com.example.data.SpawnRepository() }
     val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id, spawnsHere, wyrmHere?.id, realmLayout) {
         realmLayout.gates.map { MapTarget.DistrictSite(it, null) } +
         realmLayout.capitals.filter { it.kind != "THRONE" }.map { MapTarget.DistrictSite(null, it) } +
@@ -521,7 +523,7 @@ fun RealmMapScreen(
                 runCatching { appContext.assets.open("mapdecals/$name.webp").use { BitmapFactory.decodeStream(it) } }.getOrNull()?.let { decalBitmaps[i] = it }
             }
             val sprites = listOf("castle1", "castle2", "castle3", "stronghold", "bastion", "obsidian", "camp",
-                "lm_mine", "lm_quarry", "lm_lumber", "lm_farm", "lm_shrine", "res_food", "res_timber", "res_stone", "res_gold",
+                "lm_mine", "lm_quarry", "lm_lumber", "lm_farm", "lm_shrine", "lm_storehouse", "res_food", "res_timber", "res_stone", "res_gold",
                 "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5", "dragon", "citadel", "turret", *com.example.data.Decor.MAP_SPRITES.toTypedArray()).mapNotNull { name ->
                 runCatching { appContext.assets.open("mapsprites/$name.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()?.let { name to it }
             }.toMap()
@@ -616,7 +618,7 @@ fun RealmMapScreen(
         is MapTarget.LandmarkSite -> {
             val lm = t.landmark
             val accent = when (lm.kind) {
-                "MINE" -> GoldCoin; "QUARRY" -> StoneSilver; "LUMBER" -> TimberMoss; "FARM" -> FoodAmber
+                "MINE" -> GoldCoin; "QUARRY" -> StoneSilver; "LUMBER" -> TimberMoss; "FARM" -> FoodAmber; "STOREHOUSE" -> FoodAmber
                 "CITADEL" -> CrownGold; else -> Color(0xFFB48CFF)
             }
             EntityVisual(Color(0xFF8C8270), if (lm.isHeld) allianceColor(lm.holderAllianceId) else accent,
@@ -625,7 +627,7 @@ fun RealmMapScreen(
                 n1 = if (lm.kind == "CITADEL") 90 else 46,
                 flags = EntityVisual.MAJOR or (if (lm.isHeld) EntityVisual.ALLY else 0),
                 // part 103: the Citadel is 9x9; its own art when there is some, the ruined temple until then
-                sprite = when (lm.kind) { "MINE" -> "lm_mine"; "QUARRY" -> "lm_quarry"; "LUMBER" -> "lm_lumber"; "FARM" -> "lm_farm"
+                sprite = when (lm.kind) { "MINE" -> "lm_mine"; "QUARRY" -> "lm_quarry"; "LUMBER" -> "lm_lumber"; "FARM" -> "lm_farm"; "STOREHOUSE" -> "lm_storehouse"
                     "CITADEL" -> if (mapArt?.sprites?.containsKey("citadel") == true) "citadel" else "lm_shrine"
                     "TURRET" -> if (mapArt?.sprites?.containsKey("turret") == true) "turret" else "bastion"; else -> "lm_shrine" },
                 // the base diamond of the citadel art spans its 9x9 footprint; the turret stands on its round base
@@ -1139,20 +1141,27 @@ fun RealmMapScreen(
                     onRememberSearch(kind.name, level)   // part 116: the server keeps it for next time
                     val (cx, cy) = if (canvasSize.width > 0) screenToWorld(Offset(canvasSize.width / 2f, canvasSize.height / 2f), canvasSize)
                         else empire.coordX to empire.coordY
-                    val best = spawnsHere.filter { sp ->
+                    val local = spawnsHere.filter { sp ->
                         sp.level == level && if (kind == MapSearchKind.MONSTER) sp.kind == "MONSTER"
                         else sp.kind == "TILE" && sp.resourceType == kind.resource && sp.gatherer == null && sp.allianceId == null
                     }.minByOrNull { sp ->
                         val dx = sp.posX / com.example.data.SERVER_MAP_SCALE - cx; val dy = sp.posY / com.example.data.SERVER_MAP_SCALE - cy
                         dx * dx + dy * dy
                     }
-                    if (best == null) {
-                        notice = "No free Lv $level ${kind.label} in this realm right now." to nowEpochMs + 3_500L
-                    } else {
-                        searchOpen = false
-                        val sx = best.posX / com.example.data.SERVER_MAP_SCALE; val sy = best.posY / com.example.data.SERVER_MAP_SCALE
-                        camera = IsoCamera.lookingAt(sx + 0.5f, sy + 0.5f, maxOf(camera.zoom, 0.9f)).clamped()
-                        selectedTarget = MapTarget.SpawnSite(best)
+                    fun jump(best: com.example.data.WorldSpawn?) {
+                        if (best == null) {
+                            notice = "No free Lv $level ${kind.label} in this realm right now." to nowEpochMs + 3_500L
+                        } else {
+                            searchOpen = false
+                            val sx = best.posX / com.example.data.SERVER_MAP_SCALE; val sy = best.posY / com.example.data.SERVER_MAP_SCALE
+                            camera = IsoCamera.lookingAt(sx + 0.5f, sy + 0.5f, maxOf(camera.zoom, 0.9f)).clamped()
+                            selectedTarget = MapTarget.SpawnSite(best)
+                        }
+                    }
+                    // part 186: the whole realm, this district first (the map only holds what's near the camera)
+                    searchScope.launch {
+                        val remote = searchRepo.findSpawn(shownRealmId, kind == MapSearchKind.MONSTER, level, kind.resource?.name, cx.toLong(), cy.toLong())
+                        jump(remote.getOrNull() ?: local)
                     }
                 },
                 onDismiss = { searchOpen = false },

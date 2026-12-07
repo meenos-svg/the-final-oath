@@ -16,8 +16,8 @@ data class Landmark(
     val id: String,
     val realmId: String,
     val name: String,
-    val kind: String,              // MINE, QUARRY, LUMBER, FARM, SHRINE, CITADEL, TURRET (part 60)
-    val resource: ResourceType?,   // null for the Shrine (it pays alliance tech XP)
+    val kind: String,              // STOREHOUSE (part 186), SHRINE, CITADEL, TURRET, district kinds; old: MINE, QUARRY, LUMBER, FARM
+    val resource: ResourceType?,   // null for the Shrine (tech XP) and Storehouses (all four, into the Treasury)
     val coordX: Long,
     val coordY: Long,
     val yieldPerHour: Long,

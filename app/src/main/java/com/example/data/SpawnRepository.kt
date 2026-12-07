@@ -40,6 +40,18 @@ class SpawnRepository {
         }
     }
 
+    /**
+     * part 186: the nearest free monster (or [resource] tile) of [level] anywhere in the realm, the district of
+     * ([x], [y]) (map squares) first. The map only loads what's near the camera, so search asks the server.
+     */
+    suspend fun findSpawn(realmId: String, monster: Boolean, level: Int, resource: String?, x: Long, y: Long): Result<WorldSpawn?> = supabaseResult {
+        val el = client.postgrest.rpc("find_map_spawn", buildJsonObject {
+            put("p_realm", realmId); put("p_kind", if (monster) "MONSTER" else "TILE"); put("p_level", level)
+            put("p_resource", resource); put("p_x", x.toInt()); put("p_y", y.toInt())
+        }).decodeAs<kotlinx.serialization.json.JsonElement>()
+        (el as? JsonObject)?.let { runCatching { deltaJson.decodeFromJsonElement(WorldSpawn.serializer(), it) }.getOrNull() }
+    }
+
     /** Alliance banners of a realm (part 67). */
     fun observeBanners(realmId: String): Flow<List<TurfBanner>> = pollingFlow(TAG, 30_000L) {
         client.from("alliance_banners").select { filter { eq("realm_id", realmId) }; limit(2000) }.decodeList<TurfBanner>()

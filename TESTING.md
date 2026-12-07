@@ -1601,3 +1601,11 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 3. Open the letter (or tap the report): back in the list, that row is now darkened with no dot.
 4. Leave the folder and come back: reports that were new on the last visit are now darkened too.
 5. Private chats under Messages: unread ones are bright with the red count; read ones are darkened.
+
+## District spawns, map search and Storehouses (SQL 186)
+
+1. Pan round an outer district: monsters and fields are spread evenly; monsters go up to Lv 20 there, Lv 15–25 in the Crownlands.
+2. Map search → Monster → pick a level you can't see near the camera → Search: the map jumps to the nearest one, in the district you're looking at when there is one.
+3. Each district has a **Storehouse** (Northwatch, Frostcrag, Duskmarsh, Sunspire, Crownlands). Tap one: it shows "1.2K Food • 1.2K Wood • 900 Stone • 420 Gold / hour, paid into the holding alliance's Stronghold Treasury" (Crownlands double).
+4. Capture a Storehouse: within about 5 minutes the alliance's Treasury (banner dialog / Alliance Citadel) goes up.
+5. The Ancient Shrine still pays alliance tech XP.
