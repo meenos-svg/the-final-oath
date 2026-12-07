@@ -99,6 +99,7 @@ object Decor {
         "FROST_CITADEL" -> "skin_frost"
         "BULL_KEEP" -> "skin_bull"
         "HEART_KEEP" -> "skin_heart"
+        "FAIRY_KEEP" -> "skin_fairy"
         else -> null
     }
 
@@ -108,6 +109,7 @@ object Decor {
         "SILVER_SERAPH" -> "wings_seraph"
         "BULL_WINGS" -> "wings_bull"
         "HEART_WINGS" -> "wings_heart"
+        "FAIRY_WINGS" -> "wings_fairy"
         else -> null
     }
 
@@ -118,6 +120,7 @@ object Decor {
         "FROST_CITADEL" -> 0xFF6FE3FF
         "BULL_KEEP" -> 0xFFFF6A1E
         "HEART_KEEP" -> 0xFFFF4D6D
+        "FAIRY_KEEP" -> 0xFF5FE0C0
         else -> null
     }
 
@@ -133,14 +136,19 @@ object Decor {
         "skin_heart" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "wings_heart" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "frame_heart" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
-        "bubble_heart" to AnimSpec(cols = 5, frames = 30, fps = 12f, pingPong = false)
+        "bubble_heart" to AnimSpec(cols = 5, frames = 30, fps = 12f, pingPong = false),
+        // part 178: Glimmerwood, 2.5 s loops
+        "skin_fairy" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
+        "wings_fairy" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
+        "frame_fairy" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
+        "bubble_fairy" to AnimSpec(cols = 5, frames = 30, fps = 12f, pingPong = false)
     )
 
     /** Animated chat frame art for a frame key, or null for the drawn rings. */
-    fun frameArt(key: String?): String? = when (key) { "BULL_FRAME" -> "frame_bull"; "HEART_FRAME" -> "frame_heart"; else -> null }
+    fun frameArt(key: String?): String? = when (key) { "BULL_FRAME" -> "frame_bull"; "HEART_FRAME" -> "frame_heart"; "FAIRY_FRAME" -> "frame_fairy"; else -> null }
 
     /** Animated chat bubble art for a bubble key, or null. */
-    fun bubbleArt(key: String?): String? = when (key) { "BULL_BUBBLE" -> "bubble_bull"; "HEART_BUBBLE" -> "bubble_heart"; else -> null }
+    fun bubbleArt(key: String?): String? = when (key) { "BULL_BUBBLE" -> "bubble_bull"; "HEART_BUBBLE" -> "bubble_heart"; "FAIRY_BUBBLE" -> "bubble_fairy"; else -> null }
 
     /** The Bullishness set, given out from the Admin panel (part 144). */
     val BULLISHNESS = listOf("BULL_KEEP", "BULL_WINGS", "BULL_FRAME", "BULL_BUBBLE")
@@ -148,8 +156,11 @@ object Decor {
     /** The Crowned Heart set, given out from the Admin panel (part 177). */
     val CROWNED_HEART = listOf("HEART_KEEP", "HEART_WINGS", "HEART_FRAME", "HEART_BUBBLE")
 
+    /** The Glimmerwood set (keys FAIRY_*), given out from the Admin panel (part 178). */
+    val FAIRY_QUEEN = listOf("FAIRY_KEEP", "FAIRY_WINGS", "FAIRY_FRAME", "FAIRY_BUBBLE")
+
     /** Gift sets by name, as Decorate titles their preview. */
-    val SETS = mapOf("Bullishness" to BULLISHNESS, "Crowned Heart" to CROWNED_HEART)
+    val SETS = mapOf("Bullishness" to BULLISHNESS, "Crowned Heart" to CROWNED_HEART, "Glimmerwood" to FAIRY_QUEEN)
 
     /** The set a piece belongs to (previewed together in Decorate), or null. */
     fun setOf(key: String?): List<String>? = SETS.values.firstOrNull { key in it }
