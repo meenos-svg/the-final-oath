@@ -544,37 +544,53 @@ class CrownfallViewModel(
         }
     }
 
+    /**
+     * Finishing a timer that the server refuses is retried with a growing pause (15 s, 30 s, ... up to 5 min) instead of
+     * every second; a success clears it.
+     */
+    private val timerBackoff = HashMap<String, Pair<Long, Int>>()
+    private fun canTry(job: String, now: Long): Boolean = (timerBackoff[job]?.first ?: 0L) <= now
+    private fun tried(job: String, ok: Boolean) {
+        if (ok) { timerBackoff.remove(job); return }
+        val fails = (timerBackoff[job]?.second ?: 0) + 1
+        timerBackoff[job] = (System.currentTimeMillis() + minOf(300_000L, 15_000L shl (fails - 1).coerceAtMost(5))) to fails
+    }
+
     private fun checkExpiredTimers(now: Long) {
+        if (!com.example.data.SupabaseProvider.signedIn()) return   // signed out: the game screen is gone, stop calling the server
         val emp = (empireState.value as? UiState.Success)?.data ?: return
 
-        if (emp.activeBuildKey.isNotBlank() && emp.activeBuildEndsAtMs in 1..now && !completingBuild) {
+        if (emp.activeBuildKey.isNotBlank() && emp.activeBuildEndsAtMs in 1..now && !completingBuild && canTry("build", now)) {
             completingBuild = true
             viewModelScope.launch {
                 try {
                     empireRepository.completeBuildingUpgrade(emp, useSpeedup = false)
                         .onSuccess { postMessage(it) }
+                        .also { r -> tried("build", r.isSuccess) }
                 } finally {
                     completingBuild = false
                 }
             }
         }
 
-        if (emp.build2Key.isNotBlank() && emp.build2EndsAtMs in 1..now && !completingBuild2) {
+        if (emp.build2Key.isNotBlank() && emp.build2EndsAtMs in 1..now && !completingBuild2 && canTry("build2", now)) {
             completingBuild2 = true
             viewModelScope.launch {
                 try {
                     empireRepository.completeBuild2(emp, useSpeedup = false).onSuccess { postMessage(it) }
+                        .also { r -> tried("build2", r.isSuccess) }
                 } finally {
                     completingBuild2 = false
                 }
             }
         }
 
-        if (emp.activeResearchKey.isNotBlank() && emp.activeResearchEndsAtMs in 1..now && !completingResearch) {
+        if (emp.activeResearchKey.isNotBlank() && emp.activeResearchEndsAtMs in 1..now && !completingResearch && canTry("research", now)) {
             completingResearch = true
             viewModelScope.launch {
                 try {
                     empireRepository.completeResearch(emp, useSpeedup = false).onSuccess { postMessage(it) }
+                        .also { r -> tried("research", r.isSuccess) }
                 } finally {
                     completingResearch = false
                 }
@@ -582,23 +598,24 @@ class CrownfallViewModel(
         }
 
         val doneTrain = emp.trainQueues.firstOrNull { it.endsAtMs in 1..now }   // part 130: each building on its own
-        if (doneTrain != null && !completingTrain) {
+        if (doneTrain != null && !completingTrain && canTry("train", now)) {
             completingTrain = true
             viewModelScope.launch {
                 try {
                     empireRepository.completeTroopTraining(emp, useSpeedup = false, troop = doneTrain.troop)
                         .onSuccess { postMessage(it) }
+                        .also { r -> tried("train", r.isSuccess) }
                 } finally {
                     completingTrain = false
                 }
             }
         }
 
-        if (emp.trapKey.isNotBlank() && emp.trapEndsAtMs in 1..now && !completingTraps) {
+        if (emp.trapKey.isNotBlank() && emp.trapEndsAtMs in 1..now && !completingTraps && canTry("traps", now)) {
             completingTraps = true
             viewModelScope.launch {
                 try {
-                    empireRepository.completeTraps(useSpeedup = false)
+                    empireRepository.completeTraps(useSpeedup = false).also { r -> tried("traps", r.isSuccess) }
                         .onSuccess { postMessage(if (emp.trapKey == "REPAIR") "${emp.trapQty} repaired traps are back on the wall!" else "${emp.trapQty} ${com.example.data.TrapType.fromRaw(emp.trapKey)?.title ?: "traps"} are on the wall!") }
                 } finally {
                     completingTraps = false
@@ -606,11 +623,11 @@ class CrownfallViewModel(
             }
         }
 
-        if (emp.healEndsAtMs in 1..now && emp.healTroops.values.any { it > 0 } && !completingHeal) {
+        if (emp.healEndsAtMs in 1..now && emp.healTroops.values.any { it > 0 } && !completingHeal && canTry("heal", now)) {
             completingHeal = true
             viewModelScope.launch {
                 try {
-                    empireRepository.completeHeal(useSpeedup = false)
+                    empireRepository.completeHeal(useSpeedup = false).also { r -> tried("heal", r.isSuccess) }
                         .onSuccess { postMessage("${formatCompact(it)} troops are healed and back in your army!") }
                 } finally {
                     completingHeal = false
