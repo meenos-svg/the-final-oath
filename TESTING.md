@@ -1593,3 +1593,11 @@ Nothing changes until an admin launches a realm: `SELECT admin_district_launch('
 2. Within about 30 seconds a bobbing green 🤝 bubble shows just above the Alliance shield, with a red count and the Pearls it pays.
 3. Tap it: every open request is helped at once (same as Help All), a message shows the helps and Pearls, and the bubble goes away.
 4. With no one asking, or with no alliance, there is no bubble.
+
+## Unread vs read mail
+
+1. Get a new letter, battle report or scout report. Open its folder: the new row is bright with a gold edge, a bold title and a red dot under the time.
+2. Rows you've already read are darker grey and faded.
+3. Open the letter (or tap the report): back in the list, that row is now darkened with no dot.
+4. Leave the folder and come back: reports that were new on the last visit are now darkened too.
+5. Private chats under Messages: unread ones are bright with the red count; read ones are darkened.
