@@ -137,6 +137,17 @@ object Decor {
         else -> null
     }
 
+    /**
+     * Part 204: the walking army a march skin shows on the realm map (decoranim, walking right in place; the map flips
+     * it for armies heading left). Everything without its own art, the default included, is the Standard Host.
+     */
+    fun marchSprite(key: String?): String = when (key) {
+        "ZOMBIE_HORDE" -> "march_zombie"
+        "INFERNAL_LEGION" -> "march_infernal"
+        "ROYAL_VANGUARD" -> "march_vanguard"
+        else -> "march_standard"
+    }
+
     /** Teleport landing effects (part 202): the equipped TELEPORT key, "" = the default Arcane Landing. */
     val ARCANE_LANDING = LandingSpec(anim = null, durationMs = 1600L, impactAt = 0.25f)
     val LANDINGS: Map<String, LandingSpec> = mapOf(
@@ -170,6 +181,11 @@ object Decor {
         "skin_jade" to AnimSpec(cols = 8, frames = 40, fps = 12f, pingPong = false),
         // part 200: Zombie Golem, a 2.75 s loop (tools/art/black_anim.py)
         "skin_zombie" to AnimSpec(cols = 6, frames = 33, fps = 12f, pingPong = false),
+        // part 204: walking armies (march skins)
+        "march_standard" to AnimSpec(cols = 6, frames = 32, fps = 12f, pingPong = false),
+        "march_zombie" to AnimSpec(cols = 5, frames = 24, fps = 12f, pingPong = false),
+        "march_infernal" to AnimSpec(cols = 5, frames = 23, fps = 12f, pingPong = false),
+        "march_vanguard" to AnimSpec(cols = 5, frames = 24, fps = 12f, pingPong = false),
         // part 203: Meteor Strike teleport landing (plays once)
         "fx_meteor" to AnimSpec(cols = 6, frames = 36, fps = 12f, pingPong = false),
         // part 201: the rest of the set; the wings play forward and back (one 3 s clip, so the flap never jumps)

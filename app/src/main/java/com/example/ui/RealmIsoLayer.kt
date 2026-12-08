@@ -70,7 +70,9 @@ class MarchVisual(
     /** "MM:SS" timer is drawn in the tactical view for these. */
     val timed: Boolean, val avatar: Boolean = true,
     /** Part 171: the gates passed on the way (x, y pairs in squares), so the line bends through them. */
-    via: FloatArray = NO_VIA
+    via: FloatArray = NO_VIA,
+    /** Part 204: the walking army sheet (decoranim) drawn at the head; null = the arrow. */
+    val sprite: String? = null
 ) {
     /** The path: from, each gate, to. [cum] = length walked at each point. */
     val px: FloatArray = FloatArray(2 + via.size / 2).also { a -> a[0] = fromGx; for (k in 0 until via.size / 2) a[k + 1] = via[2 * k]; a[a.size - 1] = toGx }
@@ -260,8 +262,10 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                 val m = frame.marches[painter.marchIdx[nextMarch++]]
                 val mp = painter.marchPoint
                 m.at(m.progress(nowMs), mp)
-                drawIsoMarchAvatar(p, IsoMath.worldX(mp[0], mp[1]), IsoMath.worldY(mp[0], mp[1]),
-                    IsoMath.worldX(mp[2], mp[3]), IsoMath.worldY(mp[2], mp[3]), m.color)
+                val wx = IsoMath.worldX(mp[0], mp[1]); val wy = IsoMath.worldY(mp[0], mp[1])
+                val army = m.sprite?.let { frame.sprites[it] }
+                if (army != null) drawMarchArmy(army, m.sprite, wx, wy, IsoMath.worldX(mp[2], mp[3]), m.color, nowMs + m.startMs % 997)
+                else drawIsoMarchAvatar(p, wx, wy, IsoMath.worldX(mp[2], mp[3]), IsoMath.worldY(mp[2], mp[3]), m.color)
             }
         }
         val dec = frame.decals
@@ -624,4 +628,21 @@ fun DrawScope.drawLanding(spec: com.example.data.LandingSpec, t: Float, cx: Floa
         }
         drawLine(Color(0x884FC3FF).copy(alpha = 0.5f * fade), Offset(cx, cy - dw * 1.6f * fade), Offset(cx, cy), strokeWidth = dw * 0.12f * fade)
     }
+}
+
+/**
+ * Part 204: a march skin's army walking at the head of its march: the owner's colour as a ring at its feet, the sheet's
+ * current frame, flipped when the march heads left on screen ([dirX] < 0).
+ */
+fun DrawScope.drawMarchArmy(sheet: ImageBitmap, name: String?, wx: Float, wy: Float, dirX: Float, color: Color, clockMs: Long) {
+    val (src, sz) = DecorAnimArt.cell(name, sheet, clockMs)
+    val w = 190f; val h = w * sz.height / sz.width
+    drawIsoRing(wx, wy + 4f, 44f, Color(0x66000000))
+    drawIsoRing(wx, wy + 4f, 46f, color.copy(alpha = 0.85f), 4f)
+    val left = (wx - w / 2).toInt(); val top = (wy - h * 0.88f).toInt()
+    if (dirX < 0f) {
+        withTransform({ scale(-1f, 1f, pivot = Offset(wx, wy)) }) {
+            drawImage(sheet, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = FilterQuality.Low)
+        }
+    } else drawImage(sheet, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = FilterQuality.Low)
 }

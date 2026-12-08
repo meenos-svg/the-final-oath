@@ -340,7 +340,9 @@ data class WorldMarch(
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null,
     /** part 189: when an OCCUPY march started holding its square (0 = still on the way, or not an occupation) */
-    val occupiedAtEpochMs: Long = 0L
+    val occupiedAtEpochMs: Long = 0L,
+    /** part 204: the march skin it set out with ("" = the default Standard Host) */
+    val skin: String = ""
 ) {
     /** part 189: troops standing on a square they occupy */
     val holding: Boolean get() = marchType == "OCCUPY" && occupiedAtEpochMs > 0L

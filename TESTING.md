@@ -1719,3 +1719,9 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 ## Meteor Strike landing (part 203, SQL 203)
 1. Admin panel → **Meteor Strike (teleport landing)** to yourself; Decorate → Teleport → equip it. The preview replays the meteor over a castle.
 2. Teleport: a blazing meteor streaks down onto the spot, a white flash, a ring of fire spreads, and your castle stands in the burning crater as it fades (about 3 s, once).
+
+## March armies (part 204, SQL 204)
+1. Send any march: on the realm map a column of knights and spearmen under a blue-and-gold banner walks along the line (not the arrow), with your colour as a ring at their feet; heading left they face left.
+2. Decorate → March: each skin's preview shows its army walking.
+3. Admin panel → give yourself **Zombie Horde**, **Infernal Legion** or **Royal Vanguard**; equip it and send a march: that army walks instead. Marches already on the road keep the army they set out with.
+4. Phantom Riders, Banner Guard and Bone Legion (no art yet) walk as the Standard Host.

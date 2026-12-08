@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `203` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `203` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `204` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `204` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -198,3 +198,4 @@ throwaway project, never on the live game.
 | 201 | **Zombie Golem set**: wings (`ZOMBIE_WINGS`, +1% Troop attack owned, +5% rally capacity equipped; the flap plays forward and back), chat frame (`ZOMBIE_FRAME`) and chat bubble (`ZOMBIE_BUBBLE`), all animated and gift-only; `admin_give 'DECOR' 'ZOMBIE_GOLEM'` gives all four |
 | 202 | **Teleport landing effects**: `players.teleported_at` (stamped by a trigger whenever pos_x / pos_y change; readable like pos_x), a new Decorate slot `TELEPORT` (decor_items kind check, `decor_equip`), default `ARCANE_LANDING` for everyone. Maps play a castle's landing once when they see it landed in the last 30 s |
 | 203 | **Meteor Strike** teleport landing (`METEOR_LANDING`): a one-shot 36-frame sheet (`decoranim/fx_meteor.webp`, cut by brightness from a black-background clip), +1% March speed owned; gift-only |
+| 204 | **March skins get armies**: `marches.skin` (a BEFORE INSERT trigger copies the owner's equipped MARCH skin; sent by `marches_since`); the map draws that army walking at the head of the march (decoranim `march_*`, flipped for armies heading left). Standard Host is the default; new gift-only Zombie Horde (+1% HP owned; +3% HP, +2% attack equipped), Infernal Legion (+1% attack; +3% attack, +2% march speed) and Royal Vanguard (+1% defense; +3% defense) |

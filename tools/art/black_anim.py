@@ -66,7 +66,12 @@ def cut(im):
     m = im.max(axis=2)
     sat = m - im.min(axis=2)
     if mode == "moving":
-        body = ndimage.binary_fill_holes(big_pieces(ndimage.binary_closing(m > 24, iterations=2), 1500))
+        body = big_pieces(ndimage.binary_closing(m > 24, iterations=2), 1500)
+        # fill only small enclosed specks (dark armour); real gaps between figures stay see-through
+        holes, nh = ndimage.label(ndimage.binary_fill_holes(body) & ~body)
+        if nh:
+            hs = ndimage.sum(np.ones(m.shape), holes, range(1, nh + 1))
+            body |= np.isin(holes, [i + 1 for i, sz in enumerate(hs) if sz < 0.0004 * m.size])
         body = ndimage.binary_erosion(body, iterations=1)
         a_solid = soft(body)
         a_glow = np.clip((m - 10) / 130, 0, 1) * np.where(sat > 25, 1.0, 0.55)
