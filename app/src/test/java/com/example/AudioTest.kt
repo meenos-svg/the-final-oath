@@ -24,4 +24,10 @@ class AudioTest {
         assertNull(reportOutcome(won.copy(battleType = "GATHER"), "me"))
         assertNull(reportOutcome(won, "someone else"))
     }
+
+    @Test fun volumeAsPercent() {
+        assertEquals(45, com.example.ui.volumePercent(0.45f))
+        assertEquals(0, com.example.ui.volumePercent(-1f))
+        assertEquals(100, com.example.ui.volumePercent(1.4f))
+    }
 }

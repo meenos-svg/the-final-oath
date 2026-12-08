@@ -57,6 +57,9 @@ fun GameAudioEffects(tab: Int, war: Boolean, battleLogs: List<BattleLog>, me: St
     }
 }
 
+/** A volume slider's 0..1 as a whole percent. */
+fun volumePercent(v: Float): Int = Math.round(v.coerceIn(0f, 1f) * 100)
+
 /** Part 205: music and sound settings. */
 @Composable
 fun SoundSettings(modifier: Modifier = Modifier) {
@@ -81,6 +84,10 @@ private fun AudioRow(title: String, sub: String, on: Boolean, vol: Float, tag: S
         }
         Switch(checked = on, onCheckedChange = onToggle, modifier = Modifier.testTag("${tag}_switch"))
     }
-    if (on) Slider(value = vol, onValueChange = onVol, valueRange = 0f..1f, modifier = Modifier.fillMaxWidth().testTag("${tag}_volume"),
-        colors = SliderDefaults.colors(thumbColor = CrownGold, activeTrackColor = CrownGold))
+    if (on) Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("🔈", fontSize = 14.sp)
+        Slider(value = vol, onValueChange = onVol, valueRange = 0f..1f, modifier = Modifier.weight(1f).padding(horizontal = 6.dp).testTag("${tag}_volume"),
+            colors = SliderDefaults.colors(thumbColor = CrownGold, activeTrackColor = CrownGold))
+        Text("${volumePercent(vol)}%", color = ParchmentIvory, fontSize = 13.sp, modifier = Modifier.testTag("${tag}_percent"))
+    }
 }
