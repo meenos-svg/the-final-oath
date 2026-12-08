@@ -65,4 +65,11 @@ class GraphicsQualityTest {
             assertTrue(p.x in 0f..1080f && p.y in 0f..2400f)
         }
     }
+
+    @Test fun mipmapsOnlyOnHigh() {
+        Gfx.set(Quality.MEDIUM, null); assertFalse(Gfx.mipmaps)
+        Gfx.set(Quality.LOW, null); assertFalse(Gfx.mipmaps)
+        Gfx.set(Quality.HIGH, null); assertTrue(Gfx.mipmaps)
+        assertEquals(0, Gfx.mipCount())   // nothing loaded in tests; switching levels with no art is safe
+    }
 }

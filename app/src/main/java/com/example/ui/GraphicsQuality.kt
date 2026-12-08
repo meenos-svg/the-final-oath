@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
 enum class Quality(val title: String, val blurb: String) {
     LOW("Low", "Still art, no map scenery or weather, 30 fps: older phones and longer battery"),
     MEDIUM("Medium", "Animated castles, wings and armies, map scenery, drifting cloud shadows"),
-    HIGH("High", "Everything, plus sun shafts, floating embers and sharper art when zoomed")
+    HIGH("High", "Everything, plus sun shafts, floating embers and cleaner art when zoomed out")
 }
 
 /**
@@ -79,7 +79,33 @@ object Gfx {
 
     fun set(q: Quality, ctx: Context?) {
         state.value = q; _flow.value = q
+        applyMipmaps()
         ctx?.applicationContext?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit()?.putString(KEY, q.name)?.apply()
+    }
+
+    // Part 209: map art keeps smaller copies of itself (mipmaps) on High, so castles and armies stay clean, not grainy,
+    // when zoomed out. Android checks the flag each time it draws, so switching it on the loaded art works at once.
+    private val mipArt = ArrayList<java.lang.ref.WeakReference<android.graphics.Bitmap>>()
+
+    /** Whether map art should use mipmaps at this level. */
+    val mipmaps: Boolean get() = level == Quality.HIGH
+
+    /** Registers loaded map art so it follows the level; returns it for chaining. */
+    fun mip(b: android.graphics.Bitmap): android.graphics.Bitmap {
+        b.setHasMipMap(mipmaps)
+        synchronized(mipArt) { mipArt.add(java.lang.ref.WeakReference(b)) }
+        return b
+    }
+
+    /** How many pieces of art follow the level (tests). */
+    fun mipCount(): Int = synchronized(mipArt) { mipArt.count { it.get() != null } }
+
+    private fun applyMipmaps() {
+        val on = mipmaps
+        synchronized(mipArt) {
+            mipArt.removeAll { it.get() == null }
+            mipArt.forEach { it.get()?.setHasMipMap(on) }
+        }
     }
 
     /** Low-memory phones (or under 3 GB of RAM) start on Low. */
