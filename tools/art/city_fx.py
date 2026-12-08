@@ -21,7 +21,8 @@ def main(folder):
     a = np.asarray(src).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     lava = (r > 190) & (g > 50) & (g < 215) & (b < 110) & (r - b > 120)
-    water = (b - r > 18) & (b > 70) & (b - g > -5)
+    water = (b - r > 12) & (b > 55) & (b - g > -6)
+    water[: int(H * 0.06)] = False   # sky behind the mountains
     # drop specks from the water mask (blue-grey rocks), keep the river and ponds
     lab, n = ndimage.label(water)
     if n:
@@ -48,6 +49,15 @@ def main(folder):
                 x = int((bx[1].start + bx[1].stop) / 2)
                 if all(abs(x - p[0]) > 60 or abs(top - p[1]) > 60 for p in smoke):
                     smoke.append([x, int(top)])
+    # torch and brazier flames: small bright yellow-white blobs (part 221b: the bright, golden-hour city)
+    torch = (r > 235) & (g > 170) & (b < 150) & (r - b > 110)
+    lab, n = ndimage.label(torch)
+    if n:
+        idx = range(1, n + 1)
+        for s, c in zip(ndimage.sum(torch, lab, idx), ndimage.center_of_mass(torch, lab, idx)):
+            x, y = int(c[1]), int(c[0])
+            if 6 < s < 900 and all(abs(x - f[0]) > 14 or abs(y - f[1]) > 14 for f in fires):
+                fires.append([x, y, int(max(80, s * 3))])
     with open(f"{folder}/fx.json", "w") as f:
         json.dump({"size": [W, H], "fires": fires, "smoke": smoke}, f)
     print(f"lava {lava.mean():.3%}  water {water.mean():.3%}  fires {len(fires)}  smoke {len(smoke)}")
