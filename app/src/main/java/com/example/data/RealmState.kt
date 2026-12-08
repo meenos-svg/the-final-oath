@@ -333,8 +333,11 @@ object RealmDecals {
             var c = 0; var sx = 0f; var sy = 0f
             for (y in by * 3 until by * 3 + 3) for (x in bx * 3 until bx * 3 + 3) if (t(x, y) == ISO_MAP_CONFIG.T_ROCK) { c++; sx += x + 0.5f; sy += y + 0.5f }
             if (c >= 5) {
+                // part 214: a quarter of the highland blocks are long rocky ridges instead of peaks
+                val ridge = rnd(bx, by, 5) < 0.25f
                 add(sx / c + (rnd(bx, by, 1) - 0.5f) * 0.6f, sy / c + (rnd(bx, by, 2) - 0.5f) * 0.6f,
-                    MTN + hash(bx, by, 3) % 4, 500f * (0.85f + 0.3f * rnd(bx, by, 4)))
+                    if (ridge) RIDGE + hash(bx, by, 3) % 3 else MTN + hash(bx, by, 3) % 4,
+                    (if (ridge) 380f else 500f) * (0.85f + 0.3f * rnd(bx, by, 4)))
                 for (y in by * 3 until by * 3 + 3) for (x in bx * 3 until bx * 3 + 3) taken[ISO_MAP_CONFIG.tileIndex(x, y)] = true
             }
         }
