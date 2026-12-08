@@ -1738,3 +1738,7 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 2. **Low**: animated castle skins, wings and marching armies stand still (first frame), the map's trees and rocks are gone, and moving armies redraw at 30 fps.
 3. **Medium**: as before.
 4. **High**: zoom in on castles, armies and the ground: edges are smoother and sharper than Medium.
+
+## Arena / Expedition fix (SQL 207)
+1. Heroes → Arena opens (rating, three rivals, your team's power); fight one: the result shows and the rating moves.
+2. Heroes → Expedition opens and a stage can be fought.
