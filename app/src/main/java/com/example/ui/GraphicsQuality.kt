@@ -34,9 +34,9 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** Part 206: graphics quality. MEDIUM is how the game looked before. */
 enum class Quality(val title: String, val blurb: String) {
-    LOW("Low", "Still art, no map scenery, 30 fps: older phones and longer battery"),
-    MEDIUM("Medium", "Animated castles, wings and armies, full map scenery"),
-    HIGH("High", "Everything, with smoother and sharper art when zoomed")
+    LOW("Low", "Still art, no map scenery or weather, 30 fps: older phones and longer battery"),
+    MEDIUM("Medium", "Animated castles, wings and armies, map scenery, drifting cloud shadows"),
+    HIGH("High", "Everything, plus sun shafts, floating embers and sharper art when zoomed")
 }
 
 /**
@@ -47,8 +47,9 @@ object Gfx {
     private const val FILE = "crownfall_display"
     private const val KEY = "gfx_quality"
 
-    @Volatile var level: Quality = Quality.MEDIUM
-        private set
+    // Part 208: Compose state, so the map (and anything else drawing with it) redraws the moment it changes.
+    private val state = androidx.compose.runtime.mutableStateOf(Quality.MEDIUM)
+    val level: Quality get() = state.value
     private val _flow = MutableStateFlow(Quality.MEDIUM)
     val flow: StateFlow<Quality> = _flow
     private var loaded = false
@@ -63,6 +64,10 @@ object Gfx {
     val decals: Boolean get() = level != Quality.LOW
     /** Wait between redraws while things move: 30 fps on Low, as fast as the screen on the others. */
     val frameDelayMs: Long get() = if (level == Quality.LOW) 33L else 0L
+    /** Part 208: drifting cloud shadows and a soft vignette over the map (Medium and High). */
+    val atmosphere: Boolean get() = level != Quality.LOW
+    /** Part 208: sun shafts, floating embers and a warm grade over the map; keeps the map animating (High). */
+    val ambience: Boolean get() = level == Quality.HIGH
 
     fun init(ctx: Context) {
         if (loaded) return
@@ -73,7 +78,7 @@ object Gfx {
     }
 
     fun set(q: Quality, ctx: Context?) {
-        level = q; _flow.value = q
+        state.value = q; _flow.value = q
         ctx?.applicationContext?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit()?.putString(KEY, q.name)?.apply()
     }
 

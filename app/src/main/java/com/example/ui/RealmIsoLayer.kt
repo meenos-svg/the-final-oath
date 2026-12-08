@@ -323,8 +323,9 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
         }
         drawMarchesUpTo(Float.MAX_VALUE)
         frame.ghost?.let { drawTeleportGhost(frame, it, px, pulse) }
-        // 5. fog of war: a later part
     }
+    // 5. weather and light (part 208): cloud shadows, sun shafts, embers, vignette, by graphics level
+    drawMapAtmosphere(ox, oy, density, nowMs)
 
     // 6. strategic pins (fixed dp, screen space)
     if (tier == LodTier.STRATEGIC && ISO_MAP_CONFIG.GRID_SIZE >= 900) {
