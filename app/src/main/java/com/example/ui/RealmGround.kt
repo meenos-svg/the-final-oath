@@ -26,7 +26,12 @@ import kotlin.math.floor
 class GroundTextures(val size: Int, val px: Array<IntArray>) {
     companion object {
         const val DIRT = 0; const val SAND = 1; const val WATER = 2; const val LAVA = 3; const val SAVANNA = 4; const val GRASS = 5
-        private val NAMES = listOf("dirt", "sand", "water", "lava", "savanna", "grass")
+        // part 213: the new painted set (forest floor, rocky ground, the Black Soil, flower meadow)
+        const val FOREST = 6; const val ROCKY = 7; const val BLACKSOIL = 8; const val MEADOW = 9
+        /** Not a texture: grass with drifts of flower meadow through it (part 213). */
+        const val MEADOW_MIX = 100
+        private val NAMES = listOf("dirt", "sand", "water", "lava", "savanna", "grass", "forest", "rocky", "blacksoil", "meadow")
+        val COUNT: Int get() = NAMES.size
 
         fun load(assets: AssetManager, size: Int = 512): GroundTextures? = runCatching {
             GroundTextures(size, Array(NAMES.size) { i ->
@@ -60,18 +65,20 @@ object GroundBaker {
 
     private fun texOf(t: Int): Int = when (t) {
         ISO_MAP_CONFIG.T_GRASS -> GroundTextures.SAVANNA
-        ISO_MAP_CONFIG.T_MEADOW, ISO_MAP_CONFIG.T_FOREST -> GroundTextures.GRASS
-        ISO_MAP_CONFIG.T_DIRT, ISO_MAP_CONFIG.T_ROCK -> GroundTextures.DIRT
+        ISO_MAP_CONFIG.T_MEADOW -> GroundTextures.MEADOW_MIX
+        ISO_MAP_CONFIG.T_FOREST -> GroundTextures.FOREST
+        ISO_MAP_CONFIG.T_DIRT -> GroundTextures.DIRT
+        ISO_MAP_CONFIG.T_ROCK -> GroundTextures.ROCKY
         ISO_MAP_CONFIG.T_SNOW -> GroundTextures.SAND
         ISO_MAP_CONFIG.T_WATER -> GroundTextures.WATER
         ISO_MAP_CONFIG.T_LAVA -> GroundTextures.LAVA
-        ISO_MAP_CONFIG.T_MARSH -> GroundTextures.DIRT
+        ISO_MAP_CONFIG.T_MARSH -> GroundTextures.BLACKSOIL
         else -> GroundTextures.SAVANNA
     }
-    /** Brightness per terrain (forest floor darker, rock greyer, snow lighter), x256. */
+    /** Brightness per terrain, x256 (part 213: the new textures carry their own colour; snow stays lighter). */
     private fun tintOf(t: Int): Int = when (t) {
-        ISO_MAP_CONFIG.T_FOREST -> 205; ISO_MAP_CONFIG.T_ROCK -> 215; ISO_MAP_CONFIG.T_SNOW -> 290
-        ISO_MAP_CONFIG.T_MARSH -> 92            // the Black Soil: dark, dead earth
+        ISO_MAP_CONFIG.T_SNOW -> 290
+        ISO_MAP_CONFIG.T_MARSH -> 215           // the Black Soil: a touch darker still
         else -> 256
     }
 
@@ -174,8 +181,16 @@ object GroundBaker {
                     var c = 0; var found = false
                     for (q in 0 until memoN) if (memoTex[q] == texId) { c = memoCol[q]; found = true; break }
                     if (!found) {
-                        val tp = tex.px[texId]
-                        c = mix(sample(tp, ts, tu, tv, smooth), sample(tp, ts, tu2, tv2, smooth), m)
+                        c = if (texId == GroundTextures.MEADOW_MIX) {
+                            // part 213: grass with wide drifts of wildflowers
+                            val gp = tex.px[GroundTextures.GRASS]; val fp = tex.px[GroundTextures.MEADOW]
+                            val grass = mix(sample(gp, ts, tu, tv, smooth), sample(gp, ts, tu2, tv2, smooth), m)
+                            val flowers = mix(sample(fp, ts, tu, tv, smooth), sample(fp, ts, tu2, tv2, smooth), m)
+                            mix(grass, flowers, smoothstep(0.48f, 0.68f, noise(wx / 900f + 5.3f, wy / 450f + 9.1f)))
+                        } else {
+                            val tp = tex.px[texId]
+                            mix(sample(tp, ts, tu, tv, smooth), sample(tp, ts, tu2, tv2, smooth), m)
+                        }
                         memoTex[memoN] = texId; memoCol[memoN] = c; memoN++
                     }
                     val tint = tintOf(t) / 256f * lum; val ww = wt[k]
