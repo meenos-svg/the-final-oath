@@ -500,6 +500,137 @@
     scaledEls.push({ el: pill, base: "translate(-50%, 0)", origin: "50% 0" });
   })();
 
+  // ------------------------------------------------------------------ living citadel (part 221)
+  // Effects worked out from the painting itself (tools/art/city_fx.py): lava that flows and glows, a shimmering
+  // river, flickering torches and braziers with rising sparks, smoke from the craters, drifting ash and slow cloud
+  // shadows. One canvas over the painting, below the buildings, at a third of the map's size (glows are soft);
+  // 30 frames a second, paused while the app is in the background.
+  (function () {
+    var R = 1024;                          // canvas pixels across (the map is W world px)
+    var K = R / MAP;                       // canvas px per map px
+    var cv = document.createElement("canvas");
+    cv.width = R; cv.height = R;
+    cv.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;width:" + W + "px;height:" + H + "px";
+    world.insertBefore(cv, spriteLayer);
+    var ctx = cv.getContext("2d");
+    var lavaImg = null, waterImg = null, fires = [], smokeSrc = [];
+    var flow = document.createElement("canvas"); flow.width = 512; flow.height = 512;
+    var fctx = flow.getContext("2d");
+    function load(name, cb) { var i = new Image(); i.onload = function () { cb(i); }; i.src = ASSET + name; }
+    load("fx_lava.webp", function (i) { lavaImg = i; });
+    load("fx_water.webp", function (i) { waterImg = i; });
+    try {
+      fetch(ASSET + "fx.json").then(function (r) { return r.json(); }).then(function (d) {
+        var sx = MAP / (d.size ? d.size[0] : MAP);
+        fires = (d.fires || []).map(function (f, i) {
+          return { x: f[0] * sx, y: f[1] * sx, r: Math.min(46, 10 + Math.sqrt(f[2]) * 1.1), ph: i * 1.7 };
+        });
+        smokeSrc = (d.smoke || []).map(function (p) { return { x: p[0] * sx, y: p[1] * sx }; });
+      }).catch(function () {});
+    } catch (e) {}
+
+    // particles: sparks from fires, smoke puffs, drifting ash
+    var sparks = [], puffs = [], ash = [];
+    for (var i = 0; i < 46; i++) ash.push({ x: Math.random() * MAP, y: Math.random() * MAP * 0.6, s: 0.6 + Math.random() * 1.4, ph: Math.random() * 6.3 });
+    var clouds = [];
+    for (var c = 0; c < 4; c++) clouds.push({ x: Math.random() * MAP, y: Math.random() * MAP, r: 380 + Math.random() * 300, v: 6 + Math.random() * 6 });
+
+    function stripes(t, angle, spacing, speed, color, width) {
+      // bands of light moving across the 512 flow canvas
+      fctx.save();
+      fctx.translate(256, 256); fctx.rotate(angle); fctx.translate(-512, -512);
+      var off = (t * speed) % spacing;
+      for (var x = -spacing; x < 1024 + spacing; x += spacing) {
+        var g = fctx.createLinearGradient(x + off, 0, x + off + width, 0);
+        g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.5, color); g.addColorStop(1, "rgba(0,0,0,0)");
+        fctx.fillStyle = g; fctx.fillRect(x + off, 0, width, 1024);
+      }
+      fctx.restore();
+    }
+    function masked(mask, t, angle, spacing, speed, color, width, alpha, op) {
+      fctx.globalCompositeOperation = "source-over";
+      fctx.clearRect(0, 0, 512, 512);
+      stripes(t, angle, spacing, speed, color, width);
+      fctx.globalCompositeOperation = "destination-in";
+      fctx.drawImage(mask, 0, 0, 512, 512);
+      ctx.globalCompositeOperation = op; ctx.globalAlpha = alpha;
+      ctx.drawImage(flow, 0, 0, R, R);
+    }
+
+    var last = 0, start = performance.now();
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (document.hidden || now - last < 33) return;
+      var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
+      var t = (now - start) / 1000;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, R, R);
+
+      // cloud shadows drifting across the valley
+      clouds.forEach(function (cl) {
+        cl.x += cl.v * dt; cl.y += cl.v * 0.35 * dt;
+        if (cl.x - cl.r > MAP) { cl.x = -cl.r; cl.y = Math.random() * MAP; }
+        if (cl.y - cl.r > MAP) cl.y = -cl.r;
+        var g = ctx.createRadialGradient(cl.x * K, cl.y * K, 0, cl.x * K, cl.y * K, cl.r * K);
+        g.addColorStop(0, "rgba(8,10,16,0.16)"); g.addColorStop(1, "rgba(8,10,16,0)");
+        ctx.fillStyle = g; ctx.fillRect((cl.x - cl.r) * K, (cl.y - cl.r) * K, cl.r * 2 * K, cl.r * 2 * K);
+      });
+
+      // lava: a slow pulse plus bright bands flowing down the channels
+      if (lavaImg) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.18 + 0.1 * Math.sin(t * 1.3);
+        ctx.drawImage(lavaImg, 0, 0, R, R);
+        masked(lavaImg, t, 0.55, 90, 22, "rgba(255,190,80,0.95)", 46, 0.55, "lighter");
+      }
+      // water: soft glints sliding along the river
+      if (waterImg) masked(waterImg, t, -0.9, 60, 14, "rgba(220,240,255,0.9)", 20, 0.35, "lighter");
+
+      // torches and braziers: flickering glow, sparks rising
+      ctx.globalCompositeOperation = "lighter";
+      fires.forEach(function (f) {
+        var fl = 0.75 + 0.15 * Math.sin(t * 9 + f.ph) + 0.1 * Math.sin(t * 23 + f.ph * 2.3);
+        var rr = Math.min(f.r, 30) * 2.1 * fl * K;
+        var g = ctx.createRadialGradient(f.x * K, f.y * K, 0, f.x * K, f.y * K, rr);
+        g.addColorStop(0, "rgba(255,170,70,0.42)"); g.addColorStop(0.4, "rgba(255,110,30,0.18)"); g.addColorStop(1, "rgba(255,80,0,0)");
+        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(f.x * K - rr, f.y * K - rr, rr * 2, rr * 2);
+        if (Math.random() < dt * 1.6 && sparks.length < 160) sparks.push({ x: f.x, y: f.y - 6, vx: (Math.random() - 0.5) * 14, vy: -30 - Math.random() * 30, life: 1.2 + Math.random() });
+      });
+      for (var i = sparks.length - 1; i >= 0; i--) {
+        var p = sparks[i]; p.life -= dt; if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        p.x += p.vx * dt + Math.sin(t * 3 + i) * 0.3; p.y += p.vy * dt;
+        ctx.globalAlpha = Math.min(1, p.life); ctx.fillStyle = "#ffcf6a";
+        ctx.fillRect(p.x * K, p.y * K, 1.4, 1.4);
+      }
+
+      // smoke rising from the craters
+      ctx.globalCompositeOperation = "source-over";
+      smokeSrc.forEach(function (sm) {
+        if (Math.random() < dt * 1.8 && puffs.length < 60) puffs.push({ x: sm.x + (Math.random() - 0.5) * 20, y: sm.y, r: 14, life: 7 + Math.random() * 3, max: 10 });
+      });
+      for (var j = puffs.length - 1; j >= 0; j--) {
+        var q = puffs[j]; q.life -= dt; if (q.life <= 0) { puffs.splice(j, 1); continue; }
+        q.y -= 14 * dt; q.x += 6 * dt; q.r += 7 * dt;
+        var a = Math.min(1, q.life / 3) * 0.22;
+        var g2 = ctx.createRadialGradient(q.x * K, q.y * K, 0, q.x * K, q.y * K, q.r * K);
+        g2.addColorStop(0, "rgba(40,36,34," + a + ")"); g2.addColorStop(1, "rgba(40,36,34,0)");
+        ctx.globalAlpha = 1; ctx.fillStyle = g2; ctx.fillRect((q.x - q.r) * K, (q.y - q.r) * K, q.r * 2 * K, q.r * 2 * K);
+      }
+
+      // ash and embers drifting over the volcanic north
+      ctx.globalCompositeOperation = "lighter";
+      ash.forEach(function (e) {
+        e.x += 8 * dt * e.s; e.y -= 5 * dt * e.s;
+        if (e.x > MAP) e.x = 0; if (e.y < 0) e.y = MAP * 0.6;
+        ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t * 2 + e.ph);
+        ctx.fillStyle = "#ff9a40"; ctx.fillRect(e.x * K, e.y * K, e.s * 1.2, e.s * 1.2);
+      });
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
+    requestAnimationFrame(frame);
+  })();
+
   // ------------------------------------------------------------------ the city on fire
   // After a lost castle battle the city burns (fire_until, part 59): flames and smoke over the Keep.
   var fireEl = null, lastBurning = false;
