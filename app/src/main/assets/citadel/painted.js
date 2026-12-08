@@ -467,6 +467,39 @@
     scaledEls.push({ el: pill, base: "translate(-50%, 0)", origin: "50% 0" });
   })();
 
+  // ------------------------------------------------------------------ the Statue of Oath (part 220)
+  // Outside the main gate, by the road: tap it for the Strategy Center, the guide to how the game works.
+  (function () {
+    var SX = 1150 * SC, SY = 1500 * SC, SW = 120, SH = 240;   // world px: centre of the base, size
+    function open(ev) {
+      ev.stopPropagation();
+      if (dragged) return;
+      hideMenu();
+      var br = window.CrownfallBridge;
+      if (br && typeof br.onStatueTapped === "function") br.onStatueTapped();
+    }
+    var el = document.createElement("div");
+    el.className = "sprite oath-statue";
+    el.style.left = (SX - SW / 2) + "px";
+    el.style.top = (SY - SH) + "px";
+    el.style.width = SW + "px";
+    el.style.height = SH + "px";
+    // painted art when it ships (painted/statue.webp); until then the drawn statue
+    var img = new Image();
+    img.onload = function () { el.innerHTML = ""; img.draggable = false; img.alt = ""; el.appendChild(img); };
+    img.src = ASSET + "statue.webp";
+    el.innerHTML = '<svg viewBox="0 0 120 240" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="oS" x1="0" x2="1"><stop offset="0" stop-color="#6b6660"/><stop offset=".55" stop-color="#3b3834"/><stop offset="1" stop-color="#1f1d1b"/></linearGradient><linearGradient id="oG" x1="0" x2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#d9a640"/><stop offset="1" stop-color="#7a5418"/></linearGradient><radialGradient id="oR"><stop offset="0" stop-color="#ffd36a"/><stop offset=".45" stop-color="#ff8a1e" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient></defs><path d="M10 212 L60 187 L110 212 L60 237Z" fill="#2a2725"/><path d="M10 212 L60 237 L60 240 L10 215Z" fill="#191716"/><path d="M110 212 L60 237 L60 240 L110 215Z" fill="#100f0e"/><path d="M22 200 L60 181 L98 200 L60 219Z" fill="#4a4641"/><path d="M22 200 L60 219 L60 226 L22 207Z" fill="#2e2b28"/><path d="M98 200 L60 219 L60 226 L98 207Z" fill="#1d1b19"/><path d="M36 198 L36 150 L60 140 L84 150 L84 198 L60 210Z" fill="url(#oS)"/><path d="M36 150 L60 140 L84 150 L60 160Z" fill="#7d776f"/><circle cx="60" cy="180" r="13" fill="url(#oR)"/><path d="M60 170 L66 180 L60 190 L54 180Z" fill="#ffcf5a"/><path d="M44 150 C44 120 50 98 60 92 C70 98 76 120 76 150 Z" fill="url(#oS)"/><path d="M50 150 C52 128 55 108 60 100 C61 120 60 138 58 150Z" fill="#57524c" opacity=".7"/><circle cx="60" cy="84" r="9" fill="#5a5550"/><path d="M51 82 C53 74 67 74 69 82 L66 80 L60 76 L54 80Z" fill="url(#oG)"/><path d="M69 100 L80 60" stroke="#4a4642" stroke-width="5" stroke-linecap="round"/><path d="M79 62 L92 8 L95 9 L84 63Z" fill="url(#oG)"/><path d="M74 62 L90 66" stroke="url(#oG)" stroke-width="4" stroke-linecap="round"/><circle cx="93" cy="10" r="10" fill="url(#oR)" opacity=".8"/></svg>';
+    el.addEventListener("click", open);
+    spriteLayer.appendChild(el);
+    var sa = anchorAt(SX, SY + 6);
+    var pill = document.createElement("div");
+    pill.className = "building-pill";
+    pill.innerHTML = '<span class="pill-name">Statue of Oath</span>';
+    pill.addEventListener("click", open);
+    sa.appendChild(pill);
+    scaledEls.push({ el: pill, base: "translate(-50%, 0)", origin: "50% 0" });
+  })();
+
   // ------------------------------------------------------------------ the city on fire
   // After a lost castle battle the city burns (fire_until, part 59): flames and smoke over the Keep.
   var fireEl = null, lastBurning = false;
