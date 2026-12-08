@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `202` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `202` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `203` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `203` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -197,3 +197,4 @@ throwaway project, never on the live game.
 | 200 | **Zombie Golem** castle skin (`ZOMBIE_KEEP`): animated (33 frames, `decoranim/skin_zombie.webp`, cut from a black-background clip by `tools/art/black_anim.py`); +2% Troop attack owned, +4% Troop attack and +3% Troop defense equipped; gift-only (Admin panel) |
 | 201 | **Zombie Golem set**: wings (`ZOMBIE_WINGS`, +1% Troop attack owned, +5% rally capacity equipped; the flap plays forward and back), chat frame (`ZOMBIE_FRAME`) and chat bubble (`ZOMBIE_BUBBLE`), all animated and gift-only; `admin_give 'DECOR' 'ZOMBIE_GOLEM'` gives all four |
 | 202 | **Teleport landing effects**: `players.teleported_at` (stamped by a trigger whenever pos_x / pos_y change; readable like pos_x), a new Decorate slot `TELEPORT` (decor_items kind check, `decor_equip`), default `ARCANE_LANDING` for everyone. Maps play a castle's landing once when they see it landed in the last 30 s |
+| 203 | **Meteor Strike** teleport landing (`METEOR_LANDING`): a one-shot 36-frame sheet (`decoranim/fx_meteor.webp`, cut by brightness from a black-background clip), +1% March speed owned; gift-only |

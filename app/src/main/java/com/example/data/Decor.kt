@@ -139,7 +139,11 @@ object Decor {
 
     /** Teleport landing effects (part 202): the equipped TELEPORT key, "" = the default Arcane Landing. */
     val ARCANE_LANDING = LandingSpec(anim = null, durationMs = 1600L, impactAt = 0.25f)
-    val LANDINGS: Map<String, LandingSpec> = mapOf("ARCANE_LANDING" to ARCANE_LANDING)
+    val LANDINGS: Map<String, LandingSpec> = mapOf(
+        "ARCANE_LANDING" to ARCANE_LANDING,
+        // part 203: the meteor hits at frame 6 of 36; the crater sits 66% down the sheet, the shockwave ~2 castles wide
+        "METEOR_LANDING" to LandingSpec(anim = "fx_meteor", durationMs = 3000L, impactAt = 6f / 36f, scale = 3.8f, impactY = 0.658f)
+    )
     fun landing(key: String?): LandingSpec = LANDINGS[key.orEmpty()] ?: ARCANE_LANDING
     /** A castle that landed this long ago or less still plays its landing when a map first sees it. */
     const val LANDING_WINDOW_MS = 30_000L
@@ -166,6 +170,8 @@ object Decor {
         "skin_jade" to AnimSpec(cols = 8, frames = 40, fps = 12f, pingPong = false),
         // part 200: Zombie Golem, a 2.75 s loop (tools/art/black_anim.py)
         "skin_zombie" to AnimSpec(cols = 6, frames = 33, fps = 12f, pingPong = false),
+        // part 203: Meteor Strike teleport landing (plays once)
+        "fx_meteor" to AnimSpec(cols = 6, frames = 36, fps = 12f, pingPong = false),
         // part 201: the rest of the set; the wings play forward and back (one 3 s clip, so the flap never jumps)
         "wings_zombie" to AnimSpec(cols = 6, frames = 37, fps = 12f, pingPong = true),
         "frame_zombie" to AnimSpec(cols = 6, frames = 22, fps = 12f, pingPong = false),

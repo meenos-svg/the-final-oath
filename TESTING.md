@@ -1715,3 +1715,7 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 2. Teleport (any kind). On your map: a beam of light falls on the spot, flashes, rings spread, and your castle appears at the flash; it plays once.
 3. A second phone near the spot sees the same landing when its map next refreshes (within 30 s of the teleport), once.
 4. Older app builds: nothing changes (they skip the Teleport tab).
+
+## Meteor Strike landing (part 203, SQL 203)
+1. Admin panel → **Meteor Strike (teleport landing)** to yourself; Decorate → Teleport → equip it. The preview replays the meteor over a castle.
+2. Teleport: a blazing meteor streaks down onto the spot, a white flash, a ring of fire spreads, and your castle stands in the burning crater as it fades (about 3 s, once).

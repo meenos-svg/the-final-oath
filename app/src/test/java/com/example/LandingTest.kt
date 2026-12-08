@@ -37,4 +37,14 @@ class LandingTest {
         assertTrue(l.any(listOf(k), 1_002_000L))
         assertEquals(emptyList<String>(), l.sheets(listOf(k), 1_002_000L))  // Arcane Landing is drawn in code
     }
+
+    @Test fun meteorStrike() {
+        val m = Decor.landing("METEOR_LANDING")
+        assertEquals("fx_meteor", m.anim)
+        val sheet = Decor.ANIMS.getValue("fx_meteor")
+        assertEquals(36, sheet.frames); assertEquals(6, sheet.rows)
+        assertEquals(sheet.frames * 1000L / 12, m.durationMs)            // the sheet plays exactly once
+        val k = com.example.data.RealmKingdom(id = "m", teleportedAtEpochMs = 5_000L, landingFx = "METEOR_LANDING")
+        assertEquals(listOf("fx_meteor"), com.example.ui.Landings().sheets(listOf(k), 6_000L))
+    }
 }
