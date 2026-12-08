@@ -22,7 +22,7 @@
   // Part 222: the golden-hour castle on terraces (Gemini). Pads measured from the painting.
   var PADS = {
     KEEP: [1145, 640],
-    ALLIANCE_HALL: [1200, 425], WATCHTOWER: [1400, 365],              // the high terrace under the mountain
+    ALLIANCE_HALL: [1190, 345], WATCHTOWER: [1400, 365],              // the high terrace under the mountain
     ACADEMY: [610, 1010], EMBASSY: [1325, 1042],                       // upper terrace, either side of the plaza
     ARCHERY: [860, 1115], STOREHOUSE: [1182, 1115],                    // middle terrace
     MAGE_SPIRE: [430, 1220], SIEGE: [648, 1307], FORGE: [1367, 1337],  // lower terrace
@@ -42,7 +42,7 @@
   var BUILDINGS = {
     // Painted by Gemini to match the map (part 87): the obsidian castle, 4 levels, on the raised terrace.
     KEEP: { label: "Castle", sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [422, 422, 422, 422], flames: [], ground: 80 },
-    ALLIANCE_HALL: { label: "Hall of War", sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [302, 302, 302, 301], ground: 57 },
+    ALLIANCE_HALL: { label: "Hall of War", sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [264, 264, 264, 263], ground: 50 },
     BARRACKS: { label: "Barracks", sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [302, 301, 301, 301], ground: 55 },
     ARCHERY: { label: "Archery Range", sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [302, 301, 301, 301], ground: 59 },
     SIEGE: { label: "Siege Workshop", sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [302, 301, 301, 301], ground: 57 },
@@ -876,7 +876,7 @@
 
   // The app's bars cover the top and bottom of the screen (resources, chat, buttons), so the map may
   // scroll this far past its edges (screen px) to bring every building into the clear part.
-  var EDGE = { top: 150, bottom: 170, left: 40, right: 90 };
+  var EDGE = { top: 170, bottom: 280, left: 40, right: 90 };   // part 222: more room past the chat bar and buttons
   function clampCam() {
     var s = screenSize();
     var ww = W * cam.z, hh = H * cam.z;
