@@ -41,29 +41,29 @@
   // `w` is the picture width per stage, in world pixels.
   var BUILDINGS = {
     // Painted by Gemini to match the map (part 87): the obsidian castle, 4 levels, on the raised terrace.
-    KEEP: { label: "Castle", sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [500, 520, 545, 570], flames: [], ground: 92 },
-    ALLIANCE_HALL: { label: "Hall of War", sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    BARRACKS: { label: "Barracks", sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    ARCHERY: { label: "Archery Range", sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    SIEGE: { label: "Siege Workshop", sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    STABLES: { label: "Stables", sprites: ["stables_1.webp", "stables_2.webp", "stables_3.webp", "stables_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    FARM: { label: "Farm", sprites: ["farm_1.webp", "farm_2.webp", "farm_3.webp", "farm_4.webp"], w: [240, 250, 260, 270], resource: "FOOD", ground: 44 },
-    LUMBER: { label: "Sawmill", sprites: ["lumber_1.webp", "lumber_2.webp", "lumber_3.webp", "lumber_4.webp"], w: [240, 250, 260, 270], resource: "TIMBER", ground: 44 },
-    QUARRY: { label: "Quarry", sprites: ["quarry_1.webp", "quarry_2.webp", "quarry_3.webp", "quarry_4.webp"], w: [240, 250, 260, 270], resource: "STONE", ground: 44 },
+    KEEP: { label: "Castle", sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [422, 422, 422, 422], flames: [], ground: 80 },
+    ALLIANCE_HALL: { label: "Hall of War", sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [302, 302, 302, 301], ground: 57 },
+    BARRACKS: { label: "Barracks", sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [302, 301, 301, 301], ground: 55 },
+    ARCHERY: { label: "Archery Range", sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [302, 301, 301, 301], ground: 59 },
+    SIEGE: { label: "Siege Workshop", sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [302, 301, 301, 301], ground: 57 },
+    STABLES: { label: "Stables", sprites: ["stables_1.webp", "stables_2.webp", "stables_3.webp", "stables_4.webp"], w: [302, 301, 302, 302], ground: 57 },
+    FARM: { label: "Farm", sprites: ["farm_1.webp", "farm_2.webp", "farm_3.webp", "farm_4.webp"], w: [242, 242, 241, 241], resource: "FOOD", ground: 45 },
+    LUMBER: { label: "Sawmill", sprites: ["lumber_1.webp", "lumber_2.webp", "lumber_3.webp", "lumber_4.webp"], w: [242, 241, 241, 241], resource: "TIMBER", ground: 48 },
+    QUARRY: { label: "Quarry", sprites: ["quarry_1.webp", "quarry_2.webp", "quarry_3.webp", "quarry_4.webp"], w: [241, 242, 242, 245], resource: "STONE", ground: 48 },
     // Painted by Gemini to match the map (part 85): Hall, Academy, Embassy, Mage Spire, Drill Grounds, Barracks, Archery, Siege, Stables, Forge, Storehouse, Field Hospital, Farm, Sawmill, Quarry, Gold Mine, Watchtower.
-    DRILL: { label: "Drill Grounds", sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    ACADEMY: { label: "Academy", sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    WATCHTOWER: { label: "Watchtower", sprites: ["watchtower_1.webp", "watchtower_2.webp", "watchtower_3.webp", "watchtower_4.webp"], w: [180, 200, 235, 250], ground: 44 },
-    HOSPITAL: { label: "Field Hospital", sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    DRILL: { label: "Drill Grounds", sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [242, 242, 242, 242], ground: 48 },
+    ACADEMY: { label: "Academy", sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [302, 302, 302, 304], ground: 54 },
+    WATCHTOWER: { label: "Watchtower", sprites: ["watchtower_1.webp", "watchtower_2.webp", "watchtower_3.webp", "watchtower_4.webp"], w: [302, 303, 303, 310], ground: 52 },
+    HOSPITAL: { label: "Field Hospital", sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [241, 241, 241, 241], ground: 47 },
     // The south gatehouse painted into the map: a tap area.
     WALL: { label: "City Wall", at: [1025, 1600], box: [905, 1470, 245, 170] },
-    FORGE: { label: "Blacksmith Forge", sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    STOREHOUSE: { label: "Storehouse", sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    MAGE_SPIRE: { label: "Mage Spire", sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    EMBASSY: { label: "Embassy", sprites: ["embassy_1.webp", "embassy_2.webp", "embassy_3.webp", "embassy_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    MINT: { label: "Gold Mine", sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [240, 250, 260, 270], resource: "GOLD", ground: 44 },
+    FORGE: { label: "Blacksmith Forge", sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [302, 301, 301, 301], ground: 60 },
+    STOREHOUSE: { label: "Storehouse", sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [302, 302, 301, 302], ground: 55 },
+    MAGE_SPIRE: { label: "Mage Spire", sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [302, 302, 301, 305], ground: 54 },
+    EMBASSY: { label: "Embassy", sprites: ["embassy_1.webp", "embassy_2.webp", "embassy_3.webp", "embassy_4.webp"], w: [302, 302, 303, 302], ground: 56 },
+    MINT: { label: "Gold Mine", sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [242, 242, 242, 242], resource: "GOLD", ground: 48 },
     // Part 135: the Command Sanctum on the central plaza; built like a plot (an empty pad until level 1).
-    SANCTUM: { label: "Command Sanctum", sprites: ["sanctum_1.webp", "sanctum_2.webp", "sanctum_3.webp", "sanctum_4.webp"], w: [210, 220, 230, 240],
+    SANCTUM: { label: "Command Sanctum", sprites: ["sanctum_1.webp", "sanctum_2.webp", "sanctum_3.webp", "sanctum_4.webp"], w: [347, 346, 347, 347],
                ground: 48, plot: { kind: "SANCTUM", n: 1 } }
   };
 
