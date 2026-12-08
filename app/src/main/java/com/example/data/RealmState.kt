@@ -381,8 +381,8 @@ object RealmDecals {
             // part 214: now and then a farmstead in the meadows or an old ruined tower on the plains
             val site = rnd(x, y, 28)
             if (site < 0.0016f && !crowded(x, y, 3) && t(x + 1, y) == tt && t(x, y + 1) == tt && t(x - 1, y) == tt && t(x, y - 1) == tt) {
-                if (tt == ISO_MAP_CONFIG.T_MEADOW) { add(x + 0.5f, y + 0.5f, FARM, 250f); continue }
-                if (site < 0.0007f) { add(x + 0.5f, y + 0.5f, RUIN, 230f); continue }
+                if (tt == ISO_MAP_CONFIG.T_MEADOW && site < 0.001f) { add(x + 0.5f, y + 0.5f, FARM, 250f); continue }
+                if (tt != ISO_MAP_CONFIG.T_MEADOW && site < 0.0007f) { add(x + 0.5f, y + 0.5f, RUIN, 230f); continue }
             }
             val byWater = t(x + 1, y) == ISO_MAP_CONFIG.T_WATER || t(x - 1, y) == ISO_MAP_CONFIG.T_WATER ||
                 t(x, y + 1) == ISO_MAP_CONFIG.T_WATER || t(x, y - 1) == ISO_MAP_CONFIG.T_WATER
