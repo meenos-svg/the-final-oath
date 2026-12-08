@@ -68,7 +68,7 @@ class IsoMapTest {
         assertEquals(before.x, p.x, 0.01f); assertEquals(before.y, p.y, 0.01f)
         assertEquals(1.5f, after.zoom, eps)
         assertEquals(ISO_MAP_CONFIG.MAX_ZOOM, cam.zoomAround(10f, 0f, 0f, 1080f, 2000f, 2.75f).zoom, eps)
-        assertEquals(ISO_MAP_CONFIG.MIN_ZOOM, cam.zoomAround(0.01f, 0f, 0f, 1080f, 2000f, 2.75f).zoom, eps)
+        assertEquals(IsoCamera.minZoomFor(1080f, 2000f, 2.75f), cam.zoomAround(0.01f, 0f, 0f, 1080f, 2000f, 2.75f).zoom, eps)
         // far outside the diamond: pulled back to the edge (plus margin)
         val out = IsoCamera.lookingAt(-500f, 2000f).clamped()
         val (gx, gy) = IsoMath.worldToGridF(out.centerX, out.centerY)
@@ -142,7 +142,7 @@ class IsoMapTest {
             val (gx, gy) = IsoMath.worldToGrid(p.x, p.y)
             assertTrue(gx in w[0]..w[1] && gy in w[2]..w[3])
         }
-        val far = IsoCamera.lookingAt(150f, 150f, ISO_MAP_CONFIG.MIN_ZOOM).visibleGrid(1080f, 2000f, 2.75f)
+        val far = IsoCamera.lookingAt(150f, 150f, IsoCamera.minZoomFor(1080f, 2000f, 2.75f)).visibleGrid(1080f, 2000f, 2.75f)
         assertTrue(far.all { it in 0 until ISO_MAP_CONFIG.GRID_SIZE })
     }
 
