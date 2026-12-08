@@ -18,7 +18,7 @@ import kotlin.math.sin
 /**
  * Part 208: the map's weather and light, drawn over the world and under the pins and labels.
  * Low: nothing. Medium: drifting cloud shadows and a soft vignette. High: also a warm grade, slow sun shafts and
- * floating embers. Clouds pan with the map at half speed, so they read as high above the land.
+ * (part 215: no floating embers). Clouds pan with the map at half speed, so they read as high above the land.
  */
 object MapAtmosphere {
     /** One cloud shadow: where it sits in its tile (0..1), its size (dp) and how dark it is. */
@@ -150,18 +150,6 @@ fun DrawScope.drawMapAtmosphere(ox: Float, oy: Float, density: Float, nowMs: Lon
                 drawImage(shaft, IntOffset.Zero, IntSize(shaft.width, 1), IntOffset(bx.toInt(), (-h).toInt()),
                     IntSize(bw.toInt(), (h * 3f).toInt()), alpha = a, filterQuality = FilterQuality.Low, blendMode = BlendMode.Screen)
             }
-        }
-        // floating embers: a glow that lightens what's under it, and a bright core
-        val ember = art.ember
-        for (e in MapAtmosphere.embers) {
-            val p = MapAtmosphere.emberAt(e, t, w, h, density)
-            val flicker = 0.45f + 0.35f * sin(t * 2.3f + e.phase)
-            val r = e.r * density
-            val hr = r * 4f
-            drawImage(ember, IntOffset.Zero, IntSize(ember.width, ember.height),
-                IntOffset((p.x - hr).toInt(), (p.y - hr).toInt()), IntSize((hr * 2).toInt(), (hr * 2).toInt()),
-                alpha = flicker * 0.7f, filterQuality = FilterQuality.Low, blendMode = BlendMode.Screen)
-            drawCircle(EMBER_CORE, radius = r, center = p, alpha = flicker)
         }
     }
 
