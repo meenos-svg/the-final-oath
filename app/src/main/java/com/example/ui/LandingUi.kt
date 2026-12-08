@@ -40,7 +40,7 @@ class Landings {
  * Low, part 206) wings and animated castle skins on screen. Kept out of RealmMapScreen (method-size limit).
  */
 fun mapNeedsFrames(marching: Boolean, kingdoms: List<RealmKingdom>, landings: Landings, now: Long): Boolean =
-    marching || landings.any(kingdoms, now) || (Gfx.animate && kingdoms.any {
+    marching || landings.any(kingdoms, now) || Gfx.ambience || (Gfx.animate && kingdoms.any {
         it.wings.isNotBlank() || Decor.ANIMS.containsKey(Decor.castleSprite(it.castleSkin) ?: "")
     })
 

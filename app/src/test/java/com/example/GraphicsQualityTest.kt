@@ -37,4 +37,32 @@ class GraphicsQualityTest {
         Gfx.set(Quality.MEDIUM, null)
         assertTrue(sheet.index(250) > 0)
     }
+
+    @Test fun weatherByLevel() {
+        Gfx.set(Quality.LOW, null)
+        assertFalse(Gfx.atmosphere); assertFalse(Gfx.ambience)
+        Gfx.set(Quality.MEDIUM, null)
+        assertTrue(Gfx.atmosphere); assertFalse(Gfx.ambience)
+        Gfx.set(Quality.HIGH, null)
+        assertTrue(Gfx.atmosphere); assertTrue(Gfx.ambience)
+    }
+
+    @Test fun highKeepsTheMapAnimating() {
+        val landings = com.example.ui.Landings()
+        Gfx.set(Quality.MEDIUM, null)
+        assertFalse(com.example.ui.mapNeedsFrames(false, emptyList(), landings, 0L))
+        Gfx.set(Quality.HIGH, null)
+        assertTrue(com.example.ui.mapNeedsFrames(false, emptyList(), landings, 0L))
+    }
+
+    @Test fun weatherIsSteadyAndOnScreen() {
+        val a = com.example.ui.MapAtmosphere
+        assertEquals(a.hash(3, 7), a.hash(3, 7), 0f)
+        for (i in 0 until 200) { val v = a.hash(i, 9); assertTrue(v >= 0f && v < 1f) }
+        assertEquals(10f, a.wrap(-90f, 100f), 1e-3f)
+        for (e in a.embers) for (t in listOf(0f, 13.7f, 999f)) {
+            val p = a.emberAt(e, t, 1080f, 2400f, 2.75f)
+            assertTrue(p.x in 0f..1080f && p.y in 0f..2400f)
+        }
+    }
 }
