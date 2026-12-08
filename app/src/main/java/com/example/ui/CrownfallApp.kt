@@ -213,6 +213,7 @@ fun CrownfallMainShell(
     val scoutReportsAll by viewModel.scoutReports.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableIntStateOf(0) }
+    GameAudioEffects(selectedTab, AttackEdge.active(incoming, nowEpochMs), battleLogs, viewModel.currentUserId)   // part 205
     val mailCtx = LocalContext.current
     // part 151: private chats count toward the Mail badge; the list refreshes every 30 s (and when Chat closes)
     val chatRooms by viewModel.chatRooms.collectAsStateWithLifecycle()

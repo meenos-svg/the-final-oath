@@ -62,6 +62,8 @@ fun NotificationSettings(modifier: Modifier = Modifier) {
         }
     }
 
+    SoundSettings(modifier)   // part 205
+    androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
     // part 121: on-screen alerts while the game is open
     val edge by com.example.notify.DisplayPrefs.attackEdge(ctx).collectAsState()
     ObsidianCard(modifier = modifier.fillMaxWidth(), highlightBorder = CrownGold.copy(alpha = 0.5f)) {

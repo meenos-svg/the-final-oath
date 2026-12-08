@@ -19,7 +19,11 @@ class Landings {
 
     /** Map-clock time this castle's landing starts, or 0 when it has none to show. */
     fun start(k: RealmKingdom, now: Long): Long =
-        if (!recent(k, now)) 0L else seen.getOrPut("${k.id}@${k.teleportedAtEpochMs}") { now + 250L }
+        if (!recent(k, now)) 0L else seen.getOrPut("${k.id}@${k.teleportedAtEpochMs}") {
+            // part 205: a landing happening right now (not one found on a later refresh) gets its sound
+            if (now - k.teleportedAtEpochMs < 6_000L) com.example.audio.GameAudio.sfx("teleport")
+            now + 250L
+        }
 
     fun spec(k: RealmKingdom, now: Long): LandingSpec? = if (recent(k, now)) Decor.landing(k.landingFx) else null
 

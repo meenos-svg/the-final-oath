@@ -583,7 +583,7 @@ class CrownfallViewModel(
             viewModelScope.launch {
                 try {
                     empireRepository.completeBuildingUpgrade(emp, useSpeedup = false)
-                        .onSuccess { postMessage(it) }
+                        .onSuccess { postMessage(it); com.example.audio.GameAudio.sfx("build_done") }
                         .also { r -> tried("build", r.isSuccess) }
                 } finally {
                     completingBuild = false
@@ -769,14 +769,14 @@ class CrownfallViewModel(
             // 5 minutes (+VIP) or less left: the server finishes it free (part 56)
             runAction {
                 empireRepository.completeBuildingUpgrade(emp, useSpeedup = false)
-                    .onSuccess { postMessage(it) }
+                    .onSuccess { postMessage(it); com.example.audio.GameAudio.sfx("build_done") }
                     .onFailure { postMessage(it.localizedMessage ?: "Free finish failed.") }
             }
             return
         }
         runAction {
             empireRepository.completeBuildingUpgrade(emp, useSpeedup = true)
-                .onSuccess { postMessage(it) }
+                .onSuccess { postMessage(it); com.example.audio.GameAudio.sfx("build_done") }
                 .onFailure { postMessage(it.localizedMessage ?: "Speedup failed.") }
         }
     }
@@ -1400,7 +1400,7 @@ class CrownfallViewModel(
     fun claimDailyChest() {
         runAction {
             empireRepository.claimDailyChest()
-                .onSuccess { postMessage("Daily chest opened!") }
+                .onSuccess { postMessage("Daily chest opened!"); com.example.audio.GameAudio.sfx("collect") }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the chest.") }
         }
     }
@@ -1683,7 +1683,7 @@ class CrownfallViewModel(
     fun summon(banner: com.example.data.Banner, count: Int) {
         runAction {
             empireRepository.tavernSummon(banner, count)
-                .onSuccess { (st, res) -> _tavern.value = st; _pulls.value = res; loadHeroes() }
+                .onSuccess { (st, res) -> _tavern.value = st; _pulls.value = res; loadHeroes(); com.example.audio.GameAudio.sfx("summon") }
                 .onFailure { postMessage(it.localizedMessage ?: "The summon failed.") }
         }
     }
@@ -1861,6 +1861,7 @@ class CrownfallViewModel(
             ).onSuccess {
                 loadHeroes()
                 postMessage("Army marching on $targetName ($toX, $toY)!")
+                com.example.audio.GameAudio.sfx("march")
             }.onFailure {
                 postMessage(it.localizedMessage ?: "Failed to dispatch march.")
             }
