@@ -1725,3 +1725,10 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 2. Decorate → March: each skin's preview shows its army walking.
 3. Admin panel → give yourself **Zombie Horde**, **Infernal Legion** or **Royal Vanguard**; equip it and send a march: that army walks instead. Marches already on the road keep the army they set out with.
 4. Phantom Riders, Banner Guard and Bone Legion (no art yet) walk as the Standard Host.
+
+## Music and sounds (part 205, app only)
+Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `app/src/main/assets/audio/sfx/` (build_done, victory, defeat, march, teleport, summon, collect, notify), as .mp3, .ogg or .wav. A missing file is silent.
+1. Settings → **Sound**: Music and Sound effects switches with volume sliders; moving the effects slider plays a coin clink.
+2. In the castle the castle theme fades in; open the realm map and it crossfades to the realm theme; while an enemy march is coming, the war theme.
+3. Leave the app: the music pauses; come back: it fades back in.
+4. Effects: building finished (chime), march sent (horn), Tavern summon (shimmer), daily chest (coins), a new battle report of yours (fanfare or low drum), a castle landing nearby (whoosh and impact).
