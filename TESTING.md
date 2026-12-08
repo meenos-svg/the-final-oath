@@ -1742,3 +1742,10 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 ## Arena / Expedition fix (SQL 207)
 1. Heroes → Arena opens (rating, three rivals, your team's power); fight one: the result shows and the rating moves.
 2. Heroes → Expedition opens and a stage can be fought.
+
+## Teleport rules (SQL 219)
+1. Precise teleport with a low castle (e.g. Castle 1): pick open ground near the Citadel or in another district: it lands. No "needs Castle level" or "holds no gate" message.
+2. Water, mountains, another castle or the Black Soil still can't be picked.
+3. Random teleport, several times: you always land in the district you were in (also when you're in the capital district).
+4. Alliance teleport works as before.
+
