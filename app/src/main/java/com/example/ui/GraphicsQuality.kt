@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
 enum class Quality(val title: String, val blurb: String) {
     LOW("Low", "Still art, no map scenery or weather, 30 fps: older phones and longer battery"),
     MEDIUM("Medium", "Animated castles, wings and armies, map scenery, drifting cloud shadows"),
-    HIGH("High", "Everything, plus sun shafts, floating embers and cleaner art when zoomed out")
+    HIGH("High", "Everything, plus sun shafts, warm light and cleaner art when zoomed out")
 }
 
 /**
@@ -66,7 +66,7 @@ object Gfx {
     val frameDelayMs: Long get() = if (level == Quality.LOW) 33L else 0L
     /** Part 208: drifting cloud shadows and a soft vignette over the map (Medium and High). */
     val atmosphere: Boolean get() = level != Quality.LOW
-    /** Part 208: sun shafts, floating embers and a warm grade over the map; keeps the map animating (High). */
+    /** Part 208: sun shafts and a warm grade over the map; keeps the map animating (High). Part 215: no embers. */
     val ambience: Boolean get() = level == Quality.HIGH
 
     fun init(ctx: Context) {
