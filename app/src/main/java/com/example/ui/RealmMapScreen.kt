@@ -366,11 +366,16 @@ fun RealmMapScreen(
     // move, redraw every frame and add the time since the last tick (same server-synced clock, just finer).
     // part 144: wings flap, so a realm with winged castles also redraws every frame
     // part 144: animated castle skins (Bullishness) too
+    // part 202: castles that landed in the last 30 s play their landing effect (the map redraws while one may play)
+    val justLanded = kingdoms.filter { it.teleportedAtEpochMs > 0 && nowEpochMs - it.teleportedAtEpochMs in -5_000L..com.example.data.Decor.LANDING_WINDOW_MS }
     val moving = activeMarches.isNotEmpty() || scoutRuns.isNotEmpty() || kingdoms.any { it.wings.isNotBlank() } ||
-        kingdoms.any { com.example.data.Decor.ANIMS.containsKey(com.example.data.Decor.castleSprite(it.castleSkin) ?: "") }
+        kingdoms.any { com.example.data.Decor.ANIMS.containsKey(com.example.data.Decor.castleSprite(it.castleSkin) ?: "") } || justLanded.isNotEmpty()
     // part 144: animated sheets are big, so they load only when a castle on this realm shows one
-    val animNames = kingdoms.flatMap { listOfNotNull(com.example.data.Decor.castleSprite(it.castleSkin), com.example.data.Decor.wingsSprite(it.wings)) }
+    val animNames = (kingdoms.flatMap { listOfNotNull(com.example.data.Decor.castleSprite(it.castleSkin), com.example.data.Decor.wingsSprite(it.wings)) } +
+        justLanded.mapNotNull { com.example.data.Decor.landing(it.landingFx).anim })
         .filter { com.example.data.Decor.ANIMS.containsKey(it) }.toSet()
+    // part 202: when this map first saw each landing (castle id @ landing time), so each plays once from its start
+    val landSeen = remember { mutableMapOf<String, Long>() }
     val animCtx = LocalContext.current.applicationContext
     val animArt by produceState<Map<String, ImageBitmap>>(initialValue = emptyMap(), animNames) {
         value = animNames.mapNotNull { n -> DecorAnimArt.load(animCtx, n)?.let { n to it } }.toMap()
@@ -588,6 +593,12 @@ fun RealmMapScreen(
     fun fieldName(rt: ResourceType?): String = when (rt) {
         ResourceType.FOOD -> "Farm"; ResourceType.TIMBER -> "Lumber Mill"; ResourceType.STONE -> "Quarry"; else -> "Gold Mine"
     }
+    /** Part 202: when a castle's landing starts on this map, or null when it landed too long ago to show. */
+    fun landStartOf(k: com.example.data.RealmKingdom): Long? {
+        val at = k.teleportedAtEpochMs
+        if (at <= 0L || nowEpochMs - at !in -5_000L..com.example.data.Decor.LANDING_WINDOW_MS) return null
+        return landSeen.getOrPut("${k.id}@$at") { nowEpochMs + 250L }
+    }
     fun visualOf(t: MapTarget): EntityVisual = when (t) {
         is MapTarget.PlayerCastle -> {
             val k = t.kingdom; val mine = k.ownerUid == empire.userId
@@ -606,7 +617,8 @@ fun RealmMapScreen(
                 sprite = com.example.data.Decor.castleSprite(k.castleSkin) ?: "castle$tier",
                 spriteW = if (com.example.data.Decor.castleSprite(k.castleSkin) != null) 380f else 300f * (1f + 0.12f * (tier - 1)),
                 anchorY = 0.72f, wings = com.example.data.Decor.wingsSprite(k.wings),
-                aura = if (invader) Color(0xFFB0102A) else com.example.data.Decor.skinAura(k.castleSkin)?.let { Color(it) })
+                aura = if (invader) Color(0xFFB0102A) else com.example.data.Decor.skinAura(k.castleSkin)?.let { Color(it) },
+                landing = landStartOf(k)?.let { com.example.data.Decor.landing(k.landingFx) }, landStartMs = landStartOf(k) ?: 0L)
         }
         is MapTarget.StrongholdSite -> {
             val sh = t.stronghold; val ours = sh.allianceId == empire.allianceId && empire.allianceId.isNotBlank()
@@ -883,6 +895,7 @@ fun RealmMapScreen(
         }
         val pickedIndex = if (demo != null) debugPicked else (ringTarget ?: selectedTarget)?.let { t -> sceneData.targets.indexOf(t) } ?: -1
         val frame = grid?.let {
+            landSheets = animArt   // part 202: one-shot landing sheets for drawLanding
             RealmFrame(it, ground, chunkCache, decals, mapArt?.decals ?: emptyArray(), (mapArt?.sprites ?: emptyMap()) + animArt, sceneData.scene, sceneData.visuals, territoryData?.first, territoryData?.second ?: emptyArray(),
                 marchVisuals, pickedIndex, ghost, turfMarks)
         }

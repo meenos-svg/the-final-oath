@@ -161,7 +161,9 @@ data class PlayerRow(
     /** Decorations in use per slot (part 142): {"CASTLE": "FROST_CITADEL", "WINGS": "EMBER_WINGS", ...}. */
     @SerialName("decor_equipped") val decorEquipped: Map<String, String>? = null,
     /** part 173: an invader's home realm during a Realm War */
-    @SerialName("war_from_realm") val warFromRealm: String? = null
+    @SerialName("war_from_realm") val warFromRealm: String? = null,
+    /** part 202: when the castle last moved (teleport, invite, rift), for its landing effect */
+    @SerialName("teleported_at") val teleportedAt: String? = null
 )
 
 fun String?.toEpochMs(): Long =
@@ -322,7 +324,9 @@ fun PlayerRow.toKingdom(): RealmKingdom = RealmKingdom(
     avatarUrl = avatarUrl.orEmpty(),
     castleSkin = decorEquipped?.get("CASTLE").orEmpty(),
     wings = decorEquipped?.get("WINGS").orEmpty(),
-    warFromRealm = warFromRealm.orEmpty()
+    warFromRealm = warFromRealm.orEmpty(),
+    teleportedAtEpochMs = teleportedAt.toEpochMs(),
+    landingFx = decorEquipped?.get("TELEPORT").orEmpty()
 )
 
 /** One Lord skill's timers as stored in players.skill_state (part 134). */

@@ -148,6 +148,28 @@ fun DecorateScreen(
     }
 }
 
+/** Part 202: the landing effect playing over a castle, again every few seconds. */
+@Composable
+private fun LandingPreview(key: String) {
+    val spec = Decor.landing(key)
+    val castle = mapSprite("castle3")
+    val sheet = rememberDecorAnim(spec.anim)
+    val ms = rememberAnimClock()
+    androidx.compose.foundation.Canvas(Modifier.size(300.dp, 220.dp).testTag("landing_preview")) {
+        val cycle = spec.durationMs + 1200L
+        val start = ms - ms % cycle
+        val t = (ms - start).toFloat() / spec.durationMs
+        val dw = size.width * 0.42f; val cx = size.width / 2; val cy = size.height * 0.80f
+        val appear = if (t > 1f) 1f else ((t - spec.impactAt) / 0.08f).coerceIn(0f, 1f)
+        if (t <= 1f) drawLanding(spec, t, cx, cy, dw, sheet, start, ms)
+        castle?.let { c ->
+            val dh = dw * c.height / c.width
+            drawImage(c, dstOffset = androidx.compose.ui.unit.IntOffset((cx - dw / 2).toInt(), (cy - dh * 0.72f).toInt()),
+                dstSize = androidx.compose.ui.unit.IntSize(dw.toInt(), dh.toInt()), alpha = appear)
+        }
+    }
+}
+
 @Composable
 private fun mapSprite(name: String?): androidx.compose.ui.graphics.ImageBitmap? {
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -174,6 +196,7 @@ private fun DecorPreview(item: DecorItem, empire: PlayerEmpire, castleKey: Strin
             }
             return
         }
+        DecorKind.TELEPORT -> { LandingPreview(item.key); return }   // part 202
         else -> {}
     }
     when (item.kind) {

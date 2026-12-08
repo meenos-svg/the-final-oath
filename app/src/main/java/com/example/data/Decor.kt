@@ -18,7 +18,8 @@ enum class DecorKind(val key: String, val title: String, val icon: String, val s
     MARCH("MARCH", "March", "🐎", "Your armies on the realm map"),
     CASTLE("CASTLE", "Castle", "🏰", "Your castle on the realm map"),
     WINGS("WINGS", "Wings", "🪽", "Behind your castle on the realm map"),
-    BUBBLE("BUBBLE", "Bubbles", "💬", "Your messages in chat");
+    BUBBLE("BUBBLE", "Bubbles", "💬", "Your messages in chat"),
+    TELEPORT("TELEPORT", "Teleport", "☄", "When your castle lands after a teleport");
 
     companion object {
         fun of(key: String): DecorKind? = entries.firstOrNull { it.key == key }
@@ -51,6 +52,12 @@ data class DecorItem(
         if (use2Stat != null && use2Pct != 0) Decor.bonusText(use2Stat, use2Pct) else null
     )
 }
+
+/**
+ * A teleport landing effect (part 202). [anim] is a one-shot sheet in decoranim (null = drawn in code); it is [scale]
+ * castle widths wide, its impact point sits [impactY] down the cell, and the castle appears [impactAt] of the way in.
+ */
+data class LandingSpec(val anim: String?, val durationMs: Long, val impactAt: Float, val scale: Float = 2.2f, val impactY: Float = 0.66f)
 
 /** A sheet of animation frames, [cols] per row. Ping-pong plays forward then back, so it never jumps to the start. */
 data class AnimSpec(val cols: Int, val frames: Int, val fps: Float, val pingPong: Boolean) {
@@ -129,6 +136,13 @@ object Decor {
         "ZOMBIE_KEEP" -> 0xFF7CFF4A
         else -> null
     }
+
+    /** Teleport landing effects (part 202): the equipped TELEPORT key, "" = the default Arcane Landing. */
+    val ARCANE_LANDING = LandingSpec(anim = null, durationMs = 1600L, impactAt = 0.25f)
+    val LANDINGS: Map<String, LandingSpec> = mapOf("ARCANE_LANDING" to ARCANE_LANDING)
+    fun landing(key: String?): LandingSpec = LANDINGS[key.orEmpty()] ?: ARCANE_LANDING
+    /** A castle that landed this long ago or less still plays its landing when a map first sees it. */
+    const val LANDING_WINDOW_MS = 30_000L
 
     val MAP_SPRITES = listOf("skin_rise", "skin_obsidian", "skin_frost", "wings_ember", "wings_seraph")
 
