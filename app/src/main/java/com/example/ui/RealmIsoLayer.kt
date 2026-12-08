@@ -203,9 +203,15 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
             for (cy in c0y..c1y) for (cx in c0x..c1x) {
                 val bx = GroundBaker.chunkX(cx, cy); val by = GroundBaker.chunkY(cx, cy)
                 if (bx > vr || by > vb || bx + GroundBaker.CHUNK_W < vl || by + GroundBaker.CHUNK_H < vt) continue
+                if (s >= GroundDetail.PREFETCH_FROM_SCALE && s < GroundDetail.FINE_FROM_SCALE) cache.prefetchFine(cx, cy)   // part 216
                 val img = (if (s >= GroundDetail.FINE_FROM_SCALE) cache.getFine(cx, cy) else cache.get(cx, cy)) ?: continue   // part 211
                 drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(bx.toInt(), by.toInt()),
                     IntSize(GroundBaker.CHUNK_W.toInt(), GroundBaker.CHUNK_H.toInt()), filterQuality = Gfx.ground)
+            }
+            // part 216: bake the sharp ring just off screen too, so panning finds it ready
+            if (s >= GroundDetail.FINE_FROM_SCALE && (c1x - c0x + 3) * (c1y - c0y + 3) <= GroundDetail.fineCapacity(Gfx.level)) {
+                for (cx in c0x - 1..c1x + 1) { cache.prefetchFine(cx, c0y - 1); cache.prefetchFine(cx, c1y + 1) }
+                for (cy in c0y..c1y) { cache.prefetchFine(c0x - 1, cy); cache.prefetchFine(c1x + 1, cy) }
             }
         } else if (!painted && camera.zoom >= VECTOR_GROUND_ZOOM) {
             drawIsoGround(painter, grid, x0, x1, y0, y1, gridLines = tier == LodTier.TACTICAL, lineWorld = px)

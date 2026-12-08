@@ -146,23 +146,42 @@ object GroundBaker {
         val n = ISO_MAP_CONFIG.GRID_SIZE; val ts = tex.size; val texK = ts / TEX_WORLD
         val ct = IntArray(4); val wt = FloatArray(4)
         val memoTex = IntArray(4); val memoCol = IntArray(4)
+        // part 216: the slow-changing noise (edge wobble, texture mix, light patches, flower drifts) is worked out on a
+        // coarse grid at most 32 world units apart and blended in between: the same look at a fraction of the cost
+        val step = (32f / unitsPerPx).toInt().coerceIn(1, 8)
+        val cw = w / step + 2; val ch = h / step + 2
+        val fWu = FloatArray(cw * ch); val fWv = FloatArray(cw * ch); val fM = FloatArray(cw * ch)
+        val fLum = FloatArray(cw * ch); val fFl = FloatArray(cw * ch)
+        for (cy in 0 until ch) for (cx in 0 until cw) {
+            val wx = x0 + (cx * step + 0.5f) * unitsPerPx; val wy = y0 + (cy * step + 0.5f) * unitsPerPx
+            val gx = IsoMath.gridXOf(wx, wy); val gy = IsoMath.gridYOf(wx, wy)
+            val q = cy * cw + cx
+            fWu[q] = noise(gx * 0.9f, gy * 0.9f); fWv[q] = noise(gx * 0.9f + 31.7f, gy * 0.9f + 17.3f)
+            fM[q] = noise(wx / 640f, wy / 320f); fLum[q] = noise(wx / 1100f + 71f, wy / 550f + 13f)
+            fFl[q] = noise(wx / 900f + 5.3f, wy / 450f + 9.1f)
+        }
         for (py in 0 until h) {
             val wy = y0 + (py + 0.5f) * unitsPerPx
+            val cy0 = py / step; val ay = (py - cy0 * step).toFloat() / step
             for (px in 0 until w) {
                 val wx = x0 + (px + 0.5f) * unitsPerPx
+                val cx0 = px / step; val ax = (px - cx0 * step).toFloat() / step
+                val q00 = cy0 * cw + cx0; val q10 = q00 + 1; val q01 = q00 + cw; val q11 = q01 + 1
+                val w00 = (1 - ax) * (1 - ay); val w10 = ax * (1 - ay); val w01 = (1 - ax) * ay; val w11 = ax * ay
                 val gxF = IsoMath.gridXOf(wx, wy); val gyF = IsoMath.gridYOf(wx, wy)
                 // texture coordinates: the ground plane seen at the map's angle (squashed 2:1)
                 val tu = wx * texK; val tv = wy * 2f * texK
                 val tu2 = (tu * ROT_COS - tv * ROT_SIN) * ROT_SCALE + 137f; val tv2 = (tu * ROT_SIN + tv * ROT_COS) * ROT_SCALE + 59f
-                val m = smoothstep(0.38f, 0.62f, noise(wx / 640f, wy / 320f))
-                val lum = 0.9f + 0.2f * noise(wx / 1100f + 71f, wy / 550f + 13f)
+                val m = smoothstep(0.38f, 0.62f, fM[q00] * w00 + fM[q10] * w10 + fM[q01] * w01 + fM[q11] * w11)
+                val lum = 0.9f + 0.2f * (fLum[q00] * w00 + fLum[q10] * w10 + fLum[q01] * w01 + fLum[q11] * w11)
+                val flowersNoise = fFl[q00] * w00 + fFl[q10] * w10 + fFl[q01] * w01 + fFl[q11] * w11
                 if (gxF < 0f || gyF < 0f || gxF >= n || gyF >= n) {
                     val wp = tex.px[GroundTextures.WATER]
                     out[py * w + px] = shade(mix(sample(wp, ts, tu, tv, smooth), sample(wp, ts, tu2, tv2, smooth), m), 170)
                     continue
                 }
-                val u = gxF - 0.5f + (noise(gxF * 0.9f, gyF * 0.9f) - 0.5f) * 0.7f
-                val v = gyF - 0.5f + (noise(gxF * 0.9f + 31.7f, gyF * 0.9f + 17.3f) - 0.5f) * 0.7f
+                val u = gxF - 0.5f + (fWu[q00] * w00 + fWu[q10] * w10 + fWu[q01] * w01 + fWu[q11] * w11 - 0.5f) * 0.7f
+                val v = gyF - 0.5f + (fWv[q00] * w00 + fWv[q10] * w10 + fWv[q01] * w01 + fWv[q11] * w11 - 0.5f) * 0.7f
                 val i0 = floor(u).toInt(); val j0 = floor(v).toInt(); val fu = u - i0; val fv = v - j0
                 var water = false; var land = false
                 for (k in 0 until 4) {
@@ -186,7 +205,7 @@ object GroundBaker {
                             val gp = tex.px[GroundTextures.GRASS]; val fp = tex.px[GroundTextures.MEADOW]
                             val grass = mix(sample(gp, ts, tu, tv, smooth), sample(gp, ts, tu2, tv2, smooth), m)
                             val flowers = mix(sample(fp, ts, tu, tv, smooth), sample(fp, ts, tu2, tv2, smooth), m)
-                            mix(grass, flowers, smoothstep(0.48f, 0.68f, noise(wx / 900f + 5.3f, wy / 450f + 9.1f)))
+                            mix(grass, flowers, smoothstep(0.48f, 0.68f, flowersNoise))
                         } else {
                             val tp = tex.px[texId]
                             mix(sample(tp, ts, tu, tv, smooth), sample(tp, ts, tu2, tv2, smooth), m)
@@ -271,6 +290,8 @@ class GroundChunkCache(private val tiles: RealmTiles, private val tex: GroundTex
     }
     private val pending = HashSet<Int>()
     private val gate = Semaphore(2)
+    // part 216: the sharp chunks bake on most of the phone's cores, so close-up ground sharpens quickly
+    private val fineGate = Semaphore(GroundDetail.fineWorkers(Runtime.getRuntime().availableProcessors()))
 
     private var fineCap = 16
     private val fine = object : LinkedHashMap<Int, ImageBitmap>(32, 0.75f, true) {
@@ -294,6 +315,12 @@ class GroundChunkCache(private val tiles: RealmTiles, private val tex: GroundTex
         return null
     }
 
+    /** Part 216: starts the sharp chunk baking ahead of need (zooming in, or just off screen); draws nothing. */
+    fun prefetchFine(cx: Int, cy: Int) {
+        if (cx < 0 || cy < 0 || cx >= GroundBaker.CHUNKS || cy >= GroundBaker.CHUNKS) return
+        if (GroundDetail.finePx(Gfx.level) > 0f) getFine(cx, cy)
+    }
+
     /** Part 211: the sharp chunk if this level has one and it's baked (starting it if not); else the regular one. */
     fun getFine(cx: Int, cy: Int): ImageBitmap? {
         val level = Gfx.level
@@ -309,7 +336,7 @@ class GroundChunkCache(private val tiles: RealmTiles, private val tex: GroundTex
         val startBake = synchronized(finePending) { finePending.add(key) }
         if (startBake) scope.launch(Dispatchers.Default) {
             val bmp = runCatching {
-                gate.withPermit {
+                fineGate.withPermit {
                     if (fineLevel != level) null   // the level changed while it waited
                     else GroundBaker.bakeFineChunk(tiles, tex, cx, cy, ppu, GroundDetail.fullColour(level))
                 }
@@ -330,13 +357,19 @@ object GroundDetail {
     const val FINE_FROM_SCALE = 0.5f
 
     /** Pixels per world unit of the sharp chunks; 0 = none (Low keeps the regular ones). */
-    fun finePx(level: Quality): Float = when (level) { Quality.LOW -> 0f; Quality.MEDIUM -> 0.6f; Quality.HIGH -> 1.0f }
+    fun finePx(level: Quality): Float = when (level) { Quality.LOW -> 0f; Quality.MEDIUM -> 0.6f; Quality.HIGH -> 0.85f }
+
+    /** Part 216: start baking sharp chunks a little before they're drawn (zooming in). */
+    const val PREFETCH_FROM_SCALE = 0.36f
+
+    /** Part 216: how many sharp chunks bake at once: all but two cores, 2 to 6. */
+    fun fineWorkers(cores: Int): Int = (cores - 2).coerceIn(2, 6)
 
     /** Full colour (no banding) on High. */
     fun fullColour(level: Quality): Boolean = level == Quality.HIGH
 
-    /** How many sharp chunks to keep: enough for a screen and a bit of panning, about 110 MB at most on High. */
-    fun fineCapacity(level: Quality): Int = if (level == Quality.HIGH) 14 else 20
+    /** How many sharp chunks to keep: a screenful, the ring around it and a bit of panning; about 120 MB at most on High. */
+    fun fineCapacity(level: Quality): Int = if (level == Quality.HIGH) 22 else 28
 
     /** Bytes one sharp chunk takes. */
     fun chunkBytes(level: Quality): Long {
