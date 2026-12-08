@@ -31,5 +31,8 @@ class Landings {
         kingdoms.filter { recent(it, now) }.mapNotNull { Decor.landing(it.landingFx).anim }
 }
 
+/** Part 204: the walking-army sheets the marches on the map need. */
+fun marchSheets(marches: List<com.example.data.WorldMarch>): List<String> = marches.map { Decor.marchSprite(it.skin) }.distinct()
+
 @Composable
 fun rememberLandings(): Landings = remember { Landings() }

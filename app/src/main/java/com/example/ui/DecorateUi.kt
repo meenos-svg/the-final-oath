@@ -197,6 +197,9 @@ private fun DecorPreview(item: DecorItem, empire: PlayerEmpire, castleKey: Strin
             return
         }
         DecorKind.TELEPORT -> { LandingPreview(item.key); return }   // part 202
+        DecorKind.MARCH -> {   // part 204: the army as it walks on the realm map
+            AnimatedDecorFit(Decor.marchSprite(item.key), Modifier.size(260.dp, 190.dp).testTag("march_preview")); return
+        }
         else -> {}
     }
     when (item.kind) {
@@ -299,6 +302,9 @@ internal fun decorSwatch(key: String): Brush = when (key) {
     "PLAIN_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFEDE3C8), Color(0xFF5A5040)))
     "BULL_KEEP", "BULL_WINGS", "BULL_FRAME", "BULL_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFFF7A2A), Color(0xFF1A0806)))
     "HEART_KEEP", "HEART_WINGS", "HEART_FRAME", "HEART_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFE8455E), Color(0xFF2A0A10)))
+    "ZOMBIE_HORDE" -> Brush.radialGradient(listOf(Color(0xFF8CFF5A), Color(0xFF16200E)))
+    "INFERNAL_LEGION" -> Brush.radialGradient(listOf(Color(0xFFFF7A2A), Color(0xFF200804)))
+    "ROYAL_VANGUARD" -> Brush.radialGradient(listOf(Color(0xFF6FA0E8), Color(0xFF0E1A2E)))
     "METEOR_LANDING" -> Brush.radialGradient(listOf(Color(0xFFFFB347), Color(0xFF2A0E04)))
     "ZOMBIE_KEEP", "ZOMBIE_WINGS", "ZOMBIE_FRAME", "ZOMBIE_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFF8CFF5A), Color(0xFF16200E)))
     "JADE_KEEP", "JADE_WINGS", "JADE_FRAME", "JADE_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFF8FE8D0), Color(0xFF0E2A26)))

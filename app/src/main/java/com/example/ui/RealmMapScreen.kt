@@ -371,7 +371,7 @@ fun RealmMapScreen(
         kingdoms.any { com.example.data.Decor.ANIMS.containsKey(com.example.data.Decor.castleSprite(it.castleSkin) ?: "") } || landings.any(kingdoms, nowEpochMs)
     // part 144: animated sheets are big, so they load only when a castle on this realm shows one
     val animNames = (kingdoms.flatMap { listOfNotNull(com.example.data.Decor.castleSprite(it.castleSkin), com.example.data.Decor.wingsSprite(it.wings)) } +
-        landings.sheets(kingdoms, nowEpochMs)).filter { com.example.data.Decor.ANIMS.containsKey(it) }.toSet()
+        landings.sheets(kingdoms, nowEpochMs) + marchSheets(activeMarches)).filter { com.example.data.Decor.ANIMS.containsKey(it) }.toSet()
     val animCtx = LocalContext.current.applicationContext
     val animArt by produceState<Map<String, ImageBitmap>>(initialValue = emptyMap(), animNames) {
         value = animNames.mapNotNull { n -> DecorAnimArt.load(animCtx, n)?.let { n to it } }.toMap()
@@ -869,7 +869,8 @@ fun RealmMapScreen(
                     empire.allianceId.isNotBlank() && m.allianceId == empire.allianceId -> RoyalAzure
                     else -> EmberCrimson
                 }
-                MarchVisual(fx, fy, tx, ty, col, m.departedAtEpochMs, m.arrivesAtEpochMs, timed = m.ownerUid == empire.userId, via = viaOf(fx, fy, tx, ty))
+                MarchVisual(fx, fy, tx, ty, col, m.departedAtEpochMs, m.arrivesAtEpochMs, timed = m.ownerUid == empire.userId, via = viaOf(fx, fy, tx, ty),
+                    sprite = com.example.data.Decor.marchSprite(m.skin))
             } + scoutRuns.map { r ->
                 val (fx, fy) = centreOf(r.fromX, r.fromY); val (tx, ty) = centreOf(r.toX, r.toY)
                 MarchVisual(fx, fy, tx, ty, Color(0xFFF2B33D), r.startMs, r.endMs, timed = true)

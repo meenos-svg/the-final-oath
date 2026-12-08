@@ -1,0 +1,28 @@
+package com.example
+
+import com.example.data.Decor
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MarchSkinTest {
+    @Test fun everyMarchHasAnArmy() {
+        assertEquals("march_standard", Decor.marchSprite(""))
+        assertEquals("march_standard", Decor.marchSprite(null))
+        assertEquals("march_standard", Decor.marchSprite("STANDARD_HOST"))
+        assertEquals("march_standard", Decor.marchSprite("PHANTOM_RIDERS"))      // no art of its own yet
+        assertEquals("march_zombie", Decor.marchSprite("ZOMBIE_HORDE"))
+        assertEquals("march_infernal", Decor.marchSprite("INFERNAL_LEGION"))
+        assertEquals("march_vanguard", Decor.marchSprite("ROYAL_VANGUARD"))
+        listOf("march_standard", "march_zombie", "march_infernal", "march_vanguard").forEach {
+            assertTrue(it, Decor.ANIMS.containsKey(it))
+            val f = listOf(java.io.File("src/main/assets/decoranim/$it.webp"), java.io.File("app/src/main/assets/decoranim/$it.webp"))
+            assertTrue("$it.webp is in assets", f.any { x -> x.exists() })
+        }
+    }
+
+    @Test fun marchesOnTheMapLoadTheirSheets() {
+        val ms = listOf(com.example.data.WorldMarch(id = "1", skin = "ZOMBIE_HORDE"), com.example.data.WorldMarch(id = "2"), com.example.data.WorldMarch(id = "3"))
+        assertEquals(listOf("march_zombie", "march_standard"), com.example.ui.marchSheets(ms))
+    }
+}
