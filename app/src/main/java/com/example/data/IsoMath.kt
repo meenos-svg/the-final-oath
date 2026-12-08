@@ -72,7 +72,7 @@ data class IsoCamera(val centerX: Float, val centerY: Float, val zoom: Float = I
     /** Zoom by [factor] keeping the world point under (sx, sy) fixed: pinch-centred zoom. */
     fun zoomAround(factor: Float, sx: Float, sy: Float, w: Float, h: Float, density: Float): IsoCamera {
         val under = screenToWorld(sx, sy, w, h, density)
-        val nz = (zoom * factor).coerceIn(ISO_MAP_CONFIG.MIN_ZOOM, ISO_MAP_CONFIG.MAX_ZOOM)
+        val nz = (zoom * factor).coerceIn(minZoomFor(w, h, density), ISO_MAP_CONFIG.MAX_ZOOM)
         val ns = nz * density * ISO_MAP_CONFIG.DP_PER_UNIT
         return IsoCamera(under.x - (sx - w / 2f) / ns, under.y - (sy - h / 2f) / ns, nz)
     }
@@ -108,6 +108,20 @@ data class IsoCamera(val centerX: Float, val centerY: Float, val zoom: Float = I
     }
 
     companion object {
+        /** Part 217: the World map's fixed zoom, and how far the realm map zooms out: to show the same area. */
+        const val WORLD_MAP_ZOOM = 6f
+
+        /**
+         * Part 217: the realm map's furthest zoom-out on a w x h px screen: the same view as the World map at
+         * [WORLD_MAP_ZOOM] (which fits the realm's diamond to the screen, with a 3% margin, then zooms 6x).
+         */
+        fun minZoomFor(w: Float, h: Float, density: Float): Float {
+            val n = ISO_MAP_CONFIG.GRID_SIZE
+            val fit = minOf(w / (n * ISO_MAP_CONFIG.TILE_WIDTH), h / (n * ISO_MAP_CONFIG.TILE_HEIGHT)) * 0.97f
+            val z = fit * WORLD_MAP_ZOOM / (density * ISO_MAP_CONFIG.DP_PER_UNIT)
+            return if (z.isFinite() && z > 0f) z.coerceAtMost(ISO_MAP_CONFIG.MAX_ZOOM) else ISO_MAP_CONFIG.MIN_ZOOM
+        }
+
         /** A camera looking at grid point (gx, gy). */
         fun lookingAt(gx: Float, gy: Float, zoom: Float = ISO_MAP_CONFIG.DEFAULT_ZOOM): IsoCamera =
             IsoCamera(IsoMath.worldX(gx, gy), IsoMath.worldY(gx, gy), zoom)

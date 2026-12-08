@@ -80,4 +80,20 @@ class RealmAliveTest {
         // farms only in meadows
         (0 until d.count).filter { d.sprite[it] == RealmDecals.FARM }.forEach { assertTrue(d.gy[it] < 300f) }
     }
+
+    @Test fun realmZoomsOutToTheWorldMapView() {
+        val w = 1080f; val h = 2200f; val d = 2.75f
+        val z = com.example.data.IsoCamera.minZoomFor(w, h, d)
+        // the realm map's screen at its furthest zoom spans the same world width as the World map's 6x view
+        val realmSpan = w / (z * d * ISO_MAP_CONFIG.DP_PER_UNIT)
+        val worldSpan = w / (OverviewIso.fit(w, h) * com.example.data.IsoCamera.WORLD_MAP_ZOOM)
+        assertEquals(worldSpan, realmSpan, 1f)
+        // about 155 squares across
+        assertEquals(155f, realmSpan / ISO_MAP_CONFIG.TILE_WIDTH, 3f)
+        // the World map opens centred where asked
+        val s = OverviewIso.fit(w, h) * 6f
+        val p = OverviewIso.panToCentre(300f, 500f, s)
+        assertEquals(w / 2f, OverviewIso.screenX(300f, 500f, s, w / 2f + p.x), 0.5f)
+        assertEquals(h / 2f, OverviewIso.screenY(300f, 500f, s, h / 2f + p.y), 0.5f)
+    }
 }

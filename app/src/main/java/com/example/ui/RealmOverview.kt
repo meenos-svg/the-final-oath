@@ -122,8 +122,10 @@ fun RealmOverview(
     var showTerritory by remember { mutableStateOf(true) }
     var showZones by remember { mutableStateOf(false) }
     var showAlliance by remember { mutableStateOf(true) }
-    var zoom by remember { mutableFloatStateOf(1f) }
+    // part 217: locked at the 6x view (the same area the realm map shows fully zoomed out); drag to move
+    val zoom = com.example.data.IsoCamera.WORLD_MAP_ZOOM
     var pan by remember { mutableStateOf(Offset.Zero) }
+    var centred by remember { mutableStateOf(false) }
     var boxSize by remember { mutableStateOf(IntSize.Zero) }
     var picked by remember { mutableStateOf<Pair<Offset, OverviewMark?>?>(null) }
     val measurer = rememberTextMeasurer()
@@ -168,10 +170,19 @@ fun RealmOverview(
             }
             fun spanX(): Float = OverviewIso.WORLD_W * base() * zoom
             Canvas(
-                Modifier.fillMaxSize().onSizeChanged { boxSize = it }
+                Modifier.fillMaxSize().onSizeChanged {
+                    boxSize = it
+                    if (!centred && it.width > 0) {
+                        // open on what the realm map is looking at (else your castle, else the middle)
+                        val c = view?.let { (a, b) -> Offset((a.x + b.x) / 2f, (a.y + b.y) / 2f) }
+                            ?: me?.let { k -> Offset(k.coordX.toFloat(), k.coordY.toFloat()) }
+                            ?: Offset(REALM_CENTER.toFloat(), REALM_CENTER.toFloat())
+                        pan = OverviewIso.panToCentre(c.x, c.y, OverviewIso.fit(it.width.toFloat(), it.height.toFloat()) * zoom)
+                        centred = true
+                    }
+                }
                     .pointerInput(Unit) {
-                        detectTransformGestures { _, p, z, _ ->
-                            zoom = (zoom * z).coerceIn(1f, 6f)
+                        detectTransformGestures { _, p, _, _ ->
                             val lim = spanX() / 2f
                             pan = Offset((pan.x + p.x).coerceIn(-lim, lim), (pan.y + p.y).coerceIn(-lim / 2f, lim / 2f))
                         }
@@ -430,6 +441,12 @@ object OverviewIso {
     /** Screen position of square (x, y); the realm's centre lands on (cx, cy). */
     fun screenX(x: Float, y: Float, s: Float, cx: Float): Float = cx + (x - y) * HALF_W * s
     fun screenY(x: Float, y: Float, s: Float, cy: Float): Float = cy + ((x + y) * HALF_H - N * HALF_H) * s
+
+    /** Part 217: the pan that puts square (x, y) in the middle of the screen at scale [s]. */
+    fun panToCentre(x: Float, y: Float, s: Float): Offset {
+        val lim = WORLD_W * s / 2f
+        return Offset((-(x - y) * HALF_W * s).coerceIn(-lim, lim), (-((x + y) * HALF_H - N * HALF_H) * s).coerceIn(-lim / 2f, lim / 2f))
+    }
 
     /** The square under a screen point (the inverse of [screenX] / [screenY]). */
     fun grid(px: Float, py: Float, s: Float, cx: Float, cy: Float): Pair<Float, Float> {
