@@ -46,7 +46,7 @@ class GroundDetailTest {
     @Test fun theTextureNoLongerRepeatsInAGrid() {
         val ts = 64
         var seed = 12345
-        val tex = GroundTextures(ts, Array(6) { IntArray(ts * ts) { seed = seed * 1103515245 + 12345; (0xFF shl 24) or ((seed ushr 8) and 0xFFFFFF) } })
+        val tex = GroundTextures(ts, Array(GroundTextures.COUNT) { IntArray(ts * ts) { seed = seed * 1103515245 + 12345; (0xFF shl 24) or ((seed ushr 8) and 0xFFFFFF) } })
         val tiles = RealmTiles(ByteArray(ISO_MAP_CONFIG.GRID_SIZE * ISO_MAP_CONFIG.GRID_SIZE) { ISO_MAP_CONFIG.T_MEADOW.toByte() })
         // a row of ground in the middle of the realm, and the same row one full texture repeat to the right
         val y = ISO_MAP_CONFIG.GRID_SIZE * ISO_MAP_CONFIG.HALF_H
@@ -56,5 +56,13 @@ class GroundDetailTest {
         GroundBaker.bake(tiles, tex, GroundBaker.TEX_WORLD, y, 8f, w, 1, b)
         val same = (0 until w).count { a[it] == b[it] }
         assertTrue("repeat still lines up: $same of $w", same < w / 4)
+    }
+
+    @Test fun everyTerrainHasItsPaintedTexture() {
+        assertEquals(10, GroundTextures.COUNT)
+        for (n in listOf("grass", "meadow", "forest", "savanna", "dirt", "rocky", "sand", "water", "blacksoil", "lava")) {
+            val f = listOf(java.io.File("src/main/assets/mapground/tex_$n.webp"), java.io.File("app/src/main/assets/mapground/tex_$n.webp"))
+            assertTrue("tex_$n.webp", f.any { it.exists() })
+        }
     }
 }
