@@ -222,7 +222,7 @@ class IsoMapTest {
         // only rocks and logs grow there
         val d = RealmDecals.place(g)
         (0 until d.count).filter { BlackSoil.containsSquare(d.gx[it].toInt(), d.gy[it].toInt()) }
-            .forEach { assertTrue(d.sprite[it] == 17 || d.sprite[it] == 19) }
+            .forEach { assertTrue(d.sprite[it] == 17 || d.sprite[it] == 19 || d.sprite[it] == RealmDecals.DEAD || d.sprite[it] == RealmDecals.DEAD + 1) }
     }
 
     @Test fun `the 300-square terrain is read at a third of the 900-square scale`() {

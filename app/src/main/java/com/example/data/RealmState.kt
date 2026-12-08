@@ -288,16 +288,28 @@ object RealmDecals {
     /** Sprite ids: assets/mapdecals/<name>.webp. */
     val SPRITES = listOf("mtn1", "mtn2", "mtn3", "mtn4",
         "tree1", "tree2", "tree3", "tree4", "tree5", "tree6", "tree7", "tree8",
-        "det1", "det2", "det3", "det4", "det5", "det6", "det7", "det8", "det9", "det10", "det11", "det12")
+        "det1", "det2", "det3", "det4", "det5", "det6", "det7", "det8", "det9", "det10", "det11", "det12",
+        // part 214: the painted scenery set
+        "dead1", "dead2", "boulders", "ridge1", "ridge2", "ridge3", "ruin", "farm")
     const val MTN = 0; const val PINE = 4; const val OAK = 6; const val BAOBAB = 8; const val PALM = 10; const val BUSH = 11
     private const val ROCKS_A = 12; private const val ROCKS_B = 13; private const val ROCKS_C = 17; private const val MOSSY = 22
     private const val REEDS = 20; private const val TUFT = 16; private const val LOG = 19
     private val PLANTS = intArrayOf(14, 15, 16, 18, 21, 23)       // bushes, white / purple / red flowers, grass tuft
+    // part 214: painted scenery
+    const val DEAD = 24; const val BOULDERS = 26; const val RIDGE = 27; const val RUIN = 30; const val FARM = 31
+    /** Where each painted picture meets the ground, as a fraction of its height from the top (part 214: measured from the art). */
+    private val ANCHOR = floatArrayOf(
+        0.64f, 0.70f, 0.63f, 0.70f,                               // mountains (the middle of their diamond base)
+        0.96f, 0.96f, 0.95f, 0.95f, 0.96f, 0.95f, 0.90f, 0.90f,   // pines, oaks, the second pine and oak, palm, bush
+        0.78f, 0.78f, 0.78f, 0.78f, 0.78f, 0.78f, 0.78f, 0.78f, 0.78f, 0.78f, 0.78f, 0.78f,
+        0.93f, 0.93f, 0.76f, 0.62f, 0.62f, 0.62f, 0.79f, 0.72f)   // dead trees, boulders, ridges, ruin, farmhouse
     /** Ground anchor (fraction of height from the top where the sprite meets the ground). */
     /** Part 212: share of forest squares with a tree, inside the woods and at their edge. */
     const val FOREST_FILL = 0.82f
     const val FOREST_EDGE_FILL = 0.5f
-    fun anchorY(sprite: Int): Float = when { sprite < 4 -> 0.80f; sprite < 12 -> 0.90f; else -> 0.78f }
+    fun anchorY(sprite: Int): Float = ANCHOR.getOrElse(sprite) { 0.78f }
+    /** Little ground details that don't show at far zoom. */
+    fun isDetail(sprite: Int): Boolean = sprite in 12 until DEAD
 
     private fun hash(x: Int, y: Int, salt: Int): Int {
         var h = x * 374761393 + y * 668265263 + salt * 1274126177
@@ -322,7 +334,7 @@ object RealmDecals {
             for (y in by * 3 until by * 3 + 3) for (x in bx * 3 until bx * 3 + 3) if (t(x, y) == ISO_MAP_CONFIG.T_ROCK) { c++; sx += x + 0.5f; sy += y + 0.5f }
             if (c >= 5) {
                 add(sx / c + (rnd(bx, by, 1) - 0.5f) * 0.6f, sy / c + (rnd(bx, by, 2) - 0.5f) * 0.6f,
-                    MTN + hash(bx, by, 3) % 4, 440f * (0.85f + 0.3f * rnd(bx, by, 4)))
+                    MTN + hash(bx, by, 3) % 4, 500f * (0.85f + 0.3f * rnd(bx, by, 4)))
                 for (y in by * 3 until by * 3 + 3) for (x in bx * 3 until bx * 3 + 3) taken[ISO_MAP_CONFIG.tileIndex(x, y)] = true
             }
         }
@@ -350,15 +362,28 @@ object RealmDecals {
             if (taken[i]) continue
             val r = rnd(x, y, 11)
             if (tt == ISO_MAP_CONFIG.T_ROCK) {
-                if (r < 0.35f) add(x + 0.5f, y + 0.5f, if (r < 0.12f) ROCKS_A else if (r < 0.24f) ROCKS_B else ROCKS_C, 120f)
+                // part 214: rocky ridges and boulder piles among the stones
+                if (r < 0.035f && !crowded(x, y, 2)) add(x + 0.5f, y + 0.5f, RIDGE + hash(x, y, 18) % 3, 300f * (0.85f + 0.3f * rnd(x, y, 19)))
+                else if (r < 0.09f) add(x + 0.5f, y + 0.5f, BOULDERS, 150f)
+                else if (r < 0.35f) add(x + 0.5f, y + 0.5f, if (r < 0.17f) ROCKS_A else if (r < 0.26f) ROCKS_B else ROCKS_C, 120f)
                 continue
             }
             if (tt == ISO_MAP_CONFIG.T_MARSH) {   // the Black Soil: bare, with the odd boulder or dead log
-                if (r < 0.03f && !crowded(x, y, 1)) add(x + 0.5f, y + 0.5f, if (r < 0.018f) ROCKS_C else LOG, 105f)
+                if (r < 0.03f && !crowded(x, y, 1)) add(x + 0.5f, y + 0.5f, when {
+                    r < 0.012f -> DEAD + hash(x, y, 27) % 2   // part 214: dead trees in the Black Soil
+                    r < 0.022f -> ROCKS_C
+                    else -> LOG
+                }, if (r < 0.012f) 175f else 105f)
                 continue
             }
             if (tt >= ISO_MAP_CONFIG.T_BLOCKED_FROM || tt == ISO_MAP_CONFIG.T_DIRT || tt == ISO_MAP_CONFIG.T_FOREST) continue
             if (crowded(x, y, 1)) continue
+            // part 214: now and then a farmstead in the meadows or an old ruined tower on the plains
+            val site = rnd(x, y, 28)
+            if (site < 0.0016f && !crowded(x, y, 3) && t(x + 1, y) == tt && t(x, y + 1) == tt && t(x - 1, y) == tt && t(x, y - 1) == tt) {
+                if (tt == ISO_MAP_CONFIG.T_MEADOW) { add(x + 0.5f, y + 0.5f, FARM, 250f); continue }
+                if (site < 0.0007f) { add(x + 0.5f, y + 0.5f, RUIN, 230f); continue }
+            }
             val byWater = t(x + 1, y) == ISO_MAP_CONFIG.T_WATER || t(x - 1, y) == ISO_MAP_CONFIG.T_WATER ||
                 t(x, y + 1) == ISO_MAP_CONFIG.T_WATER || t(x, y - 1) == ISO_MAP_CONFIG.T_WATER
             val jx = x + 0.25f + rnd(x, y, 12) * 0.5f; val jy = y + 0.25f + rnd(x, y, 13) * 0.5f
@@ -369,7 +394,9 @@ object RealmDecals {
                 r < 0.016f -> add(jx, jy, BAOBAB + hash(x, y, 15) % 2, 190f)
                 r < 0.020f -> add(jx, jy, PINE + hash(x, y, 16) % 2, 180f)
                 r < 0.024f -> add(jx, jy, BUSH, 130f)
-                r < 0.030f -> add(jx, jy, if (r < 0.027f) MOSSY else LOG, 110f)
+                r < 0.027f -> add(jx, jy, MOSSY, 110f)
+                r < 0.029f -> add(jx, jy, BOULDERS, 135f)
+                r < 0.030f -> add(jx, jy, LOG, 110f)
                 r < 0.050f -> add(jx, jy, PLANTS[hash(x, y, 17) % PLANTS.size], 80f)
             }
         }

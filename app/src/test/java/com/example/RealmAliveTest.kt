@@ -53,4 +53,31 @@ class RealmAliveTest {
         }
         val h = LivingWater.hash01(3, 4, 31); assertTrue(h >= 0f && h < 1f)
     }
+
+    @Test fun paintedSceneryShipsAndStandsOnItsBase() {
+        assertEquals(32, RealmDecals.SPRITES.size)
+        for (n in RealmDecals.SPRITES) {
+            val f = listOf(java.io.File("src/main/assets/mapdecals/$n.webp"), java.io.File("app/src/main/assets/mapdecals/$n.webp"))
+            assertTrue("$n.webp", f.any { it.exists() })
+        }
+        for (i in RealmDecals.SPRITES.indices) assertTrue(RealmDecals.anchorY(i) in 0.5f..1f)
+        assertTrue(RealmDecals.isDetail(12)); assertTrue(!RealmDecals.isDetail(RealmDecals.FARM)); assertTrue(!RealmDecals.isDetail(0))
+    }
+
+    @Test fun farmsteadsRuinsAndRidgesAppear() {
+        val n = ISO_MAP_CONFIG.GRID_SIZE
+        val t = ByteArray(n * n) { i ->
+            val x = i % n; val y = i / n
+            (when { y < 300 -> ISO_MAP_CONFIG.T_MEADOW; y < 600 -> ISO_MAP_CONFIG.T_GRASS; else -> ISO_MAP_CONFIG.T_ROCK }).toByte()
+        }
+        val d = RealmDecals.place(RealmTiles(t))
+        val farms = (0 until d.count).count { d.sprite[it] == RealmDecals.FARM }
+        val ruins = (0 until d.count).count { d.sprite[it] == RealmDecals.RUIN }
+        val ridges = (0 until d.count).count { d.sprite[it] in RealmDecals.RIDGE until RealmDecals.RIDGE + 3 }
+        assertTrue("farms $farms", farms in 20..400)
+        assertTrue("ruins $ruins", ruins in 5..300)
+        assertTrue("ridges $ridges", ridges > 20)
+        // farms only in meadows
+        (0 until d.count).filter { d.sprite[it] == RealmDecals.FARM }.forEach { assertTrue(d.gy[it] < 300f) }
+    }
 }
