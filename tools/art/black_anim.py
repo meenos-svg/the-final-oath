@@ -2,7 +2,11 @@
 
   python3 black_anim.py clip.mp4 out.webp [cols=6] [cell=240] [fps=12] [xfade=4] [mode=static] [shape=square]
 
-mode: static = the subject never moves (castle): its outline is the median of all frames, holes filled;
+mode: soft   = like static (a still building stays solid), but everything else (flung bodies, smoke, glow, flapping
+               wings) gets a smooth alpha from brightness, with no per-frame shape decisions: no flicker, no blobs;
+               with no still building (wings), the whole subject is soft;
+      softall = soft with no still building (wings): steeper, so dark painted parts stay solid and holes clear;
+      static = the subject never moves (castle): its outline is the median of all frames, holes filled;
       ring   = static, but enclosed black stays see-through (a portrait frame's hole), every big piece kept;
       moving = the outline is cut frame by frame (flapping wings), every big piece kept.
 shape: square = square cells [cell] wide; fit = the shared crop box keeps its shape, [cell] is the width.
@@ -62,9 +66,23 @@ def soft(mask, r=1.2):
     return np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
 
 
+if mode in ("soft", "softall"):
+    # a still building, if there is one: big and solid in the median frame (wings have none)
+    still = ndimage.binary_fill_holes(big_pieces(ndimage.binary_closing(med > 30, iterations=2), 0.04 * med.size, only_largest=True))
+    still = ndimage.binary_erosion(still, iterations=2) if still.mean() > 0.04 and mode == "soft" else np.zeros_like(still)
+
+
 def cut(im):
     m = im.max(axis=2)
     sat = m - im.min(axis=2)
+    if mode in ("soft", "softall"):
+        # softall (wings, no building): a steeper ramp so dark painted parts are solid and only black goes
+        t = np.clip((m - 10) / 55, 0, 1) if mode == "soft" else np.clip((m - 7) / 26, 0, 1)
+        a_body = t * t * (3 - 2 * t)                          # smoothstep: dark grey stays see-through, art goes solid
+        a = np.maximum(soft(still, 0.6), a_body)
+        # light on black (glow, fire) keeps its colour: un-premultiply where it isn't solid
+        rgb = np.where((a < 0.98)[..., None], im / np.clip(a, 0.05, 1)[..., None], im)
+        return np.dstack([np.clip(rgb, 0, 255), a * 255]).astype(np.uint8)
     if mode == "moving":
         body = big_pieces(ndimage.binary_closing(m > 24, iterations=2), 1500)
         # fill only small enclosed specks (dark armour); real gaps between figures stay see-through
@@ -92,7 +110,17 @@ def cut(im):
     rgb = np.where(glow_wins, im / np.clip(a_glow, 0.02, 1)[..., None], im)
     return np.dstack([np.clip(rgb, 0, 255), a * 255]).astype(np.uint8)
 
-cut_frames = [cut(f) for f in frames]
+def edge_fade(c, frac=0.06):
+    """Fade alpha out near the video's own edges, so smoke or wing tips that ran out of frame end softly, not in a line."""
+    h, w = c.shape[:2]
+    fy = np.clip(np.minimum(np.arange(h), np.arange(h)[::-1]) / (frac * h), 0, 1)
+    fx = np.clip(np.minimum(np.arange(w), np.arange(w)[::-1]) / (frac * w), 0, 1)
+    c = c.copy()
+    c[..., 3] = (c[..., 3] * np.minimum(fy[:, None], fx[None, :])).astype(np.uint8)
+    return c
+
+
+cut_frames = [edge_fade(cut(f)) for f in frames]
 # one crop box for all frames, square, centred on the union
 alpha_any = np.max([c[..., 3] for c in cut_frames], axis=0) > 12
 ys, xs = np.where(alpha_any)
