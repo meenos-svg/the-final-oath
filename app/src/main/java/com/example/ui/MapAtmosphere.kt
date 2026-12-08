@@ -1,10 +1,14 @@
 package com.example.ui
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import kotlin.math.PI
@@ -56,14 +60,59 @@ object MapAtmosphere {
     }
 }
 
+/**
+ * Part 209: the soft shapes the weather stamps, made once (no gradients built while drawing): a dark cloud blob,
+ * an ember halo, and a light shaft. Each is small and stretched to size.
+ */
+private object AtmosphereArt {
+    private fun radial(size: Int, color: Int): ImageBitmap {
+        val b = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val r = size / 2f
+        p.shader = android.graphics.RadialGradient(r, r, r, intArrayOf(color, color and 0x00FFFFFF),
+            null, android.graphics.Shader.TileMode.CLAMP)
+        c.drawCircle(r, r, r, p)
+        return b.asImageBitmap()
+    }
+
+    val cloud: ImageBitmap by lazy { radial(64, 0xFF0A1420.toInt()) }
+    val ember: ImageBitmap by lazy { radial(32, 0xFFFFC060.toInt()) }
+    val shaft: ImageBitmap by lazy {
+        val b = android.graphics.Bitmap.createBitmap(64, 1, android.graphics.Bitmap.Config.ARGB_8888)
+        for (x in 0 until 64) {
+            val k = 1f - kotlin.math.abs(x - 31.5f) / 32f                  // 0 at the edges, 1 in the middle
+            val a = (255 * k * k).toInt().coerceIn(0, 255)
+            b.setPixel(x, 0, (a shl 24) or 0xFFE2A0)
+        }
+        b.asImageBitmap()
+    }
+
+    // full-screen brushes, rebuilt only when the screen size changes
+    private var bw = -1f; private var bh = -1f
+    lateinit var grade: Brush; lateinit var haze: Brush; lateinit var vignetteMid: Brush; lateinit var vignetteHigh: Brush
+    fun brushes(w: Float, h: Float) {
+        if (w == bw && h == bh) return
+        bw = w; bh = h
+        grade = Brush.verticalGradient(listOf(Color(0x22FFB050), Color(0x00000000), Color(0x1A3050A0)))
+        haze = Brush.verticalGradient(listOf(Color(0x30DCE6F2), Color(0x00DCE6F2)), startY = 0f, endY = h * 0.35f)
+        val vr = maxOf(w, h) * 0.75f; val c = Offset(w / 2f, h / 2f)
+        vignetteMid = Brush.radialGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.30f), center = c, radius = vr)
+        vignetteHigh = Brush.radialGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.42f), center = c, radius = vr)
+    }
+}
+
 /** Part 208: draws the weather for the current graphics level. ox/oy are the camera's screen offset. */
 fun DrawScope.drawMapAtmosphere(ox: Float, oy: Float, density: Float, nowMs: Long) {
     if (!Gfx.atmosphere) return
     val w = size.width; val h = size.height
     val t = (nowMs % 3_600_000L) / 1000f
     val tile = MapAtmosphere.TILE_DP * density
+    val art = AtmosphereArt
+    art.brushes(w, h)
 
     // cloud shadows: a repeating field, panned at half the map's speed and drifting with the wind
+    val cloud = art.cloud
     val sx = ox * 0.5f + t * MapAtmosphere.CLOUD_DRIFT_DP_S * density
     val sy = oy * 0.5f + t * MapAtmosphere.CLOUD_DRIFT_DP_S * 0.4f * density
     val baseX = MapAtmosphere.wrap(sx, tile) - tile
@@ -76,11 +125,9 @@ fun DrawScope.drawMapAtmosphere(ox: Float, oy: Float, density: Float, nowMs: Lon
                 val cx = tx + c.fx * tile; val cy = ty + c.fy * tile
                 val rx = c.rx * density; val ry = c.ry * density
                 if (cx + rx < 0 || cx - rx > w || cy + ry < 0 || cy - ry > h) continue
-                val shade = Color(0xFF0A1420).copy(alpha = c.alpha)
-                drawOval(
-                    brush = Brush.radialGradient(listOf(shade, Color.Transparent), center = Offset(cx, cy), radius = rx),
-                    topLeft = Offset(cx - rx, cy - ry), size = Size(rx * 2, ry * 2)
-                )
+                drawImage(cloud, IntOffset.Zero, IntSize(cloud.width, cloud.height),
+                    IntOffset((cx - rx).toInt(), (cy - ry).toInt()), IntSize((rx * 2).toInt(), (ry * 2).toInt()),
+                    alpha = c.alpha, filterQuality = FilterQuality.Low)
             }
             tx += tile
         }
@@ -88,37 +135,36 @@ fun DrawScope.drawMapAtmosphere(ox: Float, oy: Float, density: Float, nowMs: Lon
     }
 
     if (Gfx.ambience) {
-        // warm late-day grade
-        drawRect(Brush.verticalGradient(listOf(Color(0x22FFB050), Color(0x00000000), Color(0x1A3050A0))),
-            blendMode = BlendMode.SrcOver)
+        drawRect(art.grade)                                   // warm late-day grade
+        drawRect(art.haze)                                    // a light haze far up the map: depth
         // slow sun shafts from the top left
+        val shaft = art.shaft
         val sway = sin(t * 0.15f) * 0.5f + 0.5f
         rotate(degrees = -28f + sway * 4f, pivot = Offset(0f, 0f)) {
             for (k in 0 until 3) {
                 val bx = w * (0.15f + 0.3f * k) + sway * 30f * density
                 val bw = (60f + 50f * k) * density
-                val a = 0.05f + 0.03f * sin(t * 0.4f + k * 1.7f)
-                drawRect(
-                    brush = Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFFFE2A0).copy(alpha = a), Color.Transparent),
-                        startX = bx, endX = bx + bw),
-                    topLeft = Offset(bx, -h), size = Size(bw, h * 3f)
-                )
+                val a = 0.10f + 0.06f * sin(t * 0.4f + k * 1.7f)
+                drawImage(shaft, IntOffset.Zero, IntSize(shaft.width, 1), IntOffset(bx.toInt(), (-h).toInt()),
+                    IntSize(bw.toInt(), (h * 3f).toInt()), alpha = a, filterQuality = FilterQuality.Low, blendMode = BlendMode.Screen)
             }
         }
-        // floating embers
+        // floating embers: a glow that lightens what's under it, and a bright core
+        val ember = art.ember
         for (e in MapAtmosphere.embers) {
             val p = MapAtmosphere.emberAt(e, t, w, h, density)
             val flicker = 0.45f + 0.35f * sin(t * 2.3f + e.phase)
             val r = e.r * density
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFC060).copy(alpha = flicker * 0.5f), Color.Transparent),
-                center = p, radius = r * 4f), radius = r * 4f, center = p)
-            drawCircle(Color(0xFFFFE8B0).copy(alpha = flicker), radius = r, center = p)
+            val hr = r * 4f
+            drawImage(ember, IntOffset.Zero, IntSize(ember.width, ember.height),
+                IntOffset((p.x - hr).toInt(), (p.y - hr).toInt()), IntSize((hr * 2).toInt(), (hr * 2).toInt()),
+                alpha = flicker * 0.7f, filterQuality = FilterQuality.Low, blendMode = BlendMode.Screen)
+            drawCircle(EMBER_CORE, radius = r, center = p, alpha = flicker)
         }
     }
 
     // vignette: darker edges pull the eye to the middle
-    val vr = maxOf(w, h) * 0.75f
-    drawRect(Brush.radialGradient(
-        0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = if (Gfx.ambience) 0.42f else 0.30f),
-        center = Offset(w / 2f, h / 2f), radius = vr))
+    drawRect(if (Gfx.ambience) art.vignetteHigh else art.vignetteMid)
 }
+
+private val EMBER_CORE = Color(0xFFFFE8B0)

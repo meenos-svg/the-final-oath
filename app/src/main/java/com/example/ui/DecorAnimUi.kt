@@ -43,7 +43,7 @@ object DecorAnimArt {
     suspend fun load(ctx: Context, name: String): ImageBitmap? {
         cached(name)?.let { return it }
         val img = withContext(Dispatchers.IO) {
-            runCatching { ctx.assets.open("decoranim/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
+            runCatching { ctx.assets.open("decoranim/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it)?.let(Gfx::mip)?.asImageBitmap() } }.getOrNull()
         } ?: return null
         synchronized(cache) { cache[name] = img }
         return img

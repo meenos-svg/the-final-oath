@@ -529,12 +529,12 @@ fun RealmMapScreen(
         value = withContext(Dispatchers.IO) {
             val decalBitmaps = HashMap<Int, android.graphics.Bitmap>()
             com.example.data.RealmDecals.SPRITES.forEachIndexed { i, name ->
-                runCatching { appContext.assets.open("mapdecals/$name.webp").use { BitmapFactory.decodeStream(it) } }.getOrNull()?.let { decalBitmaps[i] = it }
+                runCatching { appContext.assets.open("mapdecals/$name.webp").use { BitmapFactory.decodeStream(it) } }.getOrNull()?.let { decalBitmaps[i] = Gfx.mip(it) }
             }
             val sprites = listOf("castle1", "castle2", "castle3", "stronghold", "bastion", "obsidian", "camp",
                 "lm_mine", "lm_quarry", "lm_lumber", "lm_farm", "lm_shrine", "lm_storehouse", "res_food", "res_timber", "res_stone", "res_gold",
                 "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5", "dragon", "citadel", "turret", *com.example.data.Decor.MAP_SPRITES.toTypedArray()).mapNotNull { name ->
-                runCatching { appContext.assets.open("mapsprites/$name.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()?.let { name to it }
+                runCatching { appContext.assets.open("mapsprites/$name.webp").use { BitmapFactory.decodeStream(it)?.let(Gfx::mip)?.asImageBitmap() } }.getOrNull()?.let { name to it }
             }.toMap()
             MapArt(GroundTextures.load(appContext.assets),
                 Array(com.example.data.RealmDecals.SPRITES.size) { decalBitmaps[it]?.asImageBitmap() }, decalBitmaps, sprites)
