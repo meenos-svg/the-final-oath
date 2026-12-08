@@ -37,7 +37,7 @@ object Admin {
         "CROWNED_HEART" to "★ Crowned Heart set (all 4)",
         "HEART_KEEP" to "Crowned Heart castle", "HEART_WINGS" to "Crowned Heart wings", "HEART_FRAME" to "Crowned Heart frame", "HEART_BUBBLE" to "Crowned Heart bubble",
         "JADE_SKY" to "★ Jade Sky set (all 4)",
-        "JADE_KEEP" to "Jade Sky dragon (castle)", "JADE_WINGS" to "Jade Sky wings", "JADE_FRAME" to "Jade Sky frame", "JADE_BUBBLE" to "Jade Sky bubble",
+        "JADE_KEEP" to "Jade Sky dragon (castle)", "ZOMBIE_KEEP" to "Zombie Golem (castle)", "JADE_WINGS" to "Jade Sky wings", "JADE_FRAME" to "Jade Sky frame", "JADE_BUBBLE" to "Jade Sky bubble",
         "FAIRY_QUEEN" to "★ Glimmerwood set (all 4)",
         "FAIRY_KEEP" to "Glimmerwood castle", "FAIRY_WINGS" to "Glimmerwood wings", "FAIRY_FRAME" to "Glimmerwood frame", "FAIRY_BUBBLE" to "Glimmerwood bubble",
         "WYRMSCALE" to "Wyrmscale frame", "MOONLIT_SILVER" to "Moonlit Silver frame", "PEARL_CROWN" to "Pearl Crown frame",

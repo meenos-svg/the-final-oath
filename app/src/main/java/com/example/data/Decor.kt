@@ -101,6 +101,7 @@ object Decor {
         "HEART_KEEP" -> "skin_heart"
         "FAIRY_KEEP" -> "skin_fairy"
         "JADE_KEEP" -> "skin_jade"
+        "ZOMBIE_KEEP" -> "skin_zombie"
         else -> null
     }
 
@@ -124,6 +125,7 @@ object Decor {
         "HEART_KEEP" -> 0xFFFF4D6D
         "FAIRY_KEEP" -> 0xFF5FE0C0
         "JADE_KEEP" -> 0xFF7FE8C8
+        "ZOMBIE_KEEP" -> 0xFF7CFF4A
         else -> null
     }
 
@@ -147,6 +149,8 @@ object Decor {
         "bubble_fairy" to AnimSpec(cols = 5, frames = 30, fps = 12f, pingPong = false),
         // part 179: Jade Sky dragon, a 3.3 s loop
         "skin_jade" to AnimSpec(cols = 8, frames = 40, fps = 12f, pingPong = false),
+        // part 200: Zombie Golem, a 2.75 s loop (tools/art/black_anim.py)
+        "skin_zombie" to AnimSpec(cols = 6, frames = 33, fps = 12f, pingPong = false),
         "wings_jade" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "frame_jade" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "bubble_jade" to AnimSpec(cols = 5, frames = 30, fps = 12f, pingPong = false)

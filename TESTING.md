@@ -1698,3 +1698,8 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 5. **From talents** lists the total; while this hero leads, those numbers show up in My Stats (e.g. monster damage, gathering).
 6. **Reset (free)** → confirm: all scrolls come back; the next reset costs 200 Gems.
 7. Hero Store and Arena Store each sell Insight Scrolls.
+
+## Zombie Golem castle skin (part 200, SQL 200)
+1. Decorate → Castle: **Zombie Golem** shows (locked, "Admin gift") with its bonuses: +2% Troop attack owned; +4% attack, +3% defense equipped.
+2. Admin panel → give **Zombie Golem (castle)** to yourself (0 days = permanent). Equip it.
+3. Realm map: your castle is the golem fortress with a green glow ring; the golem swings and flings zombies on a ~3 s loop with no jump at the loop point.

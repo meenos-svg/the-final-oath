@@ -92,6 +92,16 @@ class DecorTest {
         assertEquals("Jade Sky", Decor.setName("JADE_KEEP"))
     }
 
+    @Test fun zombieGolemArt() {
+        assertEquals("skin_zombie", Decor.castleSprite("ZOMBIE_KEEP"))
+        val spec = Decor.ANIMS["skin_zombie"]!!
+        assertEquals(33, spec.frames); assertEquals(6, spec.rows)
+        assertTrue(Decor.skinAura("ZOMBIE_KEEP") != null)
+        // the sheet in assets is 6 x 6 cells of 240 px
+        val f = listOf(java.io.File("src/main/assets/decoranim/skin_zombie.webp"), java.io.File("app/src/main/assets/decoranim/skin_zombie.webp")).firstOrNull { it.exists() }
+        assertTrue("skin_zombie.webp is in assets", f != null)
+    }
+
     @Test fun animFrames() {
         val loop = com.example.data.AnimSpec(cols = 8, frames = 64, fps = 12f, pingPong = false)
         assertEquals(0, loop.index(0))

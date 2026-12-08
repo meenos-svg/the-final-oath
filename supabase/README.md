@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `199` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `199` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `200` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `200` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -194,3 +194,4 @@ throwaway project, never on the live game.
 | 197 | **Hero Store**: Hero Badges (`players.hero_badges`) from every Tavern pull (Silver 1, Gold 10, Ember 25; `tavern_summon` patched) and spare shards (past 5★ needs: Rare 2, Epic 5, Legendary 15, Sovereign 40 a shard, `trade_spare_shards()`); `hero_shop()` / `buy_hero_shop(key, qty)`: daily 200 medals (20, 5/day), 20 tomes (15, 5/day), Silver key (8, 5/day); weekly Gold key (100, 3/week), Ember key (250, 1/week, once the Ember banner is open); 3 daily deals per lord: Rare ×10 shards (30), Epic ×5 (60), Legendary ×2 (150). Days UTC, weeks from Monday UTC |
 | 198 | **Arena Store**: `arena_store()` / `arena_store_buy(key, qty, pick)` for Arena Coins; tiers unlock stock (Bronze 0 · Silver 1 · Gold 2 · Diamond 3 · Sovereign 4, top 50). Daily: 300 medals (100, 3), 30 tomes (100, 3), 2 × 60-min speed-ups (150, 2), 2 Rare materials (200, 2, Silver). Weekly: random Legendary shard (500, 5, Silver), 3 family materials of your pick (300, 3, Silver), Epic material (500, 3, Gold), Legendary shard of your pick (800, 5, Gold), Legendary material (1,500, 1, Diamond), Sovereign shard of your pick (2,000, 2, Diamond). Once: Gladiator title (5,000, Gold), Gladiator's Ring frame (8,000, Diamond). `arena_shop_buy` (old app) goes through the same limits |
 | 199 | **Hero talent trees**: `hero_talent_nodes` (15 hand-made trees; 3 branches × 3 talents of 5 / 4 / 3 ranks + a hidden ability; made by `tools/hero_talents_gen.py`). Ranks cost Insight Scrolls (`players.insight_scrolls`, 20 to start; 1 / 2 / 3 a rank, 8 for an ability); the 2nd / 3rd talent / ability need 3 / 6 / 9 ranks in the branch; a hero holds 6 + 4 per star ranks (26 at 5★, a full tree is 39). Effects join the hero's passive in `cf_hero_stats` (works wherever hero bonuses do, while the hero leads or marches) and add power. `hero_talents(hero)`, `learn_hero_talent(hero, node, ranks)`, `reset_hero_talents(hero)` (first free, then 200 Gems, refunds every scroll). Scrolls in the Hero Store (5 for 25 badges, 3/day) and Arena Store (10 for 250 coins, 3/week) |
+| 200 | **Zombie Golem** castle skin (`ZOMBIE_KEEP`): animated (33 frames, `decoranim/skin_zombie.webp`, cut from a black-background clip by `tools/art/black_anim.py`); +2% Troop attack owned, +4% Troop attack and +3% Troop defense equipped; gift-only (Admin panel) |
