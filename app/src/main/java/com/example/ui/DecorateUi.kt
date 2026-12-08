@@ -148,6 +148,28 @@ fun DecorateScreen(
     }
 }
 
+/** Part 202: the landing effect playing over a castle, again every few seconds. */
+@Composable
+private fun LandingPreview(key: String) {
+    val spec = Decor.landing(key)
+    val castle = mapSprite("castle3")
+    val sheet = rememberDecorAnim(spec.anim)
+    val ms = rememberAnimClock()
+    androidx.compose.foundation.Canvas(Modifier.size(300.dp, 220.dp).testTag("landing_preview")) {
+        val cycle = spec.durationMs + 1200L
+        val start = ms - ms % cycle
+        val t = (ms - start).toFloat() / spec.durationMs
+        val dw = size.width * 0.42f; val cx = size.width / 2; val cy = size.height * 0.80f
+        val appear = if (t > 1f) 1f else ((t - spec.impactAt) / 0.08f).coerceIn(0f, 1f)
+        if (t <= 1f) drawLanding(spec, t, cx, cy, dw, sheet, start, ms)
+        castle?.let { c ->
+            val dh = dw * c.height / c.width
+            drawImage(c, dstOffset = androidx.compose.ui.unit.IntOffset((cx - dw / 2).toInt(), (cy - dh * 0.72f).toInt()),
+                dstSize = androidx.compose.ui.unit.IntSize(dw.toInt(), dh.toInt()), alpha = appear)
+        }
+    }
+}
+
 @Composable
 private fun mapSprite(name: String?): androidx.compose.ui.graphics.ImageBitmap? {
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -174,6 +196,7 @@ private fun DecorPreview(item: DecorItem, empire: PlayerEmpire, castleKey: Strin
             }
             return
         }
+        DecorKind.TELEPORT -> { LandingPreview(item.key); return }   // part 202
         else -> {}
     }
     when (item.kind) {
@@ -276,6 +299,7 @@ internal fun decorSwatch(key: String): Brush = when (key) {
     "PLAIN_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFEDE3C8), Color(0xFF5A5040)))
     "BULL_KEEP", "BULL_WINGS", "BULL_FRAME", "BULL_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFFF7A2A), Color(0xFF1A0806)))
     "HEART_KEEP", "HEART_WINGS", "HEART_FRAME", "HEART_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFFE8455E), Color(0xFF2A0A10)))
+    "METEOR_LANDING" -> Brush.radialGradient(listOf(Color(0xFFFFB347), Color(0xFF2A0E04)))
     "ZOMBIE_KEEP", "ZOMBIE_WINGS", "ZOMBIE_FRAME", "ZOMBIE_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFF8CFF5A), Color(0xFF16200E)))
     "JADE_KEEP", "JADE_WINGS", "JADE_FRAME", "JADE_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFF8FE8D0), Color(0xFF0E2A26)))
     "FAIRY_KEEP", "FAIRY_WINGS", "FAIRY_FRAME", "FAIRY_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFF6FD8A8), Color(0xFF0E2416)))

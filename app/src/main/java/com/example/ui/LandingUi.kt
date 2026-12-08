@@ -1,0 +1,35 @@
+package com.example.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.example.data.Decor
+import com.example.data.LandingSpec
+import com.example.data.RealmKingdom
+
+/**
+ * Part 202: which castles on the map are playing their teleport landing. A castle that landed in the last 30 s plays
+ * once, from when this map first saw it (kept here, so a refresh doesn't restart it). Kept out of RealmMapScreen,
+ * which is at the JVM's method-size limit.
+ */
+class Landings {
+    private val seen = HashMap<String, Long>()
+
+    private fun recent(k: RealmKingdom, now: Long): Boolean =
+        k.teleportedAtEpochMs > 0L && now - k.teleportedAtEpochMs in -5_000L..Decor.LANDING_WINDOW_MS
+
+    /** Map-clock time this castle's landing starts, or 0 when it has none to show. */
+    fun start(k: RealmKingdom, now: Long): Long =
+        if (!recent(k, now)) 0L else seen.getOrPut("${k.id}@${k.teleportedAtEpochMs}") { now + 250L }
+
+    fun spec(k: RealmKingdom, now: Long): LandingSpec? = if (recent(k, now)) Decor.landing(k.landingFx) else null
+
+    /** Whether any castle may still be landing (the map then redraws every frame). */
+    fun any(kingdoms: List<RealmKingdom>, now: Long): Boolean = kingdoms.any { recent(it, now) }
+
+    /** Animated landing sheets the map needs right now. */
+    fun sheets(kingdoms: List<RealmKingdom>, now: Long): List<String> =
+        kingdoms.filter { recent(it, now) }.mapNotNull { Decor.landing(it.landingFx).anim }
+}
+
+@Composable
+fun rememberLandings(): Landings = remember { Landings() }

@@ -51,7 +51,10 @@ class EntityVisual(
     /** Wings sprite drawn behind the castle (Decorate, part 142); null = none. */
     val wings: String? = null,
     /** Glow ring under a skinned castle (part 142); null = none. */
-    val aura: Color? = null
+    val aura: Color? = null,
+    /** Part 202: a landing effect playing since [landStartMs] (map clock); null = none. */
+    val landing: com.example.data.LandingSpec? = null,
+    val landStartMs: Long = 0L
 ) {
     fun has(f: Int) = flags and f != 0
     companion object {
@@ -490,7 +493,16 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
     val (src, srcSize) = DecorAnimArt.cell(v.sprite, art, nowMs)   // part 144: animated skins show one frame of their sheet
     val dh = dw * srcSize.height / srcSize.width
     val left = cx - dw / 2; val top = cy - dh * v.anchorY
-    val alpha = when { v.has(EntityVisual.LOCKED) -> 0.6f; v.has(EntityVisual.ARRIVING) -> 0.55f; else -> 1f }
+    var alpha = when { v.has(EntityVisual.LOCKED) -> 0.6f; v.has(EntityVisual.ARRIVING) -> 0.55f; else -> 1f }
+    // part 202: a castle that has just landed: its effect plays, and the castle appears at the impact
+    val land = v.landing
+    val landT = if (land != null) (nowMs - v.landStartMs).toFloat() / land.durationMs else 2f
+    if (land != null && landT in 0f..1f) {
+        val appear = ((landT - land.impactAt) / 0.08f).coerceIn(0f, 1f)
+        alpha *= appear
+        drawLanding(land, landT, cx, cy, dw, land.anim?.let { landSheets[it] }, v.landStartMs, nowMs)
+        if (appear <= 0f) return
+    }
     if (wings != null) {
         if (com.example.data.Decor.ANIMS.containsKey(v.wings ?: "")) drawAnimatedWings(wings, DecorAnimArt.cell(v.wings, wings, nowMs), cx, top, dw, dh, alpha)
         else drawFlappingWings(wings, cx, top, dw, dh, pulse, alpha)   // part 142 / 144
@@ -569,4 +581,47 @@ fun DrawScope.drawLevelTag(p: Path, measurer: TextMeasurer, level: Int, name: St
     drawPath(p, Color(0xFF9FB0C8), style = Stroke(1.5f * d))
     drawText(lv, topLeft = Offset(left + (sw - lv.size.width) / 2, top + (sh * 0.8f - lv.size.height) / 2))
     drawText(nm, topLeft = Offset(left + sw + 3f * d, top + (sh * 0.8f - nm.size.height) / 2))
+}
+
+/** Part 202: one-shot landing sheets loaded for the map (decoranim), by name. */
+var landSheets: Map<String, ImageBitmap> = emptyMap()
+
+/**
+ * Part 202: a teleport landing. An animated effect plays its sheet once, its impact on the castle's foot; the default
+ * Arcane Landing is drawn here: a falling beam of blue light, a flash at the impact, then rings spreading over the ground.
+ */
+fun DrawScope.drawLanding(spec: com.example.data.LandingSpec, t: Float, cx: Float, cy: Float, dw: Float, sheet: ImageBitmap?,
+                          startMs: Long, nowMs: Long) {
+    if (spec.anim != null) {
+        if (sheet == null) return
+        val anim = com.example.data.Decor.ANIMS[spec.anim] ?: return
+        val i = ((nowMs - startMs).coerceAtLeast(0L) * anim.fps / 1000f).toInt().coerceAtMost(anim.frames - 1)
+        val cw = sheet.width / anim.cols; val ch = sheet.height / anim.rows
+        val w = dw * spec.scale; val h = w * ch / cw
+        drawImage(sheet, IntOffset((i % anim.cols) * cw, (i / anim.cols) * ch), IntSize(cw, ch),
+            IntOffset((cx - w / 2).toInt(), (cy - h * spec.impactY).toInt()), IntSize(w.toInt(), h.toInt()), filterQuality = FilterQuality.Low)
+        return
+    }
+    val r = dw * 0.5f
+    val hit = spec.impactAt
+    if (t < hit) {   // the beam falls
+        val k = t / hit
+        val beamTop = cy - dw * 2.2f
+        val beamEnd = beamTop + (cy - beamTop) * k
+        drawLine(Color(0x664FC3FF), Offset(cx, beamTop), Offset(cx, beamEnd), strokeWidth = dw * 0.22f)
+        drawLine(Color(0xEEDDF4FF), Offset(cx, beamTop), Offset(cx, beamEnd), strokeWidth = dw * 0.07f)
+        drawCircle(Color(0xCCBFE8FF), radius = dw * 0.09f, center = Offset(cx, beamEnd))
+    } else {
+        val k = (t - hit) / (1f - hit)        // 0 at the impact .. 1 at the end
+        val fade = 1f - k
+        drawCircle(Color.White.copy(alpha = (0.85f * (1f - k * 3f)).coerceIn(0f, 1f)), radius = r * (0.5f + 1.2f * k), center = Offset(cx, cy - r * 0.3f))
+        for (j in 0..2) {
+            val kk = (k * 1.3f - j * 0.18f).coerceIn(0f, 1f)
+            if (kk <= 0f) continue
+            val rr = r * (0.4f + 2.2f * kk)
+            drawOval(Color(0xFF6FD0FF).copy(alpha = 0.9f * (1f - kk) * fade.coerceAtLeast(0.2f)),
+                Offset(cx - rr, cy - rr * 0.5f), Size(rr * 2, rr), style = Stroke(dw * 0.035f * (1f - kk * 0.6f)))
+        }
+        drawLine(Color(0x884FC3FF).copy(alpha = 0.5f * fade), Offset(cx, cy - dw * 1.6f * fade), Offset(cx, cy), strokeWidth = dw * 0.12f * fade)
+    }
 }

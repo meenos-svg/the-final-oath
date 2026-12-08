@@ -863,5 +863,5 @@ class EmpireRepository(
 val PUBLIC_PLAYER_COLUMNS = listOf(
     "id", "username", "home_realm_id", "pos_x", "pos_y", "keep_level", "power", "honor", "shield_until",
     "alliance_id", "alliance_role", "alliance_rank", "alliance_joined_at", "active_visit_realm_id", "visit_expires_at",
-    "created_at", "is_bot", "avatar", "avatar_url", "motto", "last_seen_at", "campaign_stage", "decor_equipped", "war_from_realm"
+    "created_at", "is_bot", "avatar", "avatar_url", "motto", "last_seen_at", "campaign_stage", "decor_equipped", "war_from_realm", "teleported_at"
 )

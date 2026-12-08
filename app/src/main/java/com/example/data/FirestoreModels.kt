@@ -288,6 +288,9 @@ data class RealmKingdom(
     val wings: String = "",
     /** part 173: the invader's home realm id ("" = not an invader) */
     val warFromRealm: String = "",
+    /** part 202: when the castle last landed (0 = never) and its landing effect ("" = the default) */
+    val teleportedAtEpochMs: Long = 0L,
+    val landingFx: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 ) {

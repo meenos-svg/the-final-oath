@@ -366,11 +366,12 @@ fun RealmMapScreen(
     // move, redraw every frame and add the time since the last tick (same server-synced clock, just finer).
     // part 144: wings flap, so a realm with winged castles also redraws every frame
     // part 144: animated castle skins (Bullishness) too
+    val landings = rememberLandings()   // part 202: castles that just landed play their landing effect
     val moving = activeMarches.isNotEmpty() || scoutRuns.isNotEmpty() || kingdoms.any { it.wings.isNotBlank() } ||
-        kingdoms.any { com.example.data.Decor.ANIMS.containsKey(com.example.data.Decor.castleSprite(it.castleSkin) ?: "") }
+        kingdoms.any { com.example.data.Decor.ANIMS.containsKey(com.example.data.Decor.castleSprite(it.castleSkin) ?: "") } || landings.any(kingdoms, nowEpochMs)
     // part 144: animated sheets are big, so they load only when a castle on this realm shows one
-    val animNames = kingdoms.flatMap { listOfNotNull(com.example.data.Decor.castleSprite(it.castleSkin), com.example.data.Decor.wingsSprite(it.wings)) }
-        .filter { com.example.data.Decor.ANIMS.containsKey(it) }.toSet()
+    val animNames = (kingdoms.flatMap { listOfNotNull(com.example.data.Decor.castleSprite(it.castleSkin), com.example.data.Decor.wingsSprite(it.wings)) } +
+        landings.sheets(kingdoms, nowEpochMs)).filter { com.example.data.Decor.ANIMS.containsKey(it) }.toSet()
     val animCtx = LocalContext.current.applicationContext
     val animArt by produceState<Map<String, ImageBitmap>>(initialValue = emptyMap(), animNames) {
         value = animNames.mapNotNull { n -> DecorAnimArt.load(animCtx, n)?.let { n to it } }.toMap()
@@ -606,7 +607,8 @@ fun RealmMapScreen(
                 sprite = com.example.data.Decor.castleSprite(k.castleSkin) ?: "castle$tier",
                 spriteW = if (com.example.data.Decor.castleSprite(k.castleSkin) != null) 380f else 300f * (1f + 0.12f * (tier - 1)),
                 anchorY = 0.72f, wings = com.example.data.Decor.wingsSprite(k.wings),
-                aura = if (invader) Color(0xFFB0102A) else com.example.data.Decor.skinAura(k.castleSkin)?.let { Color(it) })
+                aura = if (invader) Color(0xFFB0102A) else com.example.data.Decor.skinAura(k.castleSkin)?.let { Color(it) },
+                landing = landings.spec(k, nowEpochMs), landStartMs = landings.start(k, nowEpochMs))
         }
         is MapTarget.StrongholdSite -> {
             val sh = t.stronghold; val ours = sh.allianceId == empire.allianceId && empire.allianceId.isNotBlank()
@@ -883,6 +885,7 @@ fun RealmMapScreen(
         }
         val pickedIndex = if (demo != null) debugPicked else (ringTarget ?: selectedTarget)?.let { t -> sceneData.targets.indexOf(t) } ?: -1
         val frame = grid?.let {
+            landSheets = animArt   // part 202
             RealmFrame(it, ground, chunkCache, decals, mapArt?.decals ?: emptyArray(), (mapArt?.sprites ?: emptyMap()) + animArt, sceneData.scene, sceneData.visuals, territoryData?.first, territoryData?.second ?: emptyArray(),
                 marchVisuals, pickedIndex, ghost, turfMarks)
         }
