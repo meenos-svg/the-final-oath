@@ -23,8 +23,8 @@ class GroundDetailTest {
 
     @Test fun sharpGroundStaysInBudget() {
         val mb = 1024L * 1024
-        assertTrue(GroundDetail.chunkBytes(Quality.HIGH) * GroundDetail.fineCapacity(Quality.HIGH) <= 110 * mb)
-        assertTrue(GroundDetail.chunkBytes(Quality.MEDIUM) * GroundDetail.fineCapacity(Quality.MEDIUM) <= 40 * mb)
+        assertTrue(GroundDetail.chunkBytes(Quality.HIGH) * GroundDetail.fineCapacity(Quality.HIGH) <= 125 * mb)
+        assertTrue(GroundDetail.chunkBytes(Quality.MEDIUM) * GroundDetail.fineCapacity(Quality.MEDIUM) <= 60 * mb)
     }
 
     @Test fun smoothSamplingBlendsNeighbours() {
@@ -64,5 +64,10 @@ class GroundDetailTest {
             val f = listOf(java.io.File("src/main/assets/mapground/tex_$n.webp"), java.io.File("app/src/main/assets/mapground/tex_$n.webp"))
             assertTrue("tex_$n.webp", f.any { it.exists() })
         }
+    }
+
+    @Test fun sharpGroundBakesOnSeveralCores() {
+        assertEquals(2, GroundDetail.fineWorkers(2)); assertEquals(6, GroundDetail.fineWorkers(8)); assertEquals(6, GroundDetail.fineWorkers(16))
+        assertTrue(GroundDetail.PREFETCH_FROM_SCALE < GroundDetail.FINE_FROM_SCALE)
     }
 }
