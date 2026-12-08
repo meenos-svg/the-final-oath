@@ -330,7 +330,7 @@ object RealmDecals {
         // closes; thinner and smaller at the edges, bushes underneath, one species per stretch of woods with a few strays
         for (y in 0 until n) for (x in 0 until n) {
             if (t(x, y) != ISO_MAP_CONFIG.T_FOREST) continue
-            if (crowded(x, y, 1)) continue
+            if (crowded(x, y, 2)) continue   // a tree's jitter and canopy reach a square further than its spot
             val edge = t(x + 1, y) != ISO_MAP_CONFIG.T_FOREST || t(x - 1, y) != ISO_MAP_CONFIG.T_FOREST ||
                 t(x, y + 1) != ISO_MAP_CONFIG.T_FOREST || t(x, y - 1) != ISO_MAP_CONFIG.T_FOREST
             val r = rnd(x, y, 21)
