@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Part 221: the citadel's live-effect maps, worked out from the painted city itself.
+
+Run after replacing painted/city.jpg:
+    python3 tools/art/city_fx.py app/src/main/assets/citadel/painted
+
+Writes, next to city.jpg:
+  fx_lava.webp   512x512 white with alpha = where lava is (soft)    -> flowing lava glow
+  fx_water.webp  512x512 white with alpha = where water is (soft)   -> river shimmer
+  fx.json        {"fires": [[x, y, size], ...], "smoke": [[x, y], ...]} in city.jpg pixels
+                 fires = torches and braziers (small bright flames), smoke = the tops of the volcanoes' lava
+"""
+import json, sys
+import numpy as np
+from PIL import Image, ImageFilter
+from scipy import ndimage
+
+def main(folder):
+    src = Image.open(f"{folder}/city.jpg").convert("RGB")
+    W, H = src.size
+    a = np.asarray(src).astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    lava = (r > 190) & (g > 50) & (g < 215) & (b < 110) & (r - b > 120)
+    water = (b - r > 18) & (b > 70) & (b - g > -5)
+    # drop specks from the water mask (blue-grey rocks), keep the river and ponds
+    lab, n = ndimage.label(water)
+    if n:
+        sizes = ndimage.sum(water, lab, range(1, n + 1))
+        keep = np.zeros(n + 1, bool); keep[1:] = sizes > 400
+        water = keep[lab]
+    for name, m, blur in (("lava", lava, 1.2), ("water", water, 1.5)):
+        mask = Image.fromarray((m * 255).astype(np.uint8)).resize((512, 512), Image.BILINEAR).filter(ImageFilter.GaussianBlur(blur))
+        out = Image.merge("RGBA", (Image.new("L", (512, 512), 255),) * 3 + (mask,))
+        out.save(f"{folder}/fx_{name}.webp", "WEBP", quality=85, method=6)
+    # fires: small bright flame blobs (torches, braziers); smoke: where lava starts high up (craters)
+    lab, n = ndimage.label(lava)
+    fires, smoke = [], []
+    if n:
+        idx = range(1, n + 1)
+        sizes = ndimage.sum(lava, lab, idx)
+        cents = ndimage.center_of_mass(lava, lab, idx)
+        boxes = ndimage.find_objects(lab)
+        for s, c, bx in zip(sizes, cents, boxes):
+            if 60 < s < 2500:
+                fires.append([int(c[1]), int(c[0]), int(s)])
+            top = bx[0].start
+            if 4 < top < H * 0.075 and s > 60:
+                x = int((bx[1].start + bx[1].stop) / 2)
+                if all(abs(x - p[0]) > 60 or abs(top - p[1]) > 60 for p in smoke):
+                    smoke.append([x, int(top)])
+    with open(f"{folder}/fx.json", "w") as f:
+        json.dump({"size": [W, H], "fires": fires, "smoke": smoke}, f)
+    print(f"lava {lava.mean():.3%}  water {water.mean():.3%}  fires {len(fires)}  smoke {len(smoke)}")
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "app/src/main/assets/citadel/painted")
