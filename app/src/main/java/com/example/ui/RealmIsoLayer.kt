@@ -349,6 +349,8 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
     if (tier == LodTier.STRATEGIC) {
         for (i in scene.drawOrder) {
             val v = vis[i]; val glyph = v.pin ?: continue
+            // part 218: zoomed out, only your castle and your alliance's are marked; others show up only up close
+            if (!StrategicPins.shows(glyph, v.flags)) continue
             val n = scene.size[i]
             val sx = footCx(scene.gx[i], scene.gy[i], n) * s + ox; val sy = footCy(scene.gx[i], scene.gy[i], n) * s + oy
             if (sx < -60f || sy < -60f || sx > w + 60f || sy > h + 90f) continue
@@ -657,4 +659,10 @@ fun DrawScope.drawMarchArmy(sheet: ImageBitmap, name: String?, wx: Float, wy: Fl
             drawImage(sheet, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = Gfx.sprite)
         }
     } else drawImage(sheet, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = Gfx.sprite)
+}
+
+/** Part 218: what the zoomed-out realm marks. Castles: only yours and your alliance's. Everything else as before. */
+object StrategicPins {
+    fun shows(glyph: PinGlyph, flags: Int): Boolean =
+        glyph != PinGlyph.CITY || (flags and (EntityVisual.MINE or EntityVisual.ALLY)) != 0
 }

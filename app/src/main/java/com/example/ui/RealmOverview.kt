@@ -120,7 +120,7 @@ fun RealmOverview(
     // part 212: the real realm, exactly as the zoomed-out map paints it (ground, woods and mountains), not a separate picture
     val image = GroundBaker.lastFar
     var showTerritory by remember { mutableStateOf(true) }
-    var showZones by remember { mutableStateOf(false) }
+    // part 218: no resource-zone rings: tiles and monsters are spread by district now (part 186)
     var showAlliance by remember { mutableStateOf(true) }
     // part 217: locked at the 6x view (the same area the realm map shows fully zoomed out); drag to move
     val zoom = com.example.data.IsoCamera.WORLD_MAP_ZOOM
@@ -251,18 +251,6 @@ fun RealmOverview(
                     }
                 }
 
-                if (showZones) {
-                    val c = toScreen(REALM_CENTER.toFloat(), REALM_CENTER.toFloat())
-                    listOf(300f to 0.10f, 165f to 0.16f, 60f to 0.24f).forEach { (r, a) ->
-                        isoCircle(c, r, Color(0xFF7CE36A).copy(alpha = a))
-                        isoCircle(c, r, Color(0xFFB8F5A8).copy(alpha = 0.7f), 1.5f * density)
-                    }
-                    listOf(Triple(354f, "Zone 1 · Tiles Lv 1-3", 0f), Triple(234f, "Zone 2 · Tiles Lv 2-5", 0f),
-                        Triple(114f, "Zone 3 · Tiles Lv 4-6", 0f), Triple(30f, "Zone 4 · Tiles Lv 5-7", 0f)).forEach { (r, t, _) ->
-                        label(measurer, t, toScreen(REALM_CENTER + r * 0.72f, REALM_CENTER - r * 0.72f), Color(0xFFE9FFD9), 11)
-                    }
-                }
-
                 if (showTerritory) {
                     val half = Territory.SIDE_SQUARES / 2f
                     banners.forEach { b ->
@@ -371,7 +359,6 @@ fun RealmOverview(
                 .background(Color(0xDD1A1612), RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OverviewToggle("Alliance Territory", showTerritory, "overview_territory") { showTerritory = it }
-                OverviewToggle("Show Resource Zones", showZones, "overview_zones") { showZones = it }
                 OverviewToggle("Alliance Mark", showAlliance, "overview_alliance") { showAlliance = it }
             }
             // legend
