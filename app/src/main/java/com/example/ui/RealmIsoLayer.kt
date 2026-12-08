@@ -508,6 +508,7 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
         drawLanding(land, landT, cx, cy, dw, land.anim?.let { landSheets[it] }, v.landStartMs, nowMs)
         if (appear <= 0f) return
     }
+    drawCastShadow(art, src, srcSize, left.toInt(), top.toInt(), dw.toInt(), dh.toInt(), cx, cy, alpha)   // part 210
     if (wings != null) {
         if (com.example.data.Decor.ANIMS.containsKey(v.wings ?: "")) drawAnimatedWings(wings, DecorAnimArt.cell(v.wings, wings, nowMs), cx, top, dw, dh, alpha)
         else drawFlappingWings(wings, cx, top, dw, dh, pulse, alpha)   // part 142 / 144
@@ -641,6 +642,7 @@ fun DrawScope.drawMarchArmy(sheet: ImageBitmap, name: String?, wx: Float, wy: Fl
     drawIsoRing(wx, wy + 4f, 44f, Color(0x66000000))
     drawIsoRing(wx, wy + 4f, 46f, color.copy(alpha = 0.85f), 4f)
     val left = (wx - w / 2).toInt(); val top = (wy - h * 0.88f).toInt()
+    drawCastShadow(sheet, src, sz, left, top, w.toInt(), h.toInt(), wx, wy)   // part 210
     if (dirX < 0f) {
         withTransform({ scale(-1f, 1f, pivot = Offset(wx, wy)) }) {
             drawImage(sheet, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = Gfx.sprite)

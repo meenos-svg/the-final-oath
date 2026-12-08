@@ -72,4 +72,14 @@ class GraphicsQualityTest {
         Gfx.set(Quality.HIGH, null); assertTrue(Gfx.mipmaps)
         assertEquals(0, Gfx.mipCount())   // nothing loaded in tests; switching levels with no art is safe
     }
+
+    @Test fun castShadowsFallDownRight() {
+        val s = com.example.ui.CastShadow
+        assertEquals(0f, s.alpha(Quality.LOW), 0f)
+        assertTrue(s.alpha(Quality.HIGH) > s.alpha(Quality.MEDIUM))
+        val (x, y) = s.project(0f, -100f)          // the top of a tower 100 up
+        assertTrue(x > 0f && y > 0f)               // lands right of and below the feet
+        assertTrue(y < 100f)                       // flattened
+        assertEquals(0f to 0f, s.project(0f, 0f))  // the feet stay put
+    }
 }
