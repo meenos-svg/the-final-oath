@@ -49,8 +49,10 @@ class GraphicsQualityTest {
 
     @Test fun highKeepsTheMapAnimating() {
         val landings = com.example.ui.Landings()
-        Gfx.set(Quality.MEDIUM, null)
+        Gfx.set(Quality.LOW, null)
         assertFalse(com.example.ui.mapNeedsFrames(false, emptyList(), landings, 0L))
+        Gfx.set(Quality.MEDIUM, null)   // part 212: living water keeps Medium moving too
+        assertTrue(com.example.ui.mapNeedsFrames(false, emptyList(), landings, 0L))
         Gfx.set(Quality.HIGH, null)
         assertTrue(com.example.ui.mapNeedsFrames(false, emptyList(), landings, 0L))
     }
