@@ -26,4 +26,15 @@ class LandingTest {
         assertTrue(k.teleportedAtEpochMs > 0)
         assertEquals(0L, PlayerRow(id = "b", username = "Other").toKingdom().teleportedAtEpochMs)
     }
+
+    @Test fun landingPlaysOnceFromFirstSight() {
+        val l = com.example.ui.Landings()
+        val k = com.example.data.RealmKingdom(id = "a", teleportedAtEpochMs = 1_000_000L)
+        assertEquals(0L, l.start(k, 1_000_000L + 60_000L))                 // landed a minute ago: nothing
+        val s = l.start(k, 1_002_000L)
+        assertEquals(1_002_250L, s)
+        assertEquals(s, l.start(k, 1_010_000L))                              // the same landing keeps its start
+        assertTrue(l.any(listOf(k), 1_002_000L))
+        assertEquals(emptyList<String>(), l.sheets(listOf(k), 1_002_000L))  // Arcane Landing is drawn in code
+    }
 }
