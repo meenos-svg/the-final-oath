@@ -35,6 +35,15 @@ class Landings {
         kingdoms.filter { recent(it, now) }.mapNotNull { Decor.landing(it.landingFx).anim }
 }
 
+/**
+ * Whether the realm map redraws every frame: armies or scouts on the move, a castle landing, or (unless graphics are on
+ * Low, part 206) wings and animated castle skins on screen. Kept out of RealmMapScreen (method-size limit).
+ */
+fun mapNeedsFrames(marching: Boolean, kingdoms: List<RealmKingdom>, landings: Landings, now: Long): Boolean =
+    marching || landings.any(kingdoms, now) || (Gfx.animate && kingdoms.any {
+        it.wings.isNotBlank() || Decor.ANIMS.containsKey(Decor.castleSprite(it.castleSkin) ?: "")
+    })
+
 /** Part 204: the walking-army sheets the marches on the map need. */
 fun marchSheets(marches: List<com.example.data.WorldMarch>): List<String> = marches.map { Decor.marchSprite(it.skin) }.distinct()
 

@@ -367,8 +367,7 @@ fun RealmMapScreen(
     // part 144: wings flap, so a realm with winged castles also redraws every frame
     // part 144: animated castle skins (Bullishness) too
     val landings = rememberLandings()   // part 202: castles that just landed play their landing effect
-    val moving = activeMarches.isNotEmpty() || scoutRuns.isNotEmpty() || (Gfx.animate && (kingdoms.any { it.wings.isNotBlank() } ||
-        kingdoms.any { com.example.data.Decor.ANIMS.containsKey(com.example.data.Decor.castleSprite(it.castleSkin) ?: "") })) || landings.any(kingdoms, nowEpochMs)
+    val moving = mapNeedsFrames(activeMarches.isNotEmpty() || scoutRuns.isNotEmpty(), kingdoms, landings, nowEpochMs)
     // part 144: animated sheets are big, so they load only when a castle on this realm shows one
     val animNames = (kingdoms.flatMap { listOfNotNull(com.example.data.Decor.castleSprite(it.castleSkin), com.example.data.Decor.wingsSprite(it.wings)) } +
         landings.sheets(kingdoms, nowEpochMs) + marchSheets(activeMarches)).filter { com.example.data.Decor.ANIMS.containsKey(it) }.toSet()
