@@ -30,12 +30,12 @@ object CastShadow {
      */
     fun project(dx: Float, dy: Float): Pair<Float, Float> = (dx - LEAN * dy) to (-FLATTEN * dy)
 
-    internal val tint = ColorFilter.tint(Color(0xFF05080C), BlendMode.SrcIn)
-    internal val matrix = Matrix().apply {
+    internal val tint by lazy { ColorFilter.tint(Color(0xFF05080C), BlendMode.SrcIn) }
+    internal val matrix by lazy { Matrix().apply {
         // x' = x - LEAN*y, y' = -FLATTEN*y (Compose's matrix: index 4 is the y→x term, 5 the y scale)
         values[Matrix.SkewX] = -LEAN
         values[Matrix.ScaleY] = -FLATTEN
-    }
+    } }
 }
 
 /** Part 210: the cast shadow of one frame of art whose feet stand at ([footX], [footY]). */
