@@ -212,6 +212,9 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
             if (tier == LodTier.TACTICAL) drawIsoTerrainRelief(painter, grid, x0, x1, y0, y1)
         }
 
+        // 1b. living water (part 212): glints and surf on the water squares in view
+        if (tier != LodTier.STRATEGIC) drawLivingWater(grid, x0, x1, y0, y1, -ox / s, -oy / s, (w - ox) / s, (h - oy) / s, nowMs, tier == LodTier.TACTICAL)
+
         // 2. territory: fills + perimeter-only borders
         frame.territory?.let {
             val a = if (tier == LodTier.STRATEGIC) ISO_MAP_CONFIG.TERRITORY_FILL_ALPHA_STRATEGIC else ISO_MAP_CONFIG.TERRITORY_FILL_ALPHA

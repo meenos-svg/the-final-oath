@@ -64,7 +64,7 @@ object MapAtmosphere {
  * Part 209: the soft shapes the weather stamps, made once (no gradients built while drawing): a dark cloud blob,
  * an ember halo, and a light shaft. Each is small and stretched to size.
  */
-private object AtmosphereArt {
+internal object AtmosphereArt {
     private fun radial(size: Int, color: Int): ImageBitmap {
         val b = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
         val c = android.graphics.Canvas(b)
@@ -77,6 +77,8 @@ private object AtmosphereArt {
     }
 
     val cloud: ImageBitmap by lazy { radial(64, 0xFF0A1420.toInt()) }
+    val glint: ImageBitmap by lazy { radial(32, 0xFFE8FBFF.toInt()) }
+    val foam: ImageBitmap by lazy { radial(48, 0xFFF4FBFF.toInt()) }
     val ember: ImageBitmap by lazy { radial(32, 0xFFFFC060.toInt()) }
     val shaft: ImageBitmap by lazy {
         val b = android.graphics.Bitmap.createBitmap(64, 1, android.graphics.Bitmap.Config.ARGB_8888)
@@ -168,3 +170,64 @@ fun DrawScope.drawMapAtmosphere(ox: Float, oy: Float, density: Float, nowMs: Lon
 }
 
 private val EMBER_CORE = Color(0xFFFFE8B0)
+
+/**
+ * Part 212: living water. Sun glints flash and fade across lakes, rivers and the sea, and surf breathes along every
+ * shore. Drawn in world space over the baked ground, only for water squares on screen; Medium and High, close and
+ * mid zoom. The timing is per square (hashed), so it never moves in lockstep.
+ */
+object LivingWater {
+    /** Share of water squares that carry a glint, close up and at mid zoom. */
+    const val GLINT_CLOSE = 0.55f
+    const val GLINT_MID = 0.2f
+    /** Seconds one glint takes to come round again (plus up to [GLINT_SPREAD_S]). */
+    const val GLINT_PERIOD_S = 3.2f
+    const val GLINT_SPREAD_S = 2.4f
+
+    fun hash01(x: Int, y: Int, salt: Int): Float = MapAtmosphere.hash(x * 7919 + y, salt)
+
+    /** How bright a glint is at time [t] (0 most of the time, a short flash once a cycle). */
+    fun flash(t: Float, period: Float, phase: Float): Float {
+        val k = sin(((t / period) + phase) * 2f * PI.toFloat())
+        if (k <= 0f) return 0f
+        val k2 = k * k; return k2 * k2 * k2           // k^6: quick, sharp
+    }
+
+    /** How strong the surf is at time [t]: always some, breathing slowly. */
+    fun surf(t: Float, phase: Float): Float = 0.2f + 0.14f * sin(t * 1.15f + phase * 6.283f)
+}
+
+/** Part 212: draws [LivingWater] for the squares in the grid window, skipping those off the view rectangle (world). */
+fun DrawScope.drawLivingWater(tiles: com.example.data.RealmTiles, x0: Int, x1: Int, y0: Int, y1: Int,
+                              vl: Float, vt: Float, vr: Float, vb: Float, nowMs: Long, close: Boolean) {
+    if (!Gfx.atmosphere) return
+    val water = com.example.data.ISO_MAP_CONFIG.T_WATER
+    val hw = com.example.data.ISO_MAP_CONFIG.HALF_W; val hh = com.example.data.ISO_MAP_CONFIG.HALF_H
+    val t = (nowMs % 3_600_000L) / 1000f
+    val glint = AtmosphereArt.glint; val foam = AtmosphereArt.foam
+    val gSize = IntSize(glint.width, glint.height); val fSize = IntSize(foam.width, foam.height)
+    val chance = if (close) LivingWater.GLINT_CLOSE else LivingWater.GLINT_MID
+    for (gy in y0.coerceAtLeast(0)..y1) for (gx in x0.coerceAtLeast(0)..x1) {
+        if (tiles.terrainAt(gx, gy) != water) continue
+        val cx = (gx - gy) * hw; val cy = (gx + gy + 1) * hh      // the square's centre
+        if (cx < vl - hw * 2 || cx > vr + hw * 2 || cy < vt - hh * 2 || cy > vb + hh * 2) continue
+        // surf where the square meets land: a soft white swell toward each land side
+        for (d in 0 until 4) {
+            val dx = if (d == 0) 1 else if (d == 1) -1 else 0; val dy = if (d == 2) 1 else if (d == 3) -1 else 0
+            if (tiles.terrainAt(gx + dx, gy + dy) == water) continue
+            val a = LivingWater.surf(t, LivingWater.hash01(gx, gy, 40 + d))
+            val fx = cx + (dx - dy) * hw * 0.5f; val fy = cy + (dx + dy) * hh * 0.5f
+            drawImage(foam, IntOffset.Zero, fSize, IntOffset((fx - 62f).toInt(), (fy - 26f).toInt()), IntSize(124, 52),
+                alpha = a, filterQuality = FilterQuality.Low, blendMode = BlendMode.Screen)
+        }
+        // a sun glint now and then
+        if (LivingWater.hash01(gx, gy, 31) >= chance) continue
+        val period = LivingWater.GLINT_PERIOD_S + LivingWater.GLINT_SPREAD_S * LivingWater.hash01(gx, gy, 32)
+        val f = LivingWater.flash(t, period, LivingWater.hash01(gx, gy, 33))
+        if (f < 0.02f) continue
+        val jx = cx + (LivingWater.hash01(gx, gy, 34) - 0.5f) * hw; val jy = cy + (LivingWater.hash01(gx, gy, 35) - 0.5f) * hh
+        val len = 34f + 30f * LivingWater.hash01(gx, gy, 36)
+        drawImage(glint, IntOffset.Zero, gSize, IntOffset((jx - len).toInt(), (jy - 6f).toInt()), IntSize((len * 2).toInt(), 12),
+            alpha = f * 0.9f, filterQuality = FilterQuality.Low, blendMode = BlendMode.Screen)
+    }
+}

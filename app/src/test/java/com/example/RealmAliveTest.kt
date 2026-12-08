@@ -1,0 +1,56 @@
+package com.example
+
+import com.example.data.ISO_MAP_CONFIG
+import com.example.data.RealmDecals
+import com.example.data.RealmTiles
+import com.example.ui.LivingWater
+import com.example.ui.OverviewIso
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RealmAliveTest {
+    @Test fun worldMapRoundTrips() {
+        val s = OverviewIso.fit(1080f, 2200f)
+        for ((x, y) in listOf(0f to 0f, 450f to 450f, 900f to 0f, 123f to 777f)) {
+            val px = OverviewIso.screenX(x, y, s, 540f); val py = OverviewIso.screenY(x, y, s, 1100f)
+            val (gx, gy) = OverviewIso.grid(px, py, s, 540f, 1100f)
+            assertEquals(x, gx, 0.01f); assertEquals(y, gy, 0.01f)
+        }
+        // the centre of the realm sits in the middle of the screen; the diamond fits the width
+        assertEquals(540f, OverviewIso.screenX(450f, 450f, s, 540f), 0.01f)
+        assertEquals(1100f, OverviewIso.screenY(450f, 450f, s, 1100f), 0.01f)
+        assertTrue(OverviewIso.WORLD_W * s <= 1080f)
+    }
+
+    @Test fun viewBoxMatchesTheScreenShape() {
+        // a screen 1000 x 2000 world units: half 500 x 1000; its extent in squares on each axis
+        val r = (500f / 64f + 1000f / 32f) / 2f
+        val (hw, hh) = OverviewIso.viewHalfSize(r, r, 2f)
+        assertEquals(500f, hw, 0.5f); assertEquals(1000f, hh, 0.5f)
+    }
+
+    @Test fun forestsAreRealWoods() {
+        val n = ISO_MAP_CONFIG.GRID_SIZE
+        val t = ByteArray(n * n) { ISO_MAP_CONFIG.T_MEADOW.toByte() }
+        for (y in 100 until 160) for (x in 100 until 160) t[y * n + x] = ISO_MAP_CONFIG.T_FOREST.toByte()
+        val d = RealmDecals.place(RealmTiles(t))
+        var trees = 0
+        for (i in 0 until d.gx.size) {
+            val inWoods = d.gx[i] in 100f..160f && d.gy[i] in 100f..160f
+            if (inWoods && d.sprite[i] in RealmDecals.PINE until RealmDecals.BUSH) trees++
+        }
+        // 3,600 forest squares: well over half carry a tree (the old 2 x 2 blocks gave at most 900)
+        assertTrue("trees: $trees", trees > 2000)
+    }
+
+    @Test fun waterGlintsFlashAndSurfBreathes() {
+        var on = 0
+        for (k in 0 until 400) if (LivingWater.flash(k * 0.05f, 4f, 0.3f) > 0.5f) on++
+        assertTrue("flash too long: $on", on in 10..120)         // bright only a short part of each cycle
+        for (k in 0 until 100) {
+            val a = LivingWater.surf(k * 0.1f, 0.5f); assertTrue(a in 0.05f..0.35f)
+        }
+        val h = LivingWater.hash01(3, 4, 31); assertTrue(h >= 0f && h < 1f)
+    }
+}

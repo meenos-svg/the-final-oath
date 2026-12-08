@@ -294,6 +294,9 @@ object RealmDecals {
     private const val REEDS = 20; private const val TUFT = 16; private const val LOG = 19
     private val PLANTS = intArrayOf(14, 15, 16, 18, 21, 23)       // bushes, white / purple / red flowers, grass tuft
     /** Ground anchor (fraction of height from the top where the sprite meets the ground). */
+    /** Part 212: share of forest squares with a tree, inside the woods and at their edge. */
+    const val FOREST_FILL = 0.82f
+    const val FOREST_EDGE_FILL = 0.5f
     fun anchorY(sprite: Int): Float = when { sprite < 4 -> 0.80f; sprite < 12 -> 0.90f; else -> 0.78f }
 
     private fun hash(x: Int, y: Int, salt: Int): Int {
@@ -323,15 +326,23 @@ object RealmDecals {
                 for (y in by * 3 until by * 3 + 3) for (x in bx * 3 until bx * 3 + 3) taken[ISO_MAP_CONFIG.tileIndex(x, y)] = true
             }
         }
-        // forests: 2x2 blocks with trees, one species per stretch of woods
-        for (by in 0 until n / 2) for (bx in 0 until n / 2) {
-            var c = 0
-            for (y in by * 2 until by * 2 + 2) for (x in bx * 2 until bx * 2 + 2) if (t(x, y) == ISO_MAP_CONFIG.T_FOREST) c++
-            if (c < 2 || crowded(bx * 2, by * 2, 2)) continue
-            val region = hash(bx / 6, by / 6, 5) % 10
-            val base = when { region < 6 -> PINE; region < 9 -> OAK; else -> BAOBAB }
-            add(bx * 2 + 1f + (rnd(bx, by, 6) - 0.5f) * 0.8f, by * 2 + 1f + (rnd(bx, by, 7) - 0.5f) * 0.8f,
-                base + hash(bx, by, 8) % 2, 200f * (0.85f + 0.3f * rnd(bx, by, 9)))
+        // forests (part 212: real woods): nearly every forest square gets a tree, jittered and overlapping so the canopy
+        // closes; thinner and smaller at the edges, bushes underneath, one species per stretch of woods with a few strays
+        for (y in 0 until n) for (x in 0 until n) {
+            if (t(x, y) != ISO_MAP_CONFIG.T_FOREST) continue
+            if (crowded(x, y, 1)) continue
+            val edge = t(x + 1, y) != ISO_MAP_CONFIG.T_FOREST || t(x - 1, y) != ISO_MAP_CONFIG.T_FOREST ||
+                t(x, y + 1) != ISO_MAP_CONFIG.T_FOREST || t(x, y - 1) != ISO_MAP_CONFIG.T_FOREST
+            val r = rnd(x, y, 21)
+            if (r > (if (edge) FOREST_EDGE_FILL else FOREST_FILL)) {
+                if (r > 0.96f) add(x + 0.5f, y + 0.5f, BUSH, 120f)          // a gap: undergrowth
+                continue
+            }
+            val region = hash(x / 18, y / 18, 5) % 10
+            var base = when { region < 6 -> PINE; region < 9 -> OAK; else -> BAOBAB }
+            if (rnd(x, y, 22) < 0.12f) base = if (base == PINE) OAK else PINE     // strays
+            val size = (if (edge) 175f else 215f) * (0.8f + 0.4f * rnd(x, y, 23))
+            add(x + 0.5f + (rnd(x, y, 24) - 0.5f) * 0.7f, y + 0.5f + (rnd(x, y, 25) - 0.5f) * 0.7f, base + hash(x, y, 26) % 2, size)
         }
         // open ground: a few lone trees, plants and rocks; reeds and palms by the water; stones by the mountains
         for (y in 1 until n - 1) for (x in 1 until n - 1) {

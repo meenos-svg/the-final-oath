@@ -117,12 +117,8 @@ fun RealmOverview(
     /** Part 171: districts, gates and capitals. */
     layout: com.example.data.RealmLayout = com.example.data.RealmLayout.DEFAULT
 ) {
-    val ctx = LocalContext.current.applicationContext
-    val image by produceState<ImageBitmap?>(null, realmId) {
-        value = withContext(Dispatchers.IO) {
-            runCatching { ctx.assets.open("realms/$realmId.jpg").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
-        }
-    }
+    // part 212: the real realm, exactly as the zoomed-out map paints it (ground, woods and mountains), not a separate picture
+    val image = GroundBaker.lastFar
     var showTerritory by remember { mutableStateOf(true) }
     var showZones by remember { mutableStateOf(false) }
     var showAlliance by remember { mutableStateOf(true) }
@@ -159,32 +155,32 @@ fun RealmOverview(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Color(0xFF0D0B10)).testTag("realm_overview")) {
-            // square map that fits the screen, then the player's zoom and pan
-            fun base(): Float = minOf(boxSize.width, boxSize.height).toFloat() * 0.98f
+            // part 212: the realm's diamond, seen at the same angle as the map, fitting the screen; then zoom and pan
+            fun base(): Float = OverviewIso.fit(boxSize.width.toFloat(), boxSize.height.toFloat())
             fun toScreen(x: Float, y: Float): Offset {
-                val b = base() * zoom; val s = b / REALM_SQUARES
-                val ox = boxSize.width / 2f - b / 2f + pan.x; val oy = boxSize.height / 2f - b / 2f + pan.y
-                return Offset(ox + x * s, oy + y * s)
+                val s = base() * zoom
+                return Offset(OverviewIso.screenX(x, y, s, boxSize.width / 2f + pan.x), OverviewIso.screenY(x, y, s, boxSize.height / 2f + pan.y))
             }
             fun toWorld(p: Offset): Offset {
-                val b = base() * zoom; val s = b / REALM_SQUARES
-                val ox = boxSize.width / 2f - b / 2f + pan.x; val oy = boxSize.height / 2f - b / 2f + pan.y
-                return Offset((p.x - ox) / s, (p.y - oy) / s)
+                val s = base() * zoom
+                val (gx, gy) = OverviewIso.grid(p.x, p.y, s, boxSize.width / 2f + pan.x, boxSize.height / 2f + pan.y)
+                return Offset(gx, gy)
             }
+            fun spanX(): Float = OverviewIso.WORLD_W * base() * zoom
             Canvas(
                 Modifier.fillMaxSize().onSizeChanged { boxSize = it }
                     .pointerInput(Unit) {
                         detectTransformGestures { _, p, z, _ ->
-                            zoom = (zoom * z).coerceIn(1f, 5f)
-                            val lim = base() * zoom / 2f
-                            pan = Offset((pan.x + p.x).coerceIn(-lim, lim), (pan.y + p.y).coerceIn(-lim, lim))
+                            zoom = (zoom * z).coerceIn(1f, 6f)
+                            val lim = spanX() / 2f
+                            pan = Offset((pan.x + p.x).coerceIn(-lim, lim), (pan.y + p.y).coerceIn(-lim / 2f, lim / 2f))
                         }
                     }
                     .pointerInput(marks) {
                         detectTapGestures { tap ->
                             val w = toWorld(tap)
                             if (w.x < 0 || w.y < 0 || w.x > REALM_SQUARES || w.y > REALM_SQUARES) { picked = null; return@detectTapGestures }
-                            val s = base() * zoom / REALM_SQUARES
+                            val s = base() * zoom * OverviewIso.HALF_W
                             val near = marks.minByOrNull { hypot((it.x - w.x).toDouble(), (it.y - w.y).toDouble()) }
                                 ?.takeIf { hypot((it.x - w.x).toDouble(), (it.y - w.y).toDouble()) * s < 28 * density }
                             if (near != null) picked = Offset(near.x, near.y) to near
@@ -195,17 +191,40 @@ fun RealmOverview(
                         }
                     }
             ) {
-                val tl = toScreen(0f, 0f); val br = toScreen(REALM_SQUARES.toFloat(), REALM_SQUARES.toFloat())
-                val sq = (br.x - tl.x) / REALM_SQUARES
-                image?.let {
-                    drawImage(it, IntOffset.Zero, IntSize(it.width, it.height), IntOffset(tl.x.roundToInt(), tl.y.roundToInt()),
-                        IntSize((br.x - tl.x).roundToInt(), (br.y - tl.y).roundToInt()), filterQuality = FilterQuality.Medium)
+                val sc = base() * zoom
+                val sq = sc * OverviewIso.HALF_W   // one square's half-width on screen
+                val n = REALM_SQUARES.toFloat()
+                // the realm's corners: north (0,0), east (n,0), south (n,n), west (0,n)
+                val north = toScreen(0f, 0f); val south = toScreen(n, n); val west = toScreen(0f, n); val east = toScreen(n, 0f)
+                val iw = east.x - west.x; val ih = south.y - north.y
+                if (image != null) {
+                    drawImage(image, IntOffset.Zero, IntSize(image.width, image.height), IntOffset(west.x.roundToInt(), north.y.roundToInt()),
+                        IntSize(iw.roundToInt(), ih.roundToInt()), filterQuality = FilterQuality.Medium)
+                } else {
+                    val d = Path().apply { moveTo(north.x, north.y); lineTo(east.x, east.y); lineTo(south.x, south.y); lineTo(west.x, west.y); close() }
+                    drawPath(d, Color(0xFF2E4A2A))
+                    label(measurer, "Open the map once to paint the realm", Offset(boxSize.width / 2f, boxSize.height / 2f), ParchmentIvory, 13)
                 }
-                drawRect(Color(0x33000000), tl, Size(br.x - tl.x, br.y - tl.y))
+                // a soft rim round the realm's edge
+                val rim = Path().apply { moveTo(north.x, north.y); lineTo(east.x, east.y); lineTo(south.x, south.y); lineTo(west.x, west.y); close() }
+                drawPath(rim, Color(0x99E9C77A), style = Stroke(1.5f * density))
+                val tile = Path()
+                fun isoSquare(cx: Float, cy: Float, half: Float, col: Color) {
+                    val a = toScreen(cx - half, cy - half); val b = toScreen(cx + half, cy - half)
+                    val c = toScreen(cx + half, cy + half); val d = toScreen(cx - half, cy + half)
+                    tile.reset(); tile.moveTo(a.x, a.y); tile.lineTo(b.x, b.y); tile.lineTo(c.x, c.y); tile.lineTo(d.x, d.y); tile.close()
+                    drawPath(tile, col)
+                }
+                /** A circle of [r] squares on the ground, seen at the map's angle. */
+                fun isoCircle(c: Offset, r: Float, col: Color, stroke: Float = 0f) {
+                    val rx = r * OverviewIso.CIRCLE_X * sc; val ry = r * OverviewIso.CIRCLE_Y * sc
+                    if (stroke > 0f) drawOval(col, Offset(c.x - rx, c.y - ry), Size(rx * 2, ry * 2), style = Stroke(stroke))
+                    else drawOval(col, Offset(c.x - rx, c.y - ry), Size(rx * 2, ry * 2))
+                }
 
                 // part 171: district walls, gates and names
                 if (com.example.data.REALM_SQUARES >= 900L) {
-                    val wall = Color(0xCC5A5048); val ww = (3f * sq).coerceAtLeast(2f)
+                    val wall = Color(0xCC3A322C); val ww = (2.2f * sq).coerceAtLeast(2f)
                     fun seg(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(wall, toScreen(x1, y1), toScreen(x2, y2), ww)
                     seg(450f, 0f, 450f, 300f); seg(450f, 600f, 450f, 900f); seg(0f, 450f, 300f, 450f); seg(600f, 450f, 900f, 450f)
                     seg(300f, 300f, 600f, 300f); seg(600f, 300f, 600f, 600f); seg(600f, 600f, 300f, 600f); seg(300f, 600f, 300f, 300f)
@@ -224,8 +243,8 @@ fun RealmOverview(
                 if (showZones) {
                     val c = toScreen(REALM_CENTER.toFloat(), REALM_CENTER.toFloat())
                     listOf(300f to 0.10f, 165f to 0.16f, 60f to 0.24f).forEach { (r, a) ->
-                        drawCircle(Color(0xFF7CE36A).copy(alpha = a), r * sq, c)
-                        drawCircle(Color(0xFFB8F5A8).copy(alpha = 0.7f), r * sq, c, style = Stroke(1.5f * density))
+                        isoCircle(c, r, Color(0xFF7CE36A).copy(alpha = a))
+                        isoCircle(c, r, Color(0xFFB8F5A8).copy(alpha = 0.7f), 1.5f * density)
                     }
                     listOf(Triple(354f, "Zone 1 · Tiles Lv 1-3", 0f), Triple(234f, "Zone 2 · Tiles Lv 2-5", 0f),
                         Triple(114f, "Zone 3 · Tiles Lv 4-6", 0f), Triple(30f, "Zone 4 · Tiles Lv 5-7", 0f)).forEach { (r, t, _) ->
@@ -234,19 +253,18 @@ fun RealmOverview(
                 }
 
                 if (showTerritory) {
-                    val side = Territory.SIDE_SQUARES * sq
+                    val half = Territory.SIDE_SQUARES / 2f
                     banners.forEach { b ->
                         val col = overviewAllianceColor(b.allianceId, myAllianceId, pactAllianceIds)
-                        val p = toScreen(b.squareX, b.squareY)
-                        drawRect(col.copy(alpha = 0.55f), Offset(p.x - side / 2, p.y - side / 2), Size(side, side))
+                        isoSquare(b.squareX, b.squareY, half, col.copy(alpha = 0.45f))
                     }
                     strongholds.forEach { s ->
                         val col = overviewAllianceColor(s.allianceId, myAllianceId, pactAllianceIds)
-                        drawCircle(col.copy(alpha = 0.22f), 8f * sq, toScreen(s.coordX.toFloat(), s.coordY.toFloat()))
+                        isoCircle(toScreen(s.coordX.toFloat(), s.coordY.toFloat()), 8f, col.copy(alpha = 0.28f))
                     }
                     landmarks.filter { it.isHeld }.forEach { l ->
                         val col = overviewAllianceColor(l.holderAllianceId, myAllianceId, pactAllianceIds)
-                        drawCircle(col.copy(alpha = 0.30f), 5f * sq, toScreen(l.coordX.toFloat(), l.coordY.toFloat()))
+                        isoCircle(toScreen(l.coordX.toFloat(), l.coordY.toFloat()), 5f, col.copy(alpha = 0.34f))
                     }
                 }
 
@@ -296,8 +314,11 @@ fun RealmOverview(
 
                 // what the main map is showing
                 view?.let { (a, b) ->
-                    val pa = toScreen(a.x, a.y); val pb = toScreen(b.x, b.y)
-                    drawRect(Color.White, pa, Size(pb.x - pa.x, pb.y - pa.y), style = Stroke(2f * density))
+                    // the map's screen is a plain rectangle at this angle; same shape as this screen
+                    val (hw, hh) = OverviewIso.viewHalfSize((b.x - a.x) / 2f, (b.y - a.y) / 2f,
+                        boxSize.height.toFloat() / boxSize.width.coerceAtLeast(1))
+                    val c = toScreen((a.x + b.x) / 2f, (a.y + b.y) / 2f)
+                    drawRect(Color.White, Offset(c.x - hw * sc, c.y - hh * sc), Size(hw * 2 * sc, hh * 2 * sc), style = Stroke(2f * density))
                 }
 
                 picked?.let { (at, _) ->
@@ -385,4 +406,46 @@ private fun DrawScope.label(m: androidx.compose.ui.text.TextMeasurer, text: Stri
     val r = m.measure(text, TextStyle(color = col, fontSize = sizeSp.sp, fontWeight = FontWeight.Bold,
         shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(1f, 1f), 3f)))
     drawText(r, topLeft = Offset(at.x - r.size.width / 2f, at.y))
+}
+
+/**
+ * Part 212: the World map's geometry. The realm is drawn as the diamond the main map shows (squares (x, y) at the
+ * same angle), so everything lines up with the real ground. World units are the main map's (a square is
+ * [HALF_W] * 2 wide, [HALF_H] * 2 tall); s is screen pixels per world unit.
+ */
+object OverviewIso {
+    const val HALF_W = 64f
+    const val HALF_H = 32f
+    private val N = REALM_SQUARES.toFloat()
+    /** The realm diamond's full size in world units. */
+    val WORLD_W = N * HALF_W * 2f
+    val WORLD_H = N * HALF_H * 2f
+    /** A ground circle of radius 1 square, as an ellipse's half-axes (world units). */
+    val CIRCLE_X = HALF_W * 1.41421356f
+    val CIRCLE_Y = HALF_H * 1.41421356f
+
+    /** Pixels per world unit so the whole diamond fits a w x h box, with a small margin. */
+    fun fit(w: Float, h: Float): Float = minOf(w / WORLD_W, h / WORLD_H) * 0.97f
+
+    /** Screen position of square (x, y); the realm's centre lands on (cx, cy). */
+    fun screenX(x: Float, y: Float, s: Float, cx: Float): Float = cx + (x - y) * HALF_W * s
+    fun screenY(x: Float, y: Float, s: Float, cy: Float): Float = cy + ((x + y) * HALF_H - N * HALF_H) * s
+
+    /** The square under a screen point (the inverse of [screenX] / [screenY]). */
+    fun grid(px: Float, py: Float, s: Float, cx: Float, cy: Float): Pair<Float, Float> {
+        val a = (px - cx) / (s * HALF_W)            // x - y
+        val b = (py - cy) / (s * HALF_H) + N        // x + y
+        return (a + b) / 2f to (b - a) / 2f
+    }
+
+    /**
+     * The main map's view comes as its extent in squares (half-range [rx] across x, [ry] across y). A screen
+     * rectangle of aspect [aspect] (height / width) spans the same range on both, so recover its half-size in
+     * world units.
+     */
+    fun viewHalfSize(rx: Float, ry: Float, aspect: Float): Pair<Float, Float> {
+        val r = (rx + ry) / 2f
+        val hw = 2f * r / (1f / HALF_W + aspect / HALF_H)
+        return hw to hw * aspect
+    }
 }

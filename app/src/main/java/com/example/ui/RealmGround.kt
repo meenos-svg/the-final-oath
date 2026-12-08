@@ -236,8 +236,11 @@ object GroundBaker {
                 c.drawBitmap(art, null, dst, paint)
             }
         }
-        return bmp.copy(Bitmap.Config.RGB_565, false).asImageBitmap()
+        return bmp.copy(Bitmap.Config.RGB_565, false).asImageBitmap().also { lastFar = it }
     }
+
+    /** Part 212: the last whole-realm picture baked, which the World map shows. */
+    @Volatile var lastFar: ImageBitmap? = null
 }
 
 /**
