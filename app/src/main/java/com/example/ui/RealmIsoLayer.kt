@@ -203,7 +203,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
             for (cy in c0y..c1y) for (cx in c0x..c1x) {
                 val bx = GroundBaker.chunkX(cx, cy); val by = GroundBaker.chunkY(cx, cy)
                 if (bx > vr || by > vb || bx + GroundBaker.CHUNK_W < vl || by + GroundBaker.CHUNK_H < vt) continue
-                val img = cache.get(cx, cy) ?: continue
+                val img = (if (s >= GroundDetail.FINE_FROM_SCALE) cache.getFine(cx, cy) else cache.get(cx, cy)) ?: continue   // part 211
                 drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(bx.toInt(), by.toInt()),
                     IntSize(GroundBaker.CHUNK_W.toInt(), GroundBaker.CHUNK_H.toInt()), filterQuality = Gfx.ground)
             }

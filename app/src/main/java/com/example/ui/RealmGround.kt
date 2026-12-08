@@ -91,24 +91,69 @@ object GroundBaker {
         return a + (b - a) * v
     }
 
+    /** Part 211: 0 below [lo], 1 above [hi], smooth between. */
+    private fun smoothstep(lo: Float, hi: Float, x: Float): Float {
+        val t = ((x - lo) / (hi - lo)).coerceIn(0f, 1f); return t * t * (3 - 2 * t)
+    }
+
+    /** Part 211: a texture's colour at (u, v) texels, wrapping; bilinear when [smooth], nearest otherwise. */
+    fun sample(px: IntArray, ts: Int, u: Float, v: Float, smooth: Boolean): Int {
+        if (!smooth) {
+            var iu = floor(u).toInt() % ts; if (iu < 0) iu += ts
+            var iv = floor(v).toInt() % ts; if (iv < 0) iv += ts
+            return px[iv * ts + iu]
+        }
+        val fu = u - 0.5f; val fv = v - 0.5f
+        val u0 = floor(fu).toInt(); val v0 = floor(fv).toInt(); val au = fu - u0; val av = fv - v0
+        var x0 = u0 % ts; if (x0 < 0) x0 += ts; val x1 = if (x0 + 1 == ts) 0 else x0 + 1
+        var y0 = v0 % ts; if (y0 < 0) y0 += ts; val y1 = if (y0 + 1 == ts) 0 else y0 + 1
+        val c00 = px[y0 * ts + x0]; val c10 = px[y0 * ts + x1]; val c01 = px[y1 * ts + x0]; val c11 = px[y1 * ts + x1]
+        fun ch(sh: Int): Int {
+            val a = ((c00 shr sh) and 0xFF) + (((c10 shr sh) and 0xFF) - ((c00 shr sh) and 0xFF)) * au
+            val b = ((c01 shr sh) and 0xFF) + (((c11 shr sh) and 0xFF) - ((c01 shr sh) and 0xFF)) * au
+            return (a + (b - a) * av + 0.5f).toInt().coerceIn(0, 255)
+        }
+        return (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+    }
+
+    /** Part 211: mixes two colours, [m] of the way from [a] to [b]. */
+    fun mix(a: Int, b: Int, m: Float): Int {
+        if (m <= 0f) return a
+        if (m >= 1f) return b
+        fun ch(sh: Int): Int { val x = (a shr sh) and 0xFF; return (x + (((b shr sh) and 0xFF) - x) * m + 0.5f).toInt() }
+        return (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+    }
+
+    // part 211: the second look at each texture, turned and enlarged, so its pattern never lines up in a grid
+    private const val ROT_COS = 0.7986f; private const val ROT_SIN = 0.6018f; private const val ROT_SCALE = 0.61f
+
     /**
      * Fill [out] (w x h, row by row) with the ground for the world rectangle starting at (x0, y0), [unitsPerPx] world
      * units a pixel. The 4 nearest tile centres are blended (weights sharpened, centres wobbled by noise), so edges
      * between terrains are soft and wavy, never diamond steps. Land touching water turns to sand.
+     * Part 211: each texture is mixed in wide patches with a turned, enlarged copy of itself and the land gets broad
+     * light and dark patches, so no repeat shows; [smooth] samples bilinearly (the sharp close-up chunks).
      */
-    fun bake(tiles: RealmTiles, tex: GroundTextures, x0: Float, y0: Float, unitsPerPx: Float, w: Int, h: Int, out: IntArray) {
+    fun bake(tiles: RealmTiles, tex: GroundTextures, x0: Float, y0: Float, unitsPerPx: Float, w: Int, h: Int, out: IntArray,
+             smooth: Boolean = false) {
         val n = ISO_MAP_CONFIG.GRID_SIZE; val ts = tex.size; val texK = ts / TEX_WORLD
         val ct = IntArray(4); val wt = FloatArray(4)
+        val memoTex = IntArray(4); val memoCol = IntArray(4)
         for (py in 0 until h) {
             val wy = y0 + (py + 0.5f) * unitsPerPx
             for (px in 0 until w) {
                 val wx = x0 + (px + 0.5f) * unitsPerPx
                 val gxF = IsoMath.gridXOf(wx, wy); val gyF = IsoMath.gridYOf(wx, wy)
                 // texture coordinates: the ground plane seen at the map's angle (squashed 2:1)
-                var tu = ((wx * texK).toInt() % ts); if (tu < 0) tu += ts
-                var tv = ((wy * 2f * texK).toInt() % ts); if (tv < 0) tv += ts
-                val ti = tv * ts + tu
-                if (gxF < 0f || gyF < 0f || gxF >= n || gyF >= n) { out[py * w + px] = shade(tex.px[GroundTextures.WATER][ti], 170); continue }
+                val tu = wx * texK; val tv = wy * 2f * texK
+                val tu2 = (tu * ROT_COS - tv * ROT_SIN) * ROT_SCALE + 137f; val tv2 = (tu * ROT_SIN + tv * ROT_COS) * ROT_SCALE + 59f
+                val m = smoothstep(0.38f, 0.62f, noise(wx / 640f, wy / 320f))
+                val lum = 0.9f + 0.2f * noise(wx / 1100f + 71f, wy / 550f + 13f)
+                if (gxF < 0f || gyF < 0f || gxF >= n || gyF >= n) {
+                    val wp = tex.px[GroundTextures.WATER]
+                    out[py * w + px] = shade(mix(sample(wp, ts, tu, tv, smooth), sample(wp, ts, tu2, tv2, smooth), m), 170)
+                    continue
+                }
                 val u = gxF - 0.5f + (noise(gxF * 0.9f, gyF * 0.9f) - 0.5f) * 0.7f
                 val v = gyF - 0.5f + (noise(gxF * 0.9f + 31.7f, gyF * 0.9f + 17.3f) - 0.5f) * 0.7f
                 val i0 = floor(u).toInt(); val j0 = floor(v).toInt(); val fu = u - i0; val fv = v - j0
@@ -120,11 +165,20 @@ object GroundBaker {
                     val ww = a * b; wt[k] = ww * ww * ww
                 }
                 var r = 0f; var g = 0f; var b = 0f; var sum = 0f
+                var memoN = 0
                 for (k in 0 until 4) {
-                    var t = ct[k]
+                    val t = ct[k]
                     val texId = if (water && land && t != ISO_MAP_CONFIG.T_WATER && t != ISO_MAP_CONFIG.T_LAVA && t != ISO_MAP_CONFIG.T_ROCK)
                         GroundTextures.SAND else texOf(t)
-                    val c = tex.px[texId][ti]; val tint = tintOf(t) / 256f; val ww = wt[k]
+                    // the same texture at the same spot is the same colour: work it out once a pixel
+                    var c = 0; var found = false
+                    for (q in 0 until memoN) if (memoTex[q] == texId) { c = memoCol[q]; found = true; break }
+                    if (!found) {
+                        val tp = tex.px[texId]
+                        c = mix(sample(tp, ts, tu, tv, smooth), sample(tp, ts, tu2, tv2, smooth), m)
+                        memoTex[memoN] = texId; memoCol[memoN] = c; memoN++
+                    }
+                    val tint = tintOf(t) / 256f * lum; val ww = wt[k]
                     r += ((c shr 16) and 0xFF) * tint * ww; g += ((c shr 8) and 0xFF) * tint * ww; b += (c and 0xFF) * tint * ww; sum += ww
                 }
                 if (sum <= 0f) sum = 1f
@@ -145,6 +199,17 @@ object GroundBaker {
         val px = IntArray(w * h)
         bake(tiles, tex, chunkX(cx, cy), chunkY(cx, cy), 1f / CHUNK_PX, w, h, px)
         return Bitmap.createBitmap(px, w, h, Bitmap.Config.RGB_565).asImageBitmap()
+    }
+
+    /**
+     * Part 211: a sharp close-up chunk at [pxPerUnit] (Medium 0.6, High 1.0, the textures' own detail), sampled
+     * smoothly; full colour when [fullColour] (High), so no banding.
+     */
+    fun bakeFineChunk(tiles: RealmTiles, tex: GroundTextures, cx: Int, cy: Int, pxPerUnit: Float, fullColour: Boolean): ImageBitmap {
+        val w = (CHUNK_W * pxPerUnit).toInt(); val h = (CHUNK_H * pxPerUnit).toInt()
+        val px = IntArray(w * h)
+        bake(tiles, tex, chunkX(cx, cy), chunkY(cx, cy), 1f / pxPerUnit, w, h, px, smooth = true)
+        return Bitmap.createBitmap(px, w, h, if (fullColour) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565).asImageBitmap()
     }
 
     /** The whole realm, 10/3 px a tile, with its mountains and woods painted in (far zoom). */
@@ -177,7 +242,8 @@ object GroundBaker {
 
 /**
  * Close-zoom ground chunks, baked on demand (two at a time) and kept in a small LRU. [version] ticks when a chunk
- * arrives so the map redraws.
+ * arrives so the map redraws. Part 211: a second, sharper tier for the closest zooms on Medium and High, sized by
+ * the graphics level (dropped and re-baked when the level changes); the regular chunk shows until it's ready.
  */
 class GroundChunkCache(private val tiles: RealmTiles, private val tex: GroundTextures, private val scope: CoroutineScope,
                        private val capacity: Int = 48) {
@@ -187,6 +253,13 @@ class GroundChunkCache(private val tiles: RealmTiles, private val tex: GroundTex
     }
     private val pending = HashSet<Int>()
     private val gate = Semaphore(2)
+
+    private var fineCap = 16
+    private val fine = object : LinkedHashMap<Int, ImageBitmap>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, ImageBitmap>?) = size > fineCap
+    }
+    private val finePending = HashSet<Int>()
+    @Volatile private var fineLevel: Quality? = null
 
     /** The chunk if baked; otherwise starts baking it and returns null (draw the far map under it meanwhile). */
     fun get(cx: Int, cy: Int): ImageBitmap? {
@@ -201,5 +274,56 @@ class GroundChunkCache(private val tiles: RealmTiles, private val tex: GroundTex
             version.intValue++
         }
         return null
+    }
+
+    /** Part 211: the sharp chunk if this level has one and it's baked (starting it if not); else the regular one. */
+    fun getFine(cx: Int, cy: Int): ImageBitmap? {
+        val level = Gfx.level
+        val ppu = GroundDetail.finePx(level)
+        if (ppu <= 0f) return get(cx, cy)
+        if (fineLevel != level) {
+            synchronized(fine) { fine.clear(); fineCap = GroundDetail.fineCapacity(level) }
+            synchronized(finePending) { finePending.clear() }
+            fineLevel = level
+        }
+        val key = cy * GroundBaker.CHUNKS + cx
+        synchronized(fine) { fine[key]?.let { return it } }
+        val startBake = synchronized(finePending) { finePending.add(key) }
+        if (startBake) scope.launch(Dispatchers.Default) {
+            val bmp = runCatching {
+                gate.withPermit {
+                    if (fineLevel != level) null   // the level changed while it waited
+                    else GroundBaker.bakeFineChunk(tiles, tex, cx, cy, ppu, GroundDetail.fullColour(level))
+                }
+            }.getOrNull()
+            if (bmp != null && fineLevel == level) {
+                synchronized(fine) { fine[key] = bmp }
+                synchronized(finePending) { finePending.remove(key) }
+                version.intValue++
+            }
+        }
+        return get(cx, cy)
+    }
+}
+
+/** Part 211: how sharp the close-up ground is at each graphics level. */
+object GroundDetail {
+    /** Screen pixels per world unit at which the sharp chunks take over from the regular ones. */
+    const val FINE_FROM_SCALE = 0.5f
+
+    /** Pixels per world unit of the sharp chunks; 0 = none (Low keeps the regular ones). */
+    fun finePx(level: Quality): Float = when (level) { Quality.LOW -> 0f; Quality.MEDIUM -> 0.6f; Quality.HIGH -> 1.0f }
+
+    /** Full colour (no banding) on High. */
+    fun fullColour(level: Quality): Boolean = level == Quality.HIGH
+
+    /** How many sharp chunks to keep: enough for a screen and a bit of panning, about 110 MB at most on High. */
+    fun fineCapacity(level: Quality): Int = if (level == Quality.HIGH) 14 else 20
+
+    /** Bytes one sharp chunk takes. */
+    fun chunkBytes(level: Quality): Long {
+        val p = finePx(level)
+        val px = (GroundBaker.CHUNK_W * p).toLong() * (GroundBaker.CHUNK_H * p).toLong()
+        return px * if (fullColour(level)) 4 else 2
     }
 }
