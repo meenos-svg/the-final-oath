@@ -113,6 +113,7 @@ object Decor {
         "HEART_WINGS" -> "wings_heart"
         "FAIRY_WINGS" -> "wings_fairy"
         "JADE_WINGS" -> "wings_jade"
+        "ZOMBIE_WINGS" -> "wings_zombie"
         else -> null
     }
 
@@ -151,16 +152,20 @@ object Decor {
         "skin_jade" to AnimSpec(cols = 8, frames = 40, fps = 12f, pingPong = false),
         // part 200: Zombie Golem, a 2.75 s loop (tools/art/black_anim.py)
         "skin_zombie" to AnimSpec(cols = 6, frames = 33, fps = 12f, pingPong = false),
+        // part 201: the rest of the set; the wings play forward and back (one 3 s clip, so the flap never jumps)
+        "wings_zombie" to AnimSpec(cols = 6, frames = 37, fps = 12f, pingPong = true),
+        "frame_zombie" to AnimSpec(cols = 6, frames = 22, fps = 12f, pingPong = false),
+        "bubble_zombie" to AnimSpec(cols = 5, frames = 22, fps = 12f, pingPong = false),
         "wings_jade" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "frame_jade" to AnimSpec(cols = 6, frames = 30, fps = 12f, pingPong = false),
         "bubble_jade" to AnimSpec(cols = 5, frames = 30, fps = 12f, pingPong = false)
     )
 
     /** Animated chat frame art for a frame key, or null for the drawn rings. */
-    fun frameArt(key: String?): String? = when (key) { "BULL_FRAME" -> "frame_bull"; "HEART_FRAME" -> "frame_heart"; "FAIRY_FRAME" -> "frame_fairy"; "JADE_FRAME" -> "frame_jade"; else -> null }
+    fun frameArt(key: String?): String? = when (key) { "BULL_FRAME" -> "frame_bull"; "HEART_FRAME" -> "frame_heart"; "FAIRY_FRAME" -> "frame_fairy"; "JADE_FRAME" -> "frame_jade"; "ZOMBIE_FRAME" -> "frame_zombie"; else -> null }
 
     /** Animated chat bubble art for a bubble key, or null. */
-    fun bubbleArt(key: String?): String? = when (key) { "BULL_BUBBLE" -> "bubble_bull"; "HEART_BUBBLE" -> "bubble_heart"; "FAIRY_BUBBLE" -> "bubble_fairy"; "JADE_BUBBLE" -> "bubble_jade"; else -> null }
+    fun bubbleArt(key: String?): String? = when (key) { "BULL_BUBBLE" -> "bubble_bull"; "HEART_BUBBLE" -> "bubble_heart"; "FAIRY_BUBBLE" -> "bubble_fairy"; "JADE_BUBBLE" -> "bubble_jade"; "ZOMBIE_BUBBLE" -> "bubble_zombie"; else -> null }
 
     /** The Bullishness set, given out from the Admin panel (part 144). */
     val BULLISHNESS = listOf("BULL_KEEP", "BULL_WINGS", "BULL_FRAME", "BULL_BUBBLE")
@@ -173,9 +178,10 @@ object Decor {
 
     /** The Jade Sky set, given out from the Admin panel (parts 179-180). */
     val JADE_SKY = listOf("JADE_KEEP", "JADE_WINGS", "JADE_FRAME", "JADE_BUBBLE")
+    val ZOMBIE_GOLEM = listOf("ZOMBIE_KEEP", "ZOMBIE_WINGS", "ZOMBIE_FRAME", "ZOMBIE_BUBBLE")
 
     /** Gift sets by name, as Decorate titles their preview. */
-    val SETS = mapOf("Bullishness" to BULLISHNESS, "Crowned Heart" to CROWNED_HEART, "Glimmerwood" to FAIRY_QUEEN, "Jade Sky" to JADE_SKY)
+    val SETS = mapOf("Bullishness" to BULLISHNESS, "Crowned Heart" to CROWNED_HEART, "Glimmerwood" to FAIRY_QUEEN, "Jade Sky" to JADE_SKY, "Zombie Golem" to ZOMBIE_GOLEM)
 
     /** The set a piece belongs to (previewed together in Decorate), or null. */
     fun setOf(key: String?): List<String>? = SETS.values.firstOrNull { key in it }

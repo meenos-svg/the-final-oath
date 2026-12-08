@@ -1,6 +1,11 @@
 """Turn a short animation on a solid BLACK background into a decoranim sprite sheet (part 200).
 
-  python3 black_anim.py clip.mp4 out.webp [cols=6] [cell=240] [fps=12] [xfade=4]
+  python3 black_anim.py clip.mp4 out.webp [cols=6] [cell=240] [fps=12] [xfade=4] [mode=static] [shape=square]
+
+mode: static = the subject never moves (castle): its outline is the median of all frames, holes filled;
+      ring   = static, but enclosed black stays see-through (a portrait frame's hole), every big piece kept;
+      moving = the outline is cut frame by frame (flapping wings), every big piece kept.
+shape: square = square cells [cell] wide; fit = the shared crop box keeps its shape, [cell] is the width.
 
 Black is keyed out in two layers: the solid subject (stone, flesh) is everything non-black that is part of a large
 connected shape, holes filled, so dark stone stays opaque; outside it, glow, sparks and dust keep an alpha from their
@@ -18,6 +23,8 @@ cols = int(sys.argv[3]) if len(sys.argv) > 3 else 6
 cell = int(sys.argv[4]) if len(sys.argv) > 4 else 240
 fps = int(sys.argv[5]) if len(sys.argv) > 5 else 12
 xfade = int(sys.argv[6]) if len(sys.argv) > 6 else 4
+mode = sys.argv[7] if len(sys.argv) > 7 else "static"
+shape = sys.argv[8] if len(sys.argv) > 8 else "square"
 
 tmp = tempfile.mkdtemp()
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-vf", f"fps={fps}", f"{tmp}/f_%03d.png"], check=True)
@@ -32,14 +39,23 @@ if xfade > 0 and len(frames) > xfade * 3:
     frames = frames[:n]
 
 
-# the building never moves: its outline comes from the median of every frame (dust and flung bodies drop out)
+def big_pieces(mask, min_px, only_largest=False):
+    lab, k = ndimage.label(mask)
+    if not k:
+        return mask
+    sizes = ndimage.sum(np.ones(mask.shape), lab, range(1, k + 1))
+    if only_largest:
+        return lab == (1 + int(np.argmax(sizes)))
+    return np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz > min_px])
+
+
+# a still subject: its outline comes from the median of every frame (dust and flung bodies drop out)
 med = np.median(np.stack([f.max(axis=2) for f in frames]), axis=0)
 base = ndimage.binary_closing(med > 22, iterations=3)
-lab, k = ndimage.label(base)
-if k:
-    sizes = ndimage.sum(np.ones_like(med), lab, range(1, k + 1))
-    base = lab == (1 + int(np.argmax(sizes)))
-base = ndimage.binary_erosion(ndimage.binary_fill_holes(base), iterations=1)
+if mode == "ring":
+    base = ndimage.binary_erosion(big_pieces(base, 1500), iterations=1)
+else:
+    base = ndimage.binary_erosion(ndimage.binary_fill_holes(big_pieces(base, 1500, only_largest=True)), iterations=1)
 
 
 def soft(mask, r=1.2):
@@ -49,6 +65,14 @@ def soft(mask, r=1.2):
 def cut(im):
     m = im.max(axis=2)
     sat = m - im.min(axis=2)
+    if mode == "moving":
+        body = ndimage.binary_fill_holes(big_pieces(ndimage.binary_closing(m > 24, iterations=2), 1500))
+        body = ndimage.binary_erosion(body, iterations=1)
+        a_solid = soft(body)
+        a_glow = np.clip((m - 10) / 130, 0, 1) * np.where(sat > 25, 1.0, 0.55)
+        a = np.maximum(a_solid, a_glow)
+        rgb = np.where((a_glow > a_solid)[..., None], im / np.clip(a_glow, 0.02, 1)[..., None], im)
+        return np.dstack([np.clip(rgb, 0, 255), a * 255]).astype(np.uint8)
     # moving solid things outside the building (flung bodies): darker than glow but not grey dust (dust has no colour)
     mov = ndimage.binary_closing((m > 40) & ~base & (sat > 18), iterations=2)
     lab, k = ndimage.label(mov)
@@ -68,20 +92,26 @@ cut_frames = [cut(f) for f in frames]
 alpha_any = np.max([c[..., 3] for c in cut_frames], axis=0) > 12
 ys, xs = np.where(alpha_any)
 y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
-side = max(y1 - y0, x1 - x0) + 8
 cy, cx = (y0 + y1) // 2, (x0 + x1) // 2
 H, W = alpha_any.shape
+if shape == "fit":
+    bw, bh = x1 - x0 + 8, y1 - y0 + 8
+else:
+    bw = bh = max(y1 - y0, x1 - x0) + 8
+side = max(bw, bh)
+out_w = cell
+out_h = cell if shape != "fit" else round(cell * bh / bw)
 def crop(c):
-    pad = np.zeros((side, side, 4), np.uint8)
-    ty, tx = cy - side // 2, cx - side // 2
-    sy0, sx0, sy1, sx1 = max(ty, 0), max(tx, 0), min(ty + side, H), min(tx + side, W)
+    pad = np.zeros((bh, bw, 4), np.uint8)
+    ty, tx = cy - bh // 2, cx - bw // 2
+    sy0, sx0, sy1, sx1 = max(ty, 0), max(tx, 0), min(ty + bh, H), min(tx + bw, W)
     pad[sy0 - ty:sy1 - ty, sx0 - tx:sx1 - tx] = c[sy0:sy1, sx0:sx1]
-    return Image.fromarray(pad, "RGBA").resize((cell, cell), Image.LANCZOS)
+    return Image.fromarray(pad, "RGBA").resize((out_w, out_h), Image.LANCZOS)
 
 cells = [crop(c) for c in cut_frames]
 rows = (len(cells) + cols - 1) // cols
-sheet = Image.new("RGBA", (cols * cell, rows * cell), (0, 0, 0, 0))
+sheet = Image.new("RGBA", (cols * out_w, rows * out_h), (0, 0, 0, 0))
 for i, c in enumerate(cells):
-    sheet.paste(c, ((i % cols) * cell, (i // cols) * cell))
+    sheet.paste(c, ((i % cols) * out_w, (i // cols) * out_h))
 sheet.save(out, "WEBP", quality=88, method=6)
-print(f"{len(cells)} frames, {cols}x{rows}, cell {cell}, {os.path.getsize(out) // 1024} KB, crop {side}px")
+print(f"{len(cells)} frames, {cols}x{rows}, cell {out_w}x{out_h}, {os.path.getsize(out) // 1024} KB, crop {side}px")

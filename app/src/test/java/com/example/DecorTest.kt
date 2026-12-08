@@ -100,6 +100,12 @@ class DecorTest {
         // the sheet in assets is 6 x 6 cells of 240 px
         val f = listOf(java.io.File("src/main/assets/decoranim/skin_zombie.webp"), java.io.File("app/src/main/assets/decoranim/skin_zombie.webp")).firstOrNull { it.exists() }
         assertTrue("skin_zombie.webp is in assets", f != null)
+        assertEquals("wings_zombie", Decor.wingsSprite("ZOMBIE_WINGS"))
+        assertEquals("frame_zombie", Decor.frameArt("ZOMBIE_FRAME"))
+        assertEquals("bubble_zombie", Decor.bubbleArt("ZOMBIE_BUBBLE"))
+        listOf("wings_zombie", "frame_zombie", "bubble_zombie").forEach { assertTrue(Decor.ANIMS.containsKey(it)) }
+        assertTrue(Decor.ANIMS.getValue("wings_zombie").pingPong)
+        assertEquals("Zombie Golem", Decor.setName("ZOMBIE_BUBBLE"))
     }
 
     @Test fun animFrames() {

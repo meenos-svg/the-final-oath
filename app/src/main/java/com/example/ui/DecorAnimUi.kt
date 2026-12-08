@@ -125,7 +125,8 @@ val FRAME_HOLES = mapOf(
     "frame_bull" to FrameHole(0.52f, 0.506f, 0.545f),
     "frame_heart" to FrameHole(0.625f, 0.5f, 0.5f),   // part 177
     "frame_fairy" to FrameHole(0.67f, 0.5f, 0.5f),    // part 178: the lantern hangs into the ring over the portrait
-    "frame_jade" to FrameHole(0.564f, 0.5f, 0.5f)     // part 180: the dragon ring, its head on top
+    "frame_jade" to FrameHole(0.564f, 0.5f, 0.5f),    // part 180: the dragon ring, its head on top
+    "frame_zombie" to FrameHole(0.47f, 0.5f, 0.508f)   // part 201: stone and skull ring, the crowned skull on top
 )
 
 /**
@@ -157,7 +158,11 @@ val BUBBLE_SPECS = mapOf(
     // part 180: the dragon head sits top centre, the cloud-curl tail at the bottom left (320 x 175 per frame)
     "bubble_jade" to BubbleSpec(
         listOf(intArrayOf(0, 58, 128, 188, 262, 320), intArrayOf(0, 58, 128, 188, 262, 320), intArrayOf(0, 66, 180, 181, 258, 320)),
-        intArrayOf(0, 58, 112, 175), 0.42.dp, 12.dp, 12.dp, 15.dp, 14.dp)
+        intArrayOf(0, 58, 112, 175), 0.42.dp, 12.dp, 12.dp, 15.dp, 14.dp),
+    // part 201: the glowing skull and vines at the top left, bone corner top right, the chain tail under the left third (320 x 170)
+    "bubble_zombie" to BubbleSpec(
+        listOf(intArrayOf(0, 125, 150, 175, 205, 320), intArrayOf(0, 125, 150, 175, 205, 320), intArrayOf(0, 60, 102, 130, 205, 320)),
+        intArrayOf(0, 44, 126, 170), 0.42.dp, 12.dp, 12.dp, 16.dp, 16.dp)
 )
 
 fun bubbleSpec(name: String): BubbleSpec = BUBBLE_SPECS[name] ?: BUBBLE_SPECS.getValue("bubble_bull")

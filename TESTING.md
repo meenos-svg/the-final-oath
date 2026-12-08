@@ -1703,3 +1703,9 @@ For each of: start a research, train troops, quick-train, unlock a troop tier, u
 1. Decorate → Castle: **Zombie Golem** shows (locked, "Admin gift") with its bonuses: +2% Troop attack owned; +4% attack, +3% defense equipped.
 2. Admin panel → give **Zombie Golem (castle)** to yourself (0 days = permanent). Equip it.
 3. Realm map: your castle is the golem fortress with a green glow ring; the golem swings and flings zombies on a ~3 s loop with no jump at the loop point.
+
+## Zombie Golem set (part 201, SQL 201)
+1. Admin panel → **★ Zombie Golem set (all 4)** to yourself: one mail; Decorate shows the castle, wings, frame and bubble owned.
+2. Equip the wings: on the realm map the torn green wings flap behind the castle, smoothly (forward then back, no jump).
+3. Equip the frame: your chat portrait sits in the stone-and-skull ring with no black showing in the hole, the crowned skull on top.
+4. Equip the bubble and send a short and a long message: the skull corner and the chain tail keep their shape, the middle stretches, and the text sits on the dark stone, readable.
