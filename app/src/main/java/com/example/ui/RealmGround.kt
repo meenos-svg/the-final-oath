@@ -241,7 +241,7 @@ object GroundBaker {
             val dst = android.graphics.RectF()
             for (i in decals.drawOrder) {
                 val art = decalArt[decals.sprite[i]] ?: continue
-                if (decals.sprite[i] >= 12) continue                // little plants don't show this far out
+                if (RealmDecals.isDetail(decals.sprite[i])) continue   // little plants don't show this far out
                 if (decals.sprite[i] >= 4 && i % 3 != 0) continue    // part 169: a third of the trees is plenty at 3 px a tile
                 val dw = decals.width[i] * FAR_PX; val dh = dw * art.height / art.width
                 val x = (IsoMath.worldX(decals.gx[i], decals.gy[i]) + n * ISO_MAP_CONFIG.HALF_W) * FAR_PX
