@@ -205,7 +205,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                 if (bx > vr || by > vb || bx + GroundBaker.CHUNK_W < vl || by + GroundBaker.CHUNK_H < vt) continue
                 val img = cache.get(cx, cy) ?: continue
                 drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(bx.toInt(), by.toInt()),
-                    IntSize(GroundBaker.CHUNK_W.toInt(), GroundBaker.CHUNK_H.toInt()), filterQuality = FilterQuality.Low)
+                    IntSize(GroundBaker.CHUNK_W.toInt(), GroundBaker.CHUNK_H.toInt()), filterQuality = Gfx.ground)
             }
         } else if (!painted && camera.zoom >= VECTOR_GROUND_ZOOM) {
             drawIsoGround(painter, grid, x0, x1, y0, y1, gridLines = tier == LodTier.TACTICAL, lineWorld = px)
@@ -274,7 +274,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
         var nextRow = if (dec == null) 0 else (x0 + y0 - 8).coerceIn(0, dec.rows)
         val lastRow = if (dec == null) -1 else (x1 + y1 + 12).coerceIn(0, dec.rows - 1)
         fun drawDecalsUpTo(depth: Float) {
-            if (dec == null) return
+            if (dec == null || !Gfx.decals) return   // part 206: no scenery on Low
             val order = dec.drawOrder
             val upTo = if (depth >= Float.MAX_VALUE / 2) lastRow else minOf(lastRow, kotlin.math.floor(depth - 0.5f).toInt())
             while (nextRow <= upTo) {
@@ -293,7 +293,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                     val ay = RealmDecals.anchorY(dec.sprite[i])
                     val wx = IsoMath.worldX(dx, dy); val wy = IsoMath.worldY(dx, dy)
                     drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset((wx - dw / 2).toInt(), (wy - dh * ay).toInt()),
-                        IntSize(dw.toInt(), dh.toInt()), filterQuality = FilterQuality.Low)
+                        IntSize(dw.toInt(), dh.toInt()), filterQuality = Gfx.sprite)
                 }
             }
         }
@@ -512,7 +512,7 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
         else drawFlappingWings(wings, cx, top, dw, dh, pulse, alpha)   // part 142 / 144
     }
     drawImage(art, src, srcSize, IntOffset(left.toInt(), top.toInt()), IntSize(dw.toInt(), dh.toInt()),
-        alpha = alpha, filterQuality = FilterQuality.Low)
+        alpha = alpha, filterQuality = Gfx.sprite)
     when (kind) {
         EntityKind.CITY, EntityKind.FORTRESS, EntityKind.CAMP ->
             drawPennant(Offset(cx + dw * 0.08f, top + dh * 0.16f), dw * 0.16f, if (kind == EntityKind.CITY && !v.has(EntityVisual.MINE)) v.main else v.main)
@@ -537,9 +537,9 @@ fun DrawScope.drawAnimatedWings(wings: ImageBitmap, cell: Pair<IntOffset, IntSiz
     val gap = dw * 0.22f
     val wingTop = top + dh * 0.40f - wh * 0.62f
     drawImage(wings, src, IntSize(srcHalf, sz.height), IntOffset((cx - gap - half).toInt(), wingTop.toInt()), IntSize(half.toInt(), wh.toInt()),
-        alpha = alpha, filterQuality = FilterQuality.Low)
+        alpha = alpha, filterQuality = Gfx.sprite)
     drawImage(wings, IntOffset(src.x + srcHalf, src.y), IntSize(sz.width - srcHalf, sz.height), IntOffset((cx + gap).toInt(), wingTop.toInt()),
-        IntSize(half.toInt(), wh.toInt()), alpha = alpha, filterQuality = FilterQuality.Low)
+        IntSize(half.toInt(), wh.toInt()), alpha = alpha, filterQuality = Gfx.sprite)
 }
 
 /**
@@ -560,7 +560,7 @@ fun DrawScope.drawFlappingWings(wings: ImageBitmap, cx: Float, top: Float, dw: F
         val left = if (side < 0) innerX - half else innerX
         withTransform({ rotate(degrees = if (side < 0) 9f * flap else -9f * flap, pivot = Offset(innerX, shoulderY)) }) {
             drawImage(wings, IntOffset(if (side < 0) 0 else srcHalf, 0), IntSize(srcHalf, wings.height),
-                IntOffset(left.toInt(), wingTop.toInt()), IntSize(half.toInt(), wh.toInt()), alpha = a, filterQuality = FilterQuality.Low)
+                IntOffset(left.toInt(), wingTop.toInt()), IntSize(half.toInt(), wh.toInt()), alpha = a, filterQuality = Gfx.sprite)
         }
     }
 }
@@ -603,7 +603,7 @@ fun DrawScope.drawLanding(spec: com.example.data.LandingSpec, t: Float, cx: Floa
         val cw = sheet.width / anim.cols; val ch = sheet.height / anim.rows
         val w = dw * spec.scale; val h = w * ch / cw
         drawImage(sheet, IntOffset((i % anim.cols) * cw, (i / anim.cols) * ch), IntSize(cw, ch),
-            IntOffset((cx - w / 2).toInt(), (cy - h * spec.impactY).toInt()), IntSize(w.toInt(), h.toInt()), filterQuality = FilterQuality.Low)
+            IntOffset((cx - w / 2).toInt(), (cy - h * spec.impactY).toInt()), IntSize(w.toInt(), h.toInt()), filterQuality = Gfx.sprite)
         return
     }
     val r = dw * 0.5f
@@ -642,7 +642,7 @@ fun DrawScope.drawMarchArmy(sheet: ImageBitmap, name: String?, wx: Float, wy: Fl
     val left = (wx - w / 2).toInt(); val top = (wy - h * 0.88f).toInt()
     if (dirX < 0f) {
         withTransform({ scale(-1f, 1f, pivot = Offset(wx, wy)) }) {
-            drawImage(sheet, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = FilterQuality.Low)
+            drawImage(sheet, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = Gfx.sprite)
         }
-    } else drawImage(sheet, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = FilterQuality.Low)
+    } else drawImage(sheet, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = Gfx.sprite)
 }

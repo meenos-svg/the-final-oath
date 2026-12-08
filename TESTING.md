@@ -1732,3 +1732,9 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 2. In the castle the castle theme fades in; open the realm map and it crossfades to the realm theme; while an enemy march is coming, the war theme.
 3. Leave the app: the music pauses; come back: it fades back in.
 4. Effects: building finished (chime), march sent (horn), Tavern summon (shimmer), daily chest (coins), a new battle report of yours (fanfare or low drum), a castle landing nearby (whoosh and impact).
+
+## Graphics quality (part 206, app only)
+1. Settings → **Graphics**: Low / Medium / High with a line on what each does. A low-memory phone (under 3 GB) starts on Low, others on Medium.
+2. **Low**: animated castle skins, wings and marching armies stand still (first frame), the map's trees and rocks are gone, and moving armies redraw at 30 fps.
+3. **Medium**: as before.
+4. **High**: zoom in on castles, armies and the ground: edges are smoother and sharper than Medium.
