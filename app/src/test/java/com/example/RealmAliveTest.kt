@@ -96,4 +96,12 @@ class RealmAliveTest {
         assertEquals(w / 2f, OverviewIso.screenX(300f, 500f, s, w / 2f + p.x), 0.5f)
         assertEquals(h / 2f, OverviewIso.screenY(300f, 500f, s, h / 2f + p.y), 0.5f)
     }
+
+    @Test fun zoomedOutOnlyMarksYourAndYourAllianceCastles() {
+        val pins = com.example.ui.StrategicPins; val ev = com.example.ui.EntityVisual
+        val city = com.example.ui.PinGlyph.CITY
+        assertTrue(pins.shows(city, ev.MINE)); assertTrue(pins.shows(city, ev.ALLY))
+        assertTrue(!pins.shows(city, 0)); assertTrue(!pins.shows(city, ev.SHIELD))
+        assertTrue(pins.shows(com.example.ui.PinGlyph.FORTRESS, 0)); assertTrue(pins.shows(com.example.ui.PinGlyph.BOSS, 0))
+    }
 }
