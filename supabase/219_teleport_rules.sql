@@ -1,7 +1,7 @@
 -- 219: teleport rules.
---   PRECISE (pick the square): no castle-level zone pass and no "your side holds no gate" district check any more.
---     The only rule left is that the square is open ground you can stand on (cf_castle_spot_ok).
---   TERRITORY (to your alliance): unchanged, minus the district check.
+--   PRECISE (pick the square): no castle-level zone pass any more. Rules left: open ground you can stand on
+--     (cf_castle_spot_ok), and into another district only through gates your side holds (part 170's check).
+--   TERRITORY (to your alliance): unchanged.
 --   RANDOM: always lands in the district you're in now (before, only once realm wars launched, and only in the
 --     outer rings, so a castle in the capital district could find nowhere).
 -- Safe to re-run.
@@ -62,6 +62,8 @@ BEGIN
     END IF;
   END IF;
   IF x IS NULL THEN RAISE EXCEPTION 'No open ground found nearby. Try again.'; END IF;
+  -- the one rule kept: into another district only through gates your side holds (part 170; off until realm wars launch)
+  PERFORM cf_district_teleport_check(me, p_kind, x, y);
   UPDATE players SET pos_x = x, pos_y = y WHERE id = me.id;
 END $$;
 REVOKE ALL ON FUNCTION cf_teleport(players, text, int, int) FROM PUBLIC, anon, authenticated;
