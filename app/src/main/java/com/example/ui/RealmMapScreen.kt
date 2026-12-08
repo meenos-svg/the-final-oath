@@ -367,8 +367,8 @@ fun RealmMapScreen(
     // part 144: wings flap, so a realm with winged castles also redraws every frame
     // part 144: animated castle skins (Bullishness) too
     val landings = rememberLandings()   // part 202: castles that just landed play their landing effect
-    val moving = activeMarches.isNotEmpty() || scoutRuns.isNotEmpty() || kingdoms.any { it.wings.isNotBlank() } ||
-        kingdoms.any { com.example.data.Decor.ANIMS.containsKey(com.example.data.Decor.castleSprite(it.castleSkin) ?: "") } || landings.any(kingdoms, nowEpochMs)
+    val moving = activeMarches.isNotEmpty() || scoutRuns.isNotEmpty() || (Gfx.animate && (kingdoms.any { it.wings.isNotBlank() } ||
+        kingdoms.any { com.example.data.Decor.ANIMS.containsKey(com.example.data.Decor.castleSprite(it.castleSkin) ?: "") })) || landings.any(kingdoms, nowEpochMs)
     // part 144: animated sheets are big, so they load only when a castle on this realm shows one
     val animNames = (kingdoms.flatMap { listOfNotNull(com.example.data.Decor.castleSprite(it.castleSkin), com.example.data.Decor.wingsSprite(it.wings)) } +
         landings.sheets(kingdoms, nowEpochMs) + marchSheets(activeMarches)).filter { com.example.data.Decor.ANIMS.containsKey(it) }.toSet()
@@ -379,7 +379,10 @@ fun RealmMapScreen(
     val tickWall = remember(nowEpochMs) { System.currentTimeMillis() }
     var frameWall by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(moving) {
-        while (moving) androidx.compose.runtime.withFrameMillis { frameWall = System.currentTimeMillis() }
+        while (moving) {
+            androidx.compose.runtime.withFrameMillis { frameWall = System.currentTimeMillis() }
+            if (Gfx.frameDelayMs > 0) kotlinx.coroutines.delay(Gfx.frameDelayMs)   // part 206: 30 fps on Low
+        }
     }
     val smoothNow = if (moving) nowEpochMs + (frameWall - tickWall).coerceIn(0L, 1500L) else nowEpochMs
     val flashes = remember { mutableStateListOf<BattleFlash>() }

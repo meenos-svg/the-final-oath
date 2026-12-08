@@ -53,7 +53,7 @@ object DecorAnimArt {
     fun cell(name: String?, img: ImageBitmap, ms: Long): Pair<IntOffset, IntSize> {
         val spec: AnimSpec = name?.let { Decor.ANIMS[it] } ?: return IntOffset.Zero to IntSize(img.width, img.height)
         val cw = img.width / spec.cols; val ch = img.height / spec.rows
-        val i = spec.index(ms)
+        val i = if (Gfx.animate) spec.index(ms) else 0   // part 206: Low shows the first frame
         return IntOffset((i % spec.cols) * cw, (i / spec.cols) * ch) to IntSize(cw, ch)
     }
 }
