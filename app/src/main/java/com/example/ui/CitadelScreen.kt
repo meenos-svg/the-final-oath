@@ -118,7 +118,8 @@ private class CitadelDioramaBridge(
     private val onBuildingActionCallback: (BuildingType, String) -> Unit,
     private val onHarvestTappedCallback: (ResourceType) -> Unit,
     private val onDioramaReadyCallback: () -> Unit,
-    private val onPlotActionCallback: (BuildingType, Int, String) -> Unit = { _, _, _ -> }
+    private val onPlotActionCallback: (BuildingType, Int, String) -> Unit = { _, _, _ -> },
+    private val onStatueTappedCallback: () -> Unit = {}
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -142,6 +143,12 @@ private class CitadelDioramaBridge(
     fun onHarvestTapped(rawResource: String?) {
         val resource = ResourceType.entries.firstOrNull { it.name == rawResource } ?: return
         mainHandler.post { onHarvestTappedCallback(resource) }
+    }
+
+    /** Part 220: the Statue of Oath outside the gate: opens the Strategy Center. */
+    @JavascriptInterface
+    fun onStatueTapped() {
+        mainHandler.post { onStatueTappedCallback() }
     }
 
     @JavascriptInterface
@@ -371,6 +378,7 @@ fun CitadelScreen(
         )
     }
 
+    var oathGuide by remember { mutableStateOf(false) }   // part 220: the Statue of Oath's Strategy Center
     val bridge = remember {
         CitadelDioramaBridge(
             onBuildingTappedCallback = { bType ->
@@ -389,7 +397,8 @@ fun CitadelScreen(
             },
             onPlotActionCallback = { bType, n, action ->
                 latestPlotAction(bType, n, action)
-            }
+            },
+            onStatueTappedCallback = { oathGuide = true }
         )
     }
 
@@ -617,6 +626,7 @@ fun CitadelScreen(
             onClose = { quickOpen = false },
             onGo = { a -> quickOpen = false; goTo(a) }
         )
+        if (oathGuide) OathGuideScreen(onClose = { oathGuide = false })
     }
 
     infoBuilding?.let { b -> BuildingInfoScreen(building = b, empire = empire, onDismiss = { infoBuilding = null }) }
