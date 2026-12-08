@@ -39,6 +39,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.OathGuide
+import com.example.ui.theme.AntiqueBronze
+import com.example.ui.theme.BurnishedCharcoal
+import com.example.ui.theme.CrownGold
+import com.example.ui.theme.DimmedSlateText
+import com.example.ui.theme.ForgedIron
+import com.example.ui.theme.GildedHighlight
+import com.example.ui.theme.ParchmentIvory
+import com.example.ui.theme.SubtleSteelBorder
+import com.example.ui.theme.WeatheredAsh
 
 /**
  * Part 220: the Statue of Oath's Strategy Center. Topics on the front page; tap one for its entries, or search
