@@ -635,6 +635,99 @@
     requestAnimationFrame(frame);
   })();
 
+  // ------------------------------------------------------------------ townsfolk (part 223)
+  // People walking the city's roads, stairs and bridges. Each walker is a 12-frame stride strip (walkers/*_front:
+  // walking toward the viewer, to the left; *_back: away from the viewer, to the left), mirrored for the right.
+  // They stroll a route one way, rest a moment, and stroll back. Under the buildings, over the ground.
+  (function () {
+    // name: strips walkers/<name>_front|back.webp (12 frames); cell px per face; height on the map (map px); pace (map px/s)
+    var KINDS = {
+      villager: { front: [46, 96], back: [46, 96], h: 44, v: [14, 22] },
+      soldier: { front: [84, 110], back: [88, 110], h: 50, v: [12, 18] },
+      knight: { front: [121, 130], back: [117, 130], h: 64, v: [26, 36] },
+      merchant: { front: [108, 110], back: [102, 110], h: 50, v: [10, 15] }
+    };
+    var FRAMES = 12;
+    // Routes in map px (city.jpg), along roads, stairs, bridges and wall walks; who walks each.
+    var ROUTES = [
+      { kinds: ["knight", "villager", "merchant"], pts: [[1024, 1600], [1012, 1720], [996, 1860], [990, 2010]] },     // the gate road south
+      { kinds: ["knight", "villager"], pts: [[1024, 1590], [1024, 1470], [1024, 1330]] },                  // through the gate
+      { kinds: ["villager", "soldier"], pts: [[1020, 1325], [880, 1318], [720, 1290], [560, 1220]] },      // lower court, west
+      { kinds: ["villager", "merchant"], pts: [[1028, 1325], [1170, 1318], [1330, 1290], [1490, 1220]] },  // lower court, east
+      { kinds: ["villager"], pts: [[1024, 1300], [1024, 1220], [1024, 1160]] },                            // the grand stairs
+      { kinds: ["villager", "soldier", "merchant"], pts: [[660, 1075], [840, 1078], [1020, 1080], [1200, 1078], [1380, 1075]] }, // middle terrace
+      { kinds: ["knight", "merchant"], pts: [[1000, 1700], [880, 1665], [760, 1635], [560, 1585]] },       // to the field camp
+      { kinds: ["knight"], pts: [[1720, 1290], [1800, 1255], [1920, 1220]] },                               // the east bridge
+      { kinds: ["villager", "knight"], pts: [[150, 1290], [220, 1180], [290, 1070]] },                      // west road
+      { kinds: ["villager", "soldier"], pts: [[820, 840], [940, 845], [1080, 840]] },                      // across the plaza
+      { kinds: ["soldier"], pts: [[1030, 800], [1040, 750], [1050, 700]] },                                // stairs up to the keep
+      { kinds: ["soldier"], pts: [[300, 1305], [600, 1425], [870, 1530]] },                                // wall walk, west
+      { kinds: ["soldier"], pts: [[1170, 1505], [1440, 1400], [1700, 1290]] }                              // wall walk, east
+    ];
+    var layer = document.createElement("div");
+    layer.style.cssText = "position:absolute;left:0;top:0;pointer-events:none";
+    world.insertBefore(layer, spriteLayer);
+    function len(r) { var t = 0; for (var i = 1; i < r.length; i++) t += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return t; }
+    function at(r, d) {
+      for (var i = 1; i < r.length; i++) {
+        var sl = Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]);
+        if (d <= sl || i === r.length - 1) {
+          var f = sl ? Math.min(1, d / sl) : 0;
+          return { x: r[i - 1][0] + (r[i][0] - r[i - 1][0]) * f, y: r[i - 1][1] + (r[i][1] - r[i - 1][1]) * f,
+                   dx: r[i][0] - r[i - 1][0], dy: r[i][1] - r[i - 1][1] };
+        }
+        d -= sl;
+      }
+      return { x: r[0][0], y: r[0][1], dx: 1, dy: 0 };
+    }
+    // a little variety for the villagers without odd colours: lighter and darker cloth, a dusty look
+    var LOOKS = ["", "brightness(1.15)", "brightness(0.8) saturate(0.7)", "sepia(0.35) brightness(1.05)",
+                 "saturate(1.3) brightness(0.92)", "hue-rotate(-12deg) saturate(1.2)"];
+    var walkers = [], n = 0;
+    ROUTES.forEach(function (route) {
+      var L = len(route.pts);
+      route.kinds.forEach(function (kname) {
+        var kind = KINDS[kname];
+        var el = document.createElement("div");
+        el.style.cssText = "position:absolute;left:0;top:0;background-repeat:no-repeat;will-change:transform;" +
+          "filter:" + (kname === "villager" ? LOOKS[n % LOOKS.length] : "") + " drop-shadow(0 2px 2px rgba(0,0,0,.45))";
+        layer.appendChild(el);
+        n++;
+        walkers.push({ el: el, r: route.pts, L: L, d: Math.random() * L, dir: Math.random() < 0.5 ? 1 : -1,
+                       v: kind.v[0] + Math.random() * (kind.v[1] - kind.v[0]), rest: 0, ph: Math.random() * FRAMES,
+                       name: kname, kind: kind, face: "", w: 0 });
+      });
+    });
+    var last = 0;
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (document.hidden || now - last < 33) return;
+      var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
+      walkers.forEach(function (w) {
+        if (w.rest > 0) { w.rest -= dt; return; }
+        w.d += w.dir * w.v * dt;
+        if (w.d > w.L || w.d < 0) { w.d = Math.max(0, Math.min(w.L, w.d)); w.dir = -w.dir; w.rest = 1 + Math.random() * 4; }
+        var p = at(w.r, w.d), dx = p.dx * w.dir, dy = p.dy * w.dir;
+        var face = (dy > 0 ? "front" : "back");
+        if (face !== w.face) {
+          w.face = face;
+          var cell = w.kind[face];
+          w.w = w.kind.h * cell[0] / cell[1];
+          w.el.style.width = (w.w * SC) + "px";
+          w.el.style.height = (w.kind.h * SC) + "px";
+          w.el.style.backgroundSize = (w.w * SC * FRAMES) + "px 100%";
+          w.el.style.backgroundImage = "url(" + ASSET + "walkers/" + w.name + "_" + face + ".webp)";
+        }
+        w.ph += dt * 12 * (w.v / ((w.kind.v[0] + w.kind.v[1]) / 2));
+        var f = Math.floor(w.ph) % FRAMES;
+        w.el.style.backgroundPosition = (-f * w.w * SC) + "px 0";
+        var flip = dx > 0 ? " scaleX(-1)" : "";
+        w.el.style.transform = "translate(" + ((p.x - w.w / 2) * SC) + "px," + ((p.y - w.kind.h) * SC) + "px)" + flip;
+      });
+    }
+    requestAnimationFrame(frame);
+  })();
+
   // ------------------------------------------------------------------ the city on fire
   // After a lost castle battle the city burns (fire_until, part 59): flames and smoke over the Keep.
   var fireEl = null, lastBurning = false;
