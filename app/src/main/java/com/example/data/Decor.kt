@@ -109,6 +109,7 @@ object Decor {
         "FAIRY_KEEP" -> "skin_fairy"
         "JADE_KEEP" -> "skin_jade"
         "ZOMBIE_KEEP" -> "skin_zombie"
+        "OATH_KEEP" -> "skin_oath"   // part 224
         else -> null
     }
 
@@ -134,6 +135,7 @@ object Decor {
         "FAIRY_KEEP" -> 0xFF5FE0C0
         "JADE_KEEP" -> 0xFF7FE8C8
         "ZOMBIE_KEEP" -> 0xFF7CFF4A
+        "OATH_KEEP" -> 0xFFFFB347
         else -> null
     }
 
@@ -181,6 +183,7 @@ object Decor {
         "skin_jade" to AnimSpec(cols = 8, frames = 40, fps = 12f, pingPong = false),
         // part 200: Zombie Golem, a 2.75 s loop (tools/art/black_anim.py)
         "skin_zombie" to AnimSpec(cols = 6, frames = 33, fps = 12f, pingPong = false),
+        "skin_oath" to AnimSpec(cols = 6, frames = 31, fps = 9f, pingPong = false),   // part 224
         // part 204: walking armies (march skins)
         "march_standard" to AnimSpec(cols = 6, frames = 32, fps = 12f, pingPong = false),
         "march_zombie" to AnimSpec(cols = 5, frames = 24, fps = 12f, pingPong = false),

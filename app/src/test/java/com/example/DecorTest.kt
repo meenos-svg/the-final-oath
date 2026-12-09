@@ -94,6 +94,9 @@ class DecorTest {
 
     @Test fun zombieGolemArt() {
         assertEquals("skin_zombie", Decor.castleSprite("ZOMBIE_KEEP"))
+        assertEquals("skin_oath", Decor.castleSprite("OATH_KEEP"))
+        assertTrue(Decor.skinAura("OATH_KEEP") != null)
+        assertTrue(Decor.ANIMS.containsKey("skin_oath"))
         val spec = Decor.ANIMS["skin_zombie"]!!
         assertEquals(33, spec.frames); assertEquals(6, spec.rows)
         assertTrue(Decor.skinAura("ZOMBIE_KEEP") != null)
