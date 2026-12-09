@@ -638,6 +638,9 @@
   })();
 
   // ------------------------------------------------------------------ townsfolk (part 223)
+  // part 228: hidden once zoomed out past the opening view (they're a few px tall there, and the strips shimmered)
+  var walkerLayer = null;
+  function walkMinZ() { var s = screenSize(); return Math.max(s.w / TOWN, s.h / TOWN) * 0.95; }
   // People walking the city's roads, stairs and bridges. Each walker is a 12-frame stride strip (walkers/*_front:
   // walking toward the viewer, to the left; *_back: away from the viewer, to the left), mirrored for the right.
   // They stroll a route one way, rest a moment, and stroll back. Under the buildings, over the ground.
@@ -650,6 +653,9 @@
       merchant: { front: [108, 110], back: [102, 110], h: 50, v: [10, 15] }
     };
     var FRAMES = 12;
+    // part 228: each cell sits in a GUT-px transparent gutter (half each side), so a zoomed-out (mip-mapped) strip
+    // never bleeds a sliver of the next frame into this one
+    var GUT = 24;
     // Routes in map px (city.jpg), along roads, stairs, bridges and wall walks; who walks each.
     var ROUTES = [
       { kinds: ["knight", "villager", "merchant"], pts: [[1025, 1665], [1020, 1780], [1015, 1900], [1010, 2030]] },     // out of the gate
@@ -667,7 +673,8 @@
       { kinds: ["soldier"], pts: [[1460, 1460], [1650, 1330], [1820, 1205]] }                              // wall walk, east
     ];
     var layer = document.createElement("div");
-    layer.style.cssText = "position:absolute;left:0;top:0;pointer-events:none";
+    layer.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;transition:opacity .25s";
+    walkerLayer = layer;
     world.insertBefore(layer, spriteLayer);
     function len(r) { var t = 0; for (var i = 1; i < r.length; i++) t += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return t; }
     function at(r, d) {
@@ -691,7 +698,8 @@
       route.kinds.forEach(function (kname) {
         var kind = KINDS[kname];
         var el = document.createElement("div");
-        el.style.cssText = "position:absolute;left:0;top:0;background-repeat:no-repeat;will-change:transform;" +
+        // part 228: no will-change (a layer per walker was rasterised at one scale and smeared when the city zoomed)
+        el.style.cssText = "position:absolute;left:0;top:0;background-repeat:no-repeat;" +
           "filter:" + (kname === "villager" ? LOOKS[n % LOOKS.length] : "") + " drop-shadow(0 2px 2px rgba(0,0,0,.45))";
         layer.appendChild(el);
         n++;
@@ -704,6 +712,7 @@
     function frame(now) {
       requestAnimationFrame(frame);
       if (document.hidden || now - last < 33) return;
+      if (cam.z < walkMinZ()) { last = now; return; }   // part 228: too small to see when zoomed far out
       var dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
       walkers.forEach(function (w) {
         if (w.rest > 0) { w.rest -= dt; return; }
@@ -717,12 +726,13 @@
           w.w = w.kind.h * cell[0] / cell[1];
           w.el.style.width = (w.w * SC) + "px";
           w.el.style.height = (w.kind.h * SC) + "px";
-          w.el.style.backgroundSize = (w.w * SC * FRAMES) + "px 100%";
+          w.k = (cell[0] + GUT) / cell[0];   // strip stride per cell, in cell widths
+          w.el.style.backgroundSize = (w.w * SC * FRAMES * w.k) + "px 100%";
           w.el.style.backgroundImage = "url(" + ASSET + "walkers/" + w.name + "_" + face + ".webp)";
         }
         w.ph += dt * 12 * (w.v / ((w.kind.v[0] + w.kind.v[1]) / 2));
         var f = Math.floor(w.ph) % FRAMES;
-        w.el.style.backgroundPosition = (-f * w.w * SC) + "px 0";
+        w.el.style.backgroundPosition = (-(f * w.k + (w.k - 1) / 2) * w.w * SC) + "px 0";
         var flip = dx > 0 ? " scaleX(-1)" : "";
         w.el.style.transform = "translate(" + ((p.x - w.w / 2) * SC) + "px," + ((p.y - w.kind.h) * SC) + "px)" + flip;
       });
@@ -969,6 +979,7 @@
   function applyCam() {
     clampCam();
     world.style.transform = "translate(" + cam.tx.toFixed(2) + "px," + cam.ty.toFixed(2) + "px) scale(" + cam.z.toFixed(4) + ")";
+    if (walkerLayer) walkerLayer.style.opacity = cam.z < walkMinZ() ? "0" : "1";
     var inv = 1 / cam.z;
     for (var i = 0; i < scaledEls.length; i++) {
       var s = scaledEls[i];
