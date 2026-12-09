@@ -21,6 +21,12 @@ def main(folder):
     a = np.asarray(src).astype(int)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     lava = (r > 190) & (g > 50) & (g < 215) & (b < 110) & (r - b > 120)
+    # part 226: ripe wheat fields match the lava colour too. Fields are dense patches of yellow-orange (red only ~45
+    # above green); lava is redder (~110), and torches are small isolated specks. Drop dense, yellow patches.
+    win = 61
+    dens = ndimage.uniform_filter(lava.astype(float), win)
+    rg = ndimage.uniform_filter(np.where(lava, r - g, 0).astype(float), win) / np.maximum(dens, 1e-6)
+    lava &= ~((dens > 0.12) & (rg < 75))
     water = (b - r > 12) & (b > 55) & (b - g > -6)
     water[: int(H * 0.06)] = False   # sky behind the mountains
     # drop specks from the water mask (blue-grey rocks), keep the river and ponds
@@ -51,6 +57,9 @@ def main(folder):
                     smoke.append([x, int(top)])
     # torch and brazier flames: small bright yellow-white blobs (part 221b: the bright, golden-hour city)
     torch = (r > 235) & (g > 170) & (b < 150) & (r - b > 110)
+    # not in ripe wheat: fields are wide patches of straw-yellow; torches stand alone
+    straw = (r > 160) & (g > 120) & (b < 120) & (r - g < 60)
+    torch &= ndimage.uniform_filter(straw.astype(float), 81) < 0.2
     lab, n = ndimage.label(torch)
     if n:
         idx = range(1, n + 1)

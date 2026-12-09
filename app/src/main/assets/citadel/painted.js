@@ -19,21 +19,23 @@
   var TOWN = 2048;         // zoom reference: the old town painting's width
 
   // Pads in map pixels (centre of each paved platform), from the layout the map was painted on.
-  // Part 222: the golden-hour castle on terraces (Gemini). Pads measured from the painting.
+  // Part 226: the true 2:1 isometric citadel (Gemini layout over a pad guide in our exact angle, realistic repaint;
+  // buildings sit square): keep terrace under the waterfall, three walled terraces stepping down to the south gate.
   var PADS = {
-    KEEP: [1145, 640],
-    ALLIANCE_HALL: [1190, 345], WATCHTOWER: [1400, 365],              // the high terrace under the mountain
-    ACADEMY: [610, 1010], EMBASSY: [1325, 1042],                       // upper terrace, either side of the plaza
-    ARCHERY: [860, 1115], STOREHOUSE: [1182, 1115],                    // middle terrace
-    MAGE_SPIRE: [430, 1220], SIEGE: [648, 1307], FORGE: [1367, 1337],  // lower terrace
-    BARRACKS: [850, 1418], STABLES: [1212, 1420],                      // by the gate road
-    MINT: [[545, 275], [400, 365], [695, 330], [540, 440]],
-    QUARRY: [[250, 783], [112, 850], [366, 850], [250, 932]],
-    LUMBER: [[1855, 910], [1710, 990], [1950, 990], [1830, 1070]],
-    HOSPITAL: [[290, 1674], [150, 1749], [430, 1749], [290, 1829]],
-    FARM: [[850, 1849], [1239, 1824], [685, 1964], [1439, 1914]],
-    DRILL: [[1814, 1609], [1674, 1684], [1949, 1684], [1814, 1764]],
-    SANCTUM: [[990, 850]]   // the round plaza in front of the keep
+    KEEP: [1280, 400],                                                 // the high terrace under the mountain
+    ALLIANCE_HALL: [1130, 625],                                        // the terrace below it
+    ACADEMY: [630, 1050], EMBASSY: [1345, 1070],                       // upper courtyard, either wing
+    ARCHERY: [870, 1125], STOREHOUSE: [1180, 1125],                    // upper courtyard, by the grand stairs
+    MAGE_SPIRE: [450, 1245], SIEGE: [610, 1335],                       // lower courtyard, west
+    FORGE: [1440, 1340], WATCHTOWER: [1565, 1265],                     // lower courtyard, east
+    BARRACKS: [830, 1440], STABLES: [1225, 1440],                      // either side of the gate road
+    MINT: [[470, 290], [660, 300], [420, 410], [600, 420]],
+    QUARRY: [[230, 790], [420, 800], [130, 910], [310, 930]],
+    LUMBER: [[1690, 930], [1890, 960], [1700, 1080], [1880, 1100]],
+    HOSPITAL: [[230, 1700], [430, 1710], [140, 1800], [330, 1820]],
+    FARM: [[840, 1860], [1250, 1820], [1520, 1965], [1210, 1990]],
+    DRILL: [[1690, 1650], [1960, 1660], [1760, 1785], [1925, 1795]],
+    SANCTUM: [[955, 850]]   // the third terrace, inside the walls
   };
   var GROUND = 30;         // map px from a pad's centre down to where a building stands
 
@@ -56,7 +58,7 @@
     WATCHTOWER: { label: "Watchtower", sprites: ["watchtower_1.webp", "watchtower_2.webp", "watchtower_3.webp", "watchtower_4.webp"], w: [302, 303, 303, 310], ground: 52 },
     HOSPITAL: { label: "Field Hospital", sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [241, 241, 241, 241], ground: 47 },
     // The south gatehouse painted into the map: a tap area.
-    WALL: { label: "City Wall", at: [1025, 1600], box: [905, 1470, 245, 170] },
+    WALL: { label: "City Wall", at: [1022, 1670], box: [900, 1470, 245, 210] },
     FORGE: { label: "Blacksmith Forge", sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [302, 301, 301, 301], ground: 60 },
     STOREHOUSE: { label: "Storehouse", sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [302, 302, 301, 302], ground: 55 },
     MAGE_SPIRE: { label: "Mage Spire", sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [302, 302, 301, 305], ground: 54 },
@@ -93,8 +95,8 @@
   });
 
   // District banners, map pixels.
-  var DISTRICTS = [["Gold Mines", 545, 190], ["Quarries", 240, 690], ["Sawmills", 1830, 820],
-                   ["Field Camp", 290, 1580], ["Farmlands", 1050, 1800], ["Drill Yard", 1814, 1530]];
+  var DISTRICTS = [["Gold Mines", 540, 200], ["Quarries", 270, 700], ["Sawmills", 1790, 840],
+                   ["Field Camp", 290, 1610], ["Farmlands", 1050, 1780], ["Drill Yard", 1830, 1560]];
   var KEYS = Object.keys(BUILDINGS);
   var DOT = { FOOD: "#e8b04a", TIMBER: "#6fae5c", STONE: "#b8b6ae", GOLD: "#ffd95c" };
 
@@ -452,7 +454,7 @@
   // ------------------------------------------------------------------ the Drill Yard flag
   // A war banner on the parade ground between the Drill Grounds: tap it for Troop Details.
   (function () {
-    var FX = 1814 * SC, FY = 1690 * SC, FW = 140, FH = 291;   // world px: centre of the stone base, size (art 300x624)
+    var FX = 1830 * SC, FY = 1715 * SC, FW = 140, FH = 291;   // world px: centre of the stone base, size (art 300x624)
     var el = document.createElement("div");
     el.className = "sprite drill-flag";
     el.style.left = (FX - FW / 2) + "px";
@@ -474,7 +476,7 @@
   // ------------------------------------------------------------------ the Statue of Oath (part 220)
   // Outside the main gate, by the road: tap it for the Strategy Center, the guide to how the game works.
   (function () {
-    var SX = 1190 * SC, SY = 1690 * SC, SW = 120, SH = 240;   // world px: centre of the base, size
+    var SX = 1160 * SC, SY = 1705 * SC, SW = 120, SH = 240;   // world px: centre of the base, size
     function open(ev) {
       ev.stopPropagation();
       if (dragged) return;
@@ -650,19 +652,19 @@
     var FRAMES = 12;
     // Routes in map px (city.jpg), along roads, stairs, bridges and wall walks; who walks each.
     var ROUTES = [
-      { kinds: ["knight", "villager", "merchant"], pts: [[1024, 1600], [1012, 1720], [996, 1860], [990, 2010]] },     // the gate road south
-      { kinds: ["knight", "villager"], pts: [[1024, 1590], [1024, 1470], [1024, 1330]] },                  // through the gate
-      { kinds: ["villager", "soldier"], pts: [[1020, 1325], [880, 1318], [720, 1290], [560, 1220]] },      // lower court, west
-      { kinds: ["villager", "merchant"], pts: [[1028, 1325], [1170, 1318], [1330, 1290], [1490, 1220]] },  // lower court, east
-      { kinds: ["villager"], pts: [[1024, 1300], [1024, 1220], [1024, 1160]] },                            // the grand stairs
-      { kinds: ["villager", "soldier", "merchant"], pts: [[660, 1075], [840, 1078], [1020, 1080], [1200, 1078], [1380, 1075]] }, // middle terrace
-      { kinds: ["knight", "merchant"], pts: [[1000, 1700], [880, 1665], [760, 1635], [560, 1585]] },       // to the field camp
-      { kinds: ["knight"], pts: [[1720, 1290], [1800, 1255], [1920, 1220]] },                               // the east bridge
-      { kinds: ["villager", "knight"], pts: [[150, 1290], [220, 1180], [290, 1070]] },                      // west road
-      { kinds: ["villager", "soldier"], pts: [[820, 840], [940, 845], [1080, 840]] },                      // across the plaza
-      { kinds: ["soldier"], pts: [[1030, 800], [1040, 750], [1050, 700]] },                                // stairs up to the keep
-      { kinds: ["soldier"], pts: [[300, 1305], [600, 1425], [870, 1530]] },                                // wall walk, west
-      { kinds: ["soldier"], pts: [[1170, 1505], [1440, 1400], [1700, 1290]] }                              // wall walk, east
+      { kinds: ["knight", "villager", "merchant"], pts: [[1025, 1665], [1020, 1780], [1015, 1900], [1010, 2030]] },     // out of the gate
+      { kinds: ["knight", "villager"], pts: [[1025, 1660], [1025, 1540], [1025, 1430], [1022, 1345]] },    // through the gate
+      { kinds: ["villager", "soldier"], pts: [[1000, 1350], [850, 1370], [700, 1365], [560, 1300]] },      // lower court, west
+      { kinds: ["villager", "merchant"], pts: [[1045, 1350], [1190, 1370], [1340, 1365], [1480, 1300]] },  // lower court, east
+      { kinds: ["villager"], pts: [[1022, 1335], [1022, 1250], [1022, 1170]] },                            // the grand stairs
+      { kinds: ["villager", "soldier", "merchant"], pts: [[620, 1110], [800, 1160], [1022, 1170], [1240, 1160], [1420, 1110]] }, // upper courtyard
+      { kinds: ["knight", "merchant"], pts: [[940, 1668], [800, 1640], [660, 1610], [510, 1580]] },        // to the field camp
+      { kinds: ["knight"], pts: [[1480, 520], [1600, 560], [1740, 615], [1860, 670]] },                     // the bridge over the river
+      { kinds: ["villager", "knight"], pts: [[90, 1400], [130, 1250], [110, 1100]] },                       // west road
+      { kinds: ["villager", "soldier"], pts: [[850, 850], [960, 870], [1070, 850]] },                      // across the sanctum terrace
+      { kinds: ["soldier", "villager"], pts: [[1171, 1030], [1125, 985], [1083, 936]] },                                 // stairs up to the keep
+      { kinds: ["soldier"], pts: [[170, 1175], [520, 1360], [870, 1530]] },                                // wall walk, west
+      { kinds: ["soldier"], pts: [[1460, 1460], [1650, 1330], [1820, 1205]] }                              // wall walk, east
     ];
     var layer = document.createElement("div");
     layer.style.cssText = "position:absolute;left:0;top:0;pointer-events:none";
@@ -904,38 +906,7 @@
   // map effects, placed in map pixels
   function fxm(cls, x, y, style) { return fx(cls, x * SC, y * SC, style); }
 
-  // lava glow along the north-west lava river and the volcano craters
-  [[60, 320, 160], [200, 360, 170], [330, 420, 170], [420, 500, 160], [520, 580, 170], [620, 610, 160], [700, 630, 140],
-   [490, 150, 120], [965, 50, 140], [1310, 70, 110], [1480, 150, 110]].forEach(function (p, i) {
-    fxm("glow", p[0] - p[2] / 2, p[1] - p[2] / 2, { width: (p[2] * SC) + "px", height: (p[2] * SC) + "px", "animation-delay": (i * 0.37) + "s" });
-  });
-  for (var e = 0; e < 36; e++) {
-    var lavaPts = [[200, 360], [330, 420], [520, 580], [620, 610], [965, 60], [490, 150]];
-    var lp = lavaPts[e % lavaPts.length];
-    fxm("ember", lp[0] + Math.sin(e * 3.1) * 40, lp[1] + Math.cos(e * 2.3) * 25, {
-      "--dx": (Math.sin(e) * 24).toFixed(0) + "px",
-      "animation-duration": (2.2 + (e % 5) * 0.5) + "s",
-      "animation-delay": (-(e * 0.41) % 3) + "s"
-    });
-  }
-  // volcano smoke
-  [[480, 120], [960, 30], [1300, 50], [1500, 120]].forEach(function (v, vi) {
-    for (var s2 = 0; s2 < 4; s2++) fxm("smoke", v[0] - 12, v[1] - 9, { "animation-delay": (-(s2 * 1.75 + vi * 0.9)) + "s" });
-  });
-  // torches and braziers on the walls, the keep and the gate; camp fires
-  [[885, 1335], [1040, 1335], [910, 1185], [1068, 1185], [818, 725], [1155, 718], [310, 900], [1625, 900],
-   [430, 940], [1520, 940], [570, 775], [1390, 770], [580, 1020], [1380, 1030], [920, 1075], [1068, 1075],
-   [740, 190], [895, 205], [1025, 225], [1195, 200], [1228, 285], [1415, 305], [537, 268], [690, 285],
-   [345, 1405], [228, 1645]].forEach(function (p, i) {
-    fxm("flame-glow torch", p[0] - 7, p[1] - 9, { "animation-delay": (i * 0.07) + "s" });
-  });
-  [[345, 1400], [228, 1640]].forEach(function (v, vi) {
-    for (var k = 0; k < 3; k++) fxm("smoke chimney", v[0] - 8, v[1] - 12, { "animation-delay": (-(k * 2.3 + vi * 1.3)) + "s" });
-  });
-  // sparkles on the river
-  [[1180, 1380], [1120, 1480], [1140, 1600], [1190, 1720], [1160, 1850], [1130, 1980]].forEach(function (p, i) {
-    fxm("sparkle", p[0], p[1], { "animation-delay": (i * 0.61) + "s" });
-  });
+  // (lava, torches, crater smoke and river shimmer come from fx.json, worked out from city.jpg by tools/art/city_fx.py)
   // a flock of birds crossing now and then
   for (var b2 = 0; b2 < 5; b2++) {
     fx("bird", -60 - b2 * 22, 1500 + b2 * 12, { "animation-duration": "30s", "animation-delay": (-(b2 * 0.6)) + "s" });
