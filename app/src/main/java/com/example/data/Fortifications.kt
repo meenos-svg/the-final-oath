@@ -45,6 +45,9 @@ object Fortifications {
     /** Share of the trap price you pay: research now speeds building and cheapens repairs instead (part 53). */
     @Suppress("UNUSED_PARAMETER")
     fun trapPriceMult(e: PlayerEmpire): Double = 1.0
+    /** Part 226: upkeep stops at the Storehouse's safe Food (or where you already were, if below it); never below 0. */
+    fun foodAfterUpkeep(stored: Long, pending: Long, safe: Long): Long =
+        maxOf(stored + pending, minOf(stored, safe), 0L)
     /** Food & timber safe from raids at a Storehouse level (stone 40% of it, gold 10%). */
     fun storehouseSafe(level: Long): Long = BuildingCurves.vault(level, ResourceType.FOOD)
 

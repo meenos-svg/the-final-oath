@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `225` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `225` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `227` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `227` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -203,3 +203,5 @@ throwaway project, never on the live game.
 | 219 | **Teleport rules**: a precise teleport has no castle-level zone pass; the only limit besides open ground is the gate rule (into another district only through gates your side holds, once realm wars launch); a random teleport always lands in the district you are in |
 | 224 | **Oathsworn Bastion**: an animated castle skin (stone knight with a golden sword in a black fortress), gift-only like the Zombie Golem: +2% Troop attack owned, +4% attack and +3% defense equipped |
 | 225 | **Food Rations**: six Gem Shop / bag items, -25% or -50% army Food upkeep for 1, 3 or 7 days (1-day ones also for Honor). Strongest running ration counts; rations now stack on top of the 50% cap on permanent upkeep cuts (total cap 90%) |
+| 226 | **Storehouse Food is safe from upkeep**: army upkeep drains loose Food only down to the Storehouse's safe amount (`cf_vault_safe(p, 'food')`), not to 0; below it nothing is eaten |
+| 227 | **Storehouse Exchange (Transmute)**: open resource → open resource. Weights Food 1, Wood 1, Stone 20/9, Gold 25/3; fee 30% (Lv 1) → 15% (Lv 25) up to a daily quota (250K → 15M Food-equivalent), 40% up to 250% of it, then refused until 00:00 UTC. Sealed while a hostile march or rally is incoming. `rpc_get_storehouse_exchange_state`, `rpc_transmute_resources` |

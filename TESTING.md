@@ -1762,6 +1762,10 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 5. Stats & Bonuses → Troop upkeep reduction: the "boost" line shows 25 or 50.
 
 
+## Storehouse Food safe from upkeep (SQL 226)
+1. With more upkeep than farm output, your Food drains only down to the Storehouse's safe amount (Storehouse → safe Food), then stops.
+2. Below that amount, upkeep takes nothing; farms keep adding Food.
+3. The HUD Food counter doesn't tick below the safe amount between refreshes.
 ## Storehouse Exchange (SQL 227)
 1. Storehouse → **⚖ Open Exchange**. The top row shows each open resource and how much is exposed above the Storehouse's safe amount.
 2. Pick Give and Receive (the same resource can't be picked twice); the ratio line shows e.g. "8.3 Food : 1 Gold".

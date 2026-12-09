@@ -201,7 +201,7 @@ private fun ResourceDetail(r: ResourceProduction, e: Economy, nowMs: Long, boost
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x55D9B45A)))
         MathLine("Net hourly gain", (if (r.net >= 0) "+" else "") + EconomyFormat.full(r.net) + " / hr", bold = true, color = if (r.net >= 0) Emerald else Amber)
-        if (r.res == ResourceType.FOOD && r.net < 0) Text("Upkeep is more than your farms make: stored Food drains toward 0, but troops never starve or desert.",
+        if (r.res == ResourceType.FOOD && r.net < 0) Text("Upkeep is more than your farms make: loose Food drains, but troops never eat the Food your Storehouse protects, and never starve or desert.",
             color = Amber, fontSize = 12.sp)
         Text("Your estate stores up to ${e.storeHours} hours of output while you're away.", color = WeatheredAsh, fontSize = 12.sp)
         if (e.inTurf) Text("Inside your alliance's territory: +15% city output.", color = Emerald, fontSize = 12.sp)
