@@ -41,8 +41,8 @@
   // `w` is the picture width per stage, in world pixels.
   var BUILDINGS = {
     // Painted by Gemini to match the map (part 87): the obsidian castle, 4 levels, on the raised terrace.
-    KEEP: { label: "Castle", sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [422, 422, 422, 422], flames: [], ground: 80 },
-    ALLIANCE_HALL: { label: "Hall of War", sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [264, 264, 264, 263], ground: 50 },
+    KEEP: { label: "Castle", sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [422, 422, 422, 422], flames: [], ground: 80, skew: -0.19 },
+    ALLIANCE_HALL: { label: "Hall of War", sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [264, 264, 264, 263], ground: 50, skew: -0.19 },
     BARRACKS: { label: "Barracks", sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [302, 301, 301, 301], ground: 55 },
     ARCHERY: { label: "Archery Range", sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [302, 301, 301, 301], ground: 59 },
     SIEGE: { label: "Siege Workshop", sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [302, 301, 301, 301], ground: 57 },
@@ -53,7 +53,7 @@
     // Painted by Gemini to match the map (part 85): Hall, Academy, Embassy, Mage Spire, Drill Grounds, Barracks, Archery, Siege, Stables, Forge, Storehouse, Field Hospital, Farm, Sawmill, Quarry, Gold Mine, Watchtower.
     DRILL: { label: "Drill Grounds", sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [242, 242, 242, 242], ground: 48 },
     ACADEMY: { label: "Academy", sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [302, 302, 302, 304], ground: 54 },
-    WATCHTOWER: { label: "Watchtower", sprites: ["watchtower_1.webp", "watchtower_2.webp", "watchtower_3.webp", "watchtower_4.webp"], w: [302, 303, 303, 310], ground: 52 },
+    WATCHTOWER: { label: "Watchtower", sprites: ["watchtower_1.webp", "watchtower_2.webp", "watchtower_3.webp", "watchtower_4.webp"], w: [302, 303, 303, 310], ground: 52, skew: -0.19 },
     HOSPITAL: { label: "Field Hospital", sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [241, 241, 241, 241], ground: 47 },
     // The south gatehouse painted into the map: a tap area.
     WALL: { label: "City Wall", at: [1025, 1600], box: [905, 1470, 245, 170] },
@@ -808,6 +808,13 @@
       n.sprite.style.left = (b.x - w / 2) + "px";
       n.sprite.style.top = (b.y - h) + "px";
       n.sprite.style.width = w + "px";
+      // part 225: the top terraces were painted from a slightly turned camera (their paving runs at slopes ~+0.30 and
+      // -0.69, not the buildings' 2:1 +/-0.5); a vertical shear about the foundation's centre matches them and keeps
+      // walls upright
+      if (b.skew) {
+        n.sprite.style.transformOrigin = "50% " + (h - (b.ground || GROUND) * SC) + "px";
+        n.sprite.style.transform = "skewY(" + (Math.atan(b.skew) * 180 / Math.PI) + "deg)";
+      }
       n.peakY = b.y - h;
       (n.smokeEls || []).forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
       n.smokeEls = [];
