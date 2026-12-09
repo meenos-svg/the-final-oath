@@ -209,6 +209,8 @@ object Decor {
         "march_zombie" to AnimSpec(cols = 5, frames = 24, fps = 12f, pingPong = false),
         "march_infernal" to AnimSpec(cols = 5, frames = 23, fps = 12f, pingPong = false),
         "march_vanguard" to AnimSpec(cols = 5, frames = 24, fps = 12f, pingPong = false),
+        "march_vanguard_front" to AnimSpec(cols = 8, frames = 16, fps = 14.8f, pingPong = false),   // part 227b: Gemini clips
+        "march_vanguard_back" to AnimSpec(cols = 8, frames = 16, fps = 8.5f, pingPong = false),
         // part 203: Meteor Strike teleport landing (plays once)
         "fx_meteor" to AnimSpec(cols = 6, frames = 36, fps = 12f, pingPong = false),
         // part 201: the rest of the set; the wings play forward and back (one 3 s clip, so the flap never jumps)
