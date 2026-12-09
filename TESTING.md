@@ -1761,3 +1761,10 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 4. Buy one into the bag (Stock), then use it from My Items: same effect.
 5. Stats & Bonuses → Troop upkeep reduction: the "boost" line shows 25 or 50.
 
+
+## Storehouse Exchange (SQL 227)
+1. Storehouse → **⚖ Open Exchange**. The top row shows each open resource and how much is exposed above the Storehouse's safe amount.
+2. Pick Give and Receive (the same resource can't be picked twice); the ratio line shows e.g. "8.3 Food : 1 Gold".
+3. Slide or tap 25% / 50% / Clean max / Exposed only; the preview shows before fees → fee → you receive, and matches what arrives.
+4. Past the daily clean quota the badge turns amber "40% surcharge"; at 250% it's red "Daily limit reached" and Exchange is refused until 00:00 UTC.
+5. While an enemy march or rally heads for your castle, a red "Storehouse sealed" banner shows and Exchange is disabled (also refused by the server).
