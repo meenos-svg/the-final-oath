@@ -1,5 +1,6 @@
 package com.example.ui
 
+import com.example.data.Decor
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -272,9 +273,12 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                 val mp = painter.marchPoint
                 m.at(m.progress(nowMs), mp)
                 val wx = IsoMath.worldX(mp[0], mp[1]); val wy = IsoMath.worldY(mp[0], mp[1])
-                val army = m.sprite?.let { frame.sprites[it] }
-                if (army != null) drawMarchArmy(army, m.sprite, wx, wy, IsoMath.worldX(mp[2], mp[3]), m.color, nowMs + m.startMs % 997)
-                else drawIsoMarchAvatar(p, wx, wy, IsoMath.worldX(mp[2], mp[3]), IsoMath.worldY(mp[2], mp[3]), m.color)
+                val sdx = IsoMath.worldX(mp[2], mp[3]); val sdy = IsoMath.worldY(mp[2], mp[3])
+                // part 227: the army faces the way it's heading (3/4 clips toward / away from the viewer where the skin has them)
+                val face = m.sprite?.let { Decor.marchFacing(it, sdx, sdy) { n -> frame.sprites.containsKey(n) } }
+                val army = face?.let { frame.sprites[it.first] }
+                if (army != null) drawMarchArmy(army, face.first, wx, wy, if (face.second) -1f else 1f, m.color, nowMs + m.startMs % 997)
+                else drawIsoMarchAvatar(p, wx, wy, sdx, sdy, m.color)
             }
         }
         val dec = frame.decals
@@ -645,14 +649,14 @@ fun DrawScope.drawLanding(spec: com.example.data.LandingSpec, t: Float, cx: Floa
 
 /**
  * Part 204: a march skin's army walking at the head of its march: the owner's colour as a ring at its feet, the sheet's
- * current frame, flipped when the march heads left on screen ([dirX] < 0).
+ * current frame, mirrored when [dirX] < 0 (part 227: the caller picks the sheet and mirroring, Decor.marchFacing).
  */
 fun DrawScope.drawMarchArmy(sheet: ImageBitmap, name: String?, wx: Float, wy: Float, dirX: Float, color: Color, clockMs: Long) {
     val (src, sz) = DecorAnimArt.cell(name, sheet, clockMs)
     val w = 190f; val h = w * sz.height / sz.width
     drawIsoRing(wx, wy + 4f, 44f, Color(0x66000000))
     drawIsoRing(wx, wy + 4f, 46f, color.copy(alpha = 0.85f), 4f)
-    val left = (wx - w / 2).toInt(); val top = (wy - h * 0.88f).toInt()
+    val left = (wx - w / 2).toInt(); val top = (wy - h * (if (name?.endsWith("_front") == true || name?.endsWith("_back") == true) 0.97f else 0.88f)).toInt()
     drawCastShadow(sheet, src, sz, left, top, w.toInt(), h.toInt(), wx, wy)   // part 210
     if (dirX < 0f) {
         withTransform({ scale(-1f, 1f, pivot = Offset(wx, wy)) }) {

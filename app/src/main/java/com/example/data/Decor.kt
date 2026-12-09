@@ -150,6 +150,23 @@ object Decor {
         else -> "march_standard"
     }
 
+    /**
+     * Part 227: which walking-army sheet to draw for a march heading (dx, dy) on screen (y down), and whether to mirror
+     * it. A skin may add two 3/4-view clips: <sheet>_front walks toward the viewer and to the right (down-right) and
+     * <sheet>_back walks away and to the left (up-left); mirrored they cover down-left and up-right. Marches running
+     * mostly sideways, and skins without those clips, use the side-view sheet (walking right). [has] says which sheets exist.
+     */
+    fun marchFacing(side: String, dx: Float, dy: Float, has: (String) -> Boolean): Pair<String, Boolean> {
+        if (kotlin.math.abs(dy) >= 0.3f * kotlin.math.abs(dx)) {
+            if (dy > 0f && has(side + "_front")) return (side + "_front") to (dx < 0f)
+            if (dy < 0f && has(side + "_back")) return (side + "_back") to (dx > 0f)
+        }
+        return side to (dx < 0f)
+    }
+
+    /** Every sheet a march skin may draw with (part 227: the side view plus any 3/4 clips). */
+    fun marchSheetsOf(side: String): List<String> = listOf(side, side + "_front", side + "_back")
+
     /** Teleport landing effects (part 202): the equipped TELEPORT key, "" = the default Arcane Landing. */
     val ARCANE_LANDING = LandingSpec(anim = null, durationMs = 1600L, impactAt = 0.25f)
     val LANDINGS: Map<String, LandingSpec> = mapOf(
@@ -186,6 +203,9 @@ object Decor {
         "skin_oath" to AnimSpec(cols = 6, frames = 31, fps = 9f, pingPong = false),   // part 224
         // part 204: walking armies (march skins)
         "march_standard" to AnimSpec(cols = 6, frames = 32, fps = 12f, pingPong = false),
+        // part 227: 3/4 views (tools/art/walk_cycle.py, KEY_T=4 HOLE_MAX=60): toward the viewer 1.4 s, away 1.9 s per stride
+        "march_standard_front" to AnimSpec(cols = 8, frames = 16, fps = 11.6f, pingPong = false),
+        "march_standard_back" to AnimSpec(cols = 8, frames = 16, fps = 8.3f, pingPong = false),
         "march_zombie" to AnimSpec(cols = 5, frames = 24, fps = 12f, pingPong = false),
         "march_infernal" to AnimSpec(cols = 5, frames = 23, fps = 12f, pingPong = false),
         "march_vanguard" to AnimSpec(cols = 5, frames = 24, fps = 12f, pingPong = false),

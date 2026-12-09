@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Part 223: a walk-in-place clip on black -> a looping walker sprite strip for the citadel.
+"""Part 223 (227: KEY_T / HOLE_MAX env for pure-black clips with dark subjects): a walk-in-place clip on black -> a looping walker sprite strip for the citadel.
 
     python3 tools/art/walk_cycle.py clip.mp4 out.webp [frames=12] [height=96] [last_frame]
 
@@ -20,13 +20,25 @@ tmp = tempfile.mkdtemp()
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, f"{tmp}/f_%03d.png"], check=True)
 fr = [np.asarray(Image.open(f"{tmp}/{n}").convert("RGB")).astype(np.float32) for n in sorted(os.listdir(tmp))][:LAST]
 
+KEY_T = int(os.environ.get("KEY_T", 22))          # brightness that counts as figure (part 227: 4 for pure-black clips)
+HOLE_MAX = int(os.environ.get("HOLE_MAX", 0))     # 0 = fill every hole; else only holes up to this many px (keeps
+                                                  # the black gaps between banner, poles and riders see-through)
+
 def mask(a):
-    m = a.max(2) > 22
+    m = a.max(2) > KEY_T
     lab, n = ndimage.label(m)
     if n == 0: return m
     sizes = ndimage.sum(m, lab, range(1, n + 1))
     keep = np.zeros(n + 1, bool); keep[1:] = sizes >= sizes.max() * 0.04
-    return ndimage.binary_fill_holes(keep[lab])
+    m = keep[lab]
+    if HOLE_MAX <= 0: return ndimage.binary_fill_holes(m)
+    holes = ndimage.binary_fill_holes(m) & ~m
+    hl, hn = ndimage.label(holes)
+    if hn:
+        hs = ndimage.sum(holes, hl, range(1, hn + 1))
+        small = np.zeros(hn + 1, bool); small[1:] = hs <= HOLE_MAX
+        m |= small[hl]
+    return m
 
 ms = [mask(f) for f in fr]
 # one stride: the frame (after a quarter second) whose silhouette best matches frame 2
