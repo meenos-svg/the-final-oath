@@ -1754,3 +1754,10 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 1. Decorate → Castle: Oathsworn Bastion shows (locked for most lords, "Admin gift").
 2. Admin panel → give DECOR "Oathsworn Bastion (castle)" → equip it: on the realm map your castle becomes the animated black fortress with the sword-raising knight, braziers and banners, with a gold glow ring.
 
+## Food Rations (SQL 225)
+1. Gem Shop → Boosts: six Food Rations (25% and 50%, for 1, 3 and 7 days); the 1-day ones can also be bought with Honor Coins.
+2. Buy "Food Ration 25% (1 day)": the buff strip shows "🍖 -25% upkeep 23:59:…"; tap a resource on the top bar → Food: troop upkeep shows the extra 25% cut and the hourly Food loss drops.
+3. Buy another 25% one: its timer grows by a day. Buy a 50% one: the strip shows "🍗 -50% upkeep" instead (only the strongest counts); when it ends, the 25% one is still running.
+4. Buy one into the bag (Stock), then use it from My Items: same effect.
+5. Stats & Bonuses → Troop upkeep reduction: the "boost" line shows 25 or 50.
+
