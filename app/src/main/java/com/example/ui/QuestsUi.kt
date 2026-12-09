@@ -19,6 +19,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -183,14 +188,39 @@ fun GrowthQuestList(growth: List<GrowthQuest>, onClaim: (String) -> Unit, onGo: 
     }
 }
 
-/** The current Main Quest, floating on the city (part 137): tap the text to open Quests, the button to Go or Claim. */
+/**
+ * The current Main Quest, floating on the city (part 137): tap the text to open Quests, the button to Go or Claim.
+ * Part 229: the ‹ tab folds it to a small "Quest" tab at the screen edge (remembered between launches); a green dot
+ * on the folded tab means a reward is ready.
+ */
 @Composable
 fun QuestFloatBar(ch: ChapterState?, onClaim: (String) -> Unit, onGo: (QuickAction) -> Unit, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val t = Quests.featured(ch) ?: return
-    Row(modifier.widthIn(max = 300.dp).clip(RoundedCornerShape(10.dp))
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE) }
+    var folded by remember { mutableStateOf(prefs.getBoolean("quest_float_folded", false)) }
+    fun setFolded(v: Boolean) { folded = v; prefs.edit().putBoolean("quest_float_folded", v).apply() }
+    if (folded) {
+        Box(modifier.clip(RoundedCornerShape(10.dp))
+            .background(Brush.horizontalGradient(listOf(Color(0xE61A120B), Color(0xCC2A1E12))))
+            .border(1.dp, QzGold.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
+            .clickable { setFolded(false) }.padding(horizontal = 10.dp, vertical = 8.dp).testTag("quest_float_unfold")) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("📜", fontSize = 15.sp)
+                Spacer(Modifier.width(4.dp))
+                Text("Quest ›", color = QzGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                if (t.done) { Spacer(Modifier.width(5.dp)); Box(Modifier.size(8.dp).clip(CircleShape).background(QzGreen)) }
+            }
+        }
+        return
+    }
+    Row(modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(10.dp))
         .background(Brush.horizontalGradient(listOf(Color(0xE61A120B), Color(0xCC2A1E12))))
-        .border(1.dp, QzGold.copy(alpha = 0.7f), RoundedCornerShape(10.dp)).padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+        .border(1.dp, QzGold.copy(alpha = 0.7f), RoundedCornerShape(10.dp)).padding(start = 2.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
         .testTag("quest_float"), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(24.dp).height(40.dp).clickable { setFolded(true) }.testTag("quest_float_fold"), contentAlignment = Alignment.Center) {
+            Text("‹", color = QzGold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
         Column(Modifier.weight(1f, fill = false).clickable(onClick = onOpen)) {
             Text(if (t.core) "CORE QUEST" else "MAIN QUEST", color = QzGold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             Text(t.label, color = QzIvory, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
