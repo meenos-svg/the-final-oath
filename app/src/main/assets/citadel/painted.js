@@ -644,18 +644,19 @@
     var KINDS = {
       villager: { front: [46, 96], back: [46, 96], h: 44, v: [14, 22] },
       soldier: { front: [84, 110], back: [88, 110], h: 50, v: [12, 18] },
-      knight: { front: [121, 130], back: [117, 130], h: 64, v: [26, 36] }
+      knight: { front: [121, 130], back: [117, 130], h: 64, v: [26, 36] },
+      merchant: { front: [108, 110], back: [102, 110], h: 50, v: [10, 15] }
     };
     var FRAMES = 12;
     // Routes in map px (city.jpg), along roads, stairs, bridges and wall walks; who walks each.
     var ROUTES = [
-      { kinds: ["knight", "villager"], pts: [[1024, 1600], [1012, 1720], [996, 1860], [990, 2010]] },     // the gate road south
+      { kinds: ["knight", "villager", "merchant"], pts: [[1024, 1600], [1012, 1720], [996, 1860], [990, 2010]] },     // the gate road south
       { kinds: ["knight", "villager"], pts: [[1024, 1590], [1024, 1470], [1024, 1330]] },                  // through the gate
       { kinds: ["villager", "soldier"], pts: [[1020, 1325], [880, 1318], [720, 1290], [560, 1220]] },      // lower court, west
-      { kinds: ["villager", "villager"], pts: [[1028, 1325], [1170, 1318], [1330, 1290], [1490, 1220]] },  // lower court, east
+      { kinds: ["villager", "merchant"], pts: [[1028, 1325], [1170, 1318], [1330, 1290], [1490, 1220]] },  // lower court, east
       { kinds: ["villager"], pts: [[1024, 1300], [1024, 1220], [1024, 1160]] },                            // the grand stairs
-      { kinds: ["villager", "soldier"], pts: [[660, 1075], [840, 1078], [1020, 1080], [1200, 1078], [1380, 1075]] }, // middle terrace
-      { kinds: ["knight", "villager"], pts: [[1000, 1700], [880, 1665], [760, 1635], [560, 1585]] },       // to the field camp
+      { kinds: ["villager", "soldier", "merchant"], pts: [[660, 1075], [840, 1078], [1020, 1080], [1200, 1078], [1380, 1075]] }, // middle terrace
+      { kinds: ["knight", "merchant"], pts: [[1000, 1700], [880, 1665], [760, 1635], [560, 1585]] },       // to the field camp
       { kinds: ["knight"], pts: [[1720, 1290], [1800, 1255], [1920, 1220]] },                               // the east bridge
       { kinds: ["villager", "knight"], pts: [[150, 1290], [220, 1180], [290, 1070]] },                      // west road
       { kinds: ["villager", "soldier"], pts: [[820, 840], [940, 845], [1080, 840]] },                      // across the plaza
