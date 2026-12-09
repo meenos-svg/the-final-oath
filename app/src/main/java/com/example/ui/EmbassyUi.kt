@@ -116,7 +116,7 @@ fun EmbassyScreen(
                 Text("Alliance members can station troops here. They fight beside yours when the castle is attacked. " +
                     "Room grows with the Embassy and Allied Garrisoning research.", color = Dim, fontSize = 12.sp)
                 if (help.chests > 0) {
-                    GildedButton(text = "Open ${help.chests} alliance chest${if (help.chests == 1L) "" else "s"} 🎁", onClick = help.onOpenChests,
+                    GildedButton(text = "Open ${com.example.data.AllianceGifts.label(help.chests)} 🎁", onClick = help.onOpenChests,
                         modifier = Modifier.fillMaxWidth().testTag("open_chests"))
                 }
                 Text("ALLIANCE HELP", color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
