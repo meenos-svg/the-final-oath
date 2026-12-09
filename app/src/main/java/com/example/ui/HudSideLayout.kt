@@ -10,6 +10,11 @@ import androidx.compose.ui.unit.dp
  * the Quests/Events stack so nothing overlaps.
  */
 object HudSideLayout {
+    /** Part 235: the round side buttons (Quests, Events, Rise) are smaller and stacked tight. */
+    val BUTTON = 46.dp
+    val GAP = 4.dp
+    /** One button + its label + the gap: where the next one in the stack starts. */
+    val STEP = 66.dp
     val RISE_BOTTOM = 268.dp
     val SKILL_BOTTOM = 196.dp
     /** Bottom edge of the Quests + Events stack, below the top inset, plus a little air. */

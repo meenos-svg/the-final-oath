@@ -257,27 +257,28 @@ private fun ClaimButton(ready: Boolean, claimed: Boolean, label: String, onClick
 /** The round Quests button on the Citadel, with a red count of things to collect. */
 @Composable
 fun QuestsButton(badge: Int, onClick: () -> Unit, modifier: Modifier = Modifier, icon: String = "📜", label: String? = null) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    // part 235: a fixed height so the Quests / Events / Rise stack lines up step by step
+    Column(modifier.then(if (label != null) Modifier.height(HudSideLayout.STEP - HudSideLayout.GAP) else Modifier), horizontalAlignment = Alignment.CenterHorizontally) {
         Box {
             Surface(
                 onClick = onClick, shape = CircleShape, color = Color(0xCC1A120B),
                 border = BorderStroke(2.dp, Brush.linearGradient(listOf(Color(0xFFFFE6A0), CrownGold, Color(0xFF7A5A20)))),
-                shadowElevation = 6.dp, modifier = Modifier.size(58.dp)
+                shadowElevation = 6.dp, modifier = Modifier.size(HudSideLayout.BUTTON)
             ) {
-                Box(contentAlignment = Alignment.Center) { Text(icon, fontSize = 28.sp) }
+                Box(contentAlignment = Alignment.Center) { Text(icon, fontSize = 22.sp) }
             }
             if (badge > 0) {
                 Box(
-                    Modifier.align(Alignment.TopEnd).size(22.dp).clip(CircleShape).background(Color(0xFFD7263D))
+                    Modifier.align(Alignment.TopEnd).size(18.dp).clip(CircleShape).background(Color(0xFFD7263D))
                         .border(1.5.dp, Color.White, CircleShape),
                     contentAlignment = Alignment.Center
-                ) { Text("$badge", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                ) { Text("$badge", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
             }
         }
         if (label != null) {
-            Text(label, color = Color(0xFFF7EBD0), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            Text(label, color = Color(0xFFF7EBD0), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                 style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 6f)),
-                modifier = Modifier.padding(top = 2.dp).background(Color(0x99000000), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
+                modifier = Modifier.padding(top = 1.dp).background(Color(0x99000000), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp))
         }
     }
 }
