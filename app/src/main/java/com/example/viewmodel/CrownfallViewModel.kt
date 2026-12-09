@@ -417,8 +417,8 @@ class CrownfallViewModel(
     fun openAllianceChests() {
         runAction {
             spawnRepository.openChests()
-                .onSuccess { n -> postMessage(if (n > 0) "Opened $n alliance chest${if (n == 1L) "" else "s"}!" else "No chests waiting.") }
-                .onFailure { postMessage(it.localizedMessage ?: "Could not open the chests.") }
+                .onSuccess { n -> postMessage(if (n > 0) "Opened ${com.example.data.AllianceGifts.label(n)}!" else "No Alliance Gifts waiting.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not open the Alliance Gifts.") }
         }
     }
 

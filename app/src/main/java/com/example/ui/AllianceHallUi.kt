@@ -166,7 +166,9 @@ fun AllianceHallTab(
     aidOpen: Int,
     activeRallies: Int,
     onOpen: (AlliancePage) -> Unit,
-    onEditAnnouncement: () -> Unit
+    onEditAnnouncement: () -> Unit,
+    gifts: Long = 0L,
+    onOpenGifts: () -> Unit = {}
 ) {
     Column(Modifier.fillMaxSize().background(HallBg).verticalScroll(rememberScrollState())) {
         // ---- header over the alliance painting
@@ -238,6 +240,9 @@ fun AllianceHallTab(
                     color = Color(0xFF6B5A3A), fontSize = 12.sp)
             }
         }
+
+        // ---- part 233: Alliance Gifts from rally bosses
+        AllianceGiftCard(gifts, onOpenGifts, Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
 
         // ---- picture tiles
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

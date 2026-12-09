@@ -246,7 +246,8 @@ fun AllianceScreen(
                             activeRallies = rallies.size,
                             onOpen = { when (it) { AlliancePage.ALLIANCE_TECH -> onContributeTech(); AlliancePage.CITADEL -> onOpenCitadel()
                                 AlliancePage.TECH -> if (help != null) helpOpen = true else page = it
-                                else -> page = it } }, onEditAnnouncement = { showAnnouncement = true }
+                                else -> page = it } }, onEditAnnouncement = { showAnnouncement = true },
+                            gifts = help?.chests ?: 0L, onOpenGifts = { help?.onOpenChests?.invoke() }
                         )
                         1 -> AllianceRanksTab(
                             members = members, applications = applications.size, myRank = myRank, nowEpochMs = nowEpochMs,

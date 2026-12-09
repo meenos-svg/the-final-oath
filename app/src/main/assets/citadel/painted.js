@@ -235,7 +235,7 @@
     if (d.embassy) list.push({ action: "EMBASSY", label: "Reinforce", cls: "" });
     if (d.embassyHelp) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });
     if (d.allianceHall) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });
-    if (d.chests > 0) list.push({ action: "CHESTS", label: "Chests (" + d.chests + ")", cls: "green" });
+    if (d.chests > 0) list.push({ action: "CHESTS", label: "Gifts (" + d.chests + ")", cls: "green" });
     if (d.traps) list.push({ action: "TRAPS", label: "Traps", cls: "red" });
     if (/^DRILL\d?$/.test(key)) list.push({ action: "TROOPS", label: "Troops", cls: "" });
     if (d.sanctum) list.push({ action: "SANCTUM", label: "Skills", cls: "green" });   // part 135

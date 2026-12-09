@@ -89,7 +89,7 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                 }
                 Text(if (honor) "Honor Coins come from alliance tech donations, helps (30) and joining rallies (500). " +
                         "Items come from the alliance's stock: R4/R5 restock with Alliance Funds."
-                     else "Gems come from the daily chest (300), alliance chests and VIP. More sources are on the way.",
+                     else "Gems come from the daily chest (300), Alliance Gifts and VIP. More sources are on the way.",
                     color = WeatheredAsh, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
                 LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     GemItem.SECTIONS.forEach { sec ->

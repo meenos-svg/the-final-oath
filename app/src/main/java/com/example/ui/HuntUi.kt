@@ -109,7 +109,7 @@ fun SpawnSheet(
                     Line("Boss tier", "${b.tier}")
                     Line("Power", formatCompact(b.power))
                     Line("Recommended", b.recommended)
-                    Line("Alliance chest", "${b.chest} chest to every member")
+                    Line("Alliance Gift", "${b.chest} gift to every member")
                     PossibleDrops(drops)
                     Text("Each member's drops scale with their share of the rally (0.5x to 2x).", color = WeatheredAsh,
                         style = MaterialTheme.typography.bodySmall)
