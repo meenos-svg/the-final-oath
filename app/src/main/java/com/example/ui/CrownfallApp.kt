@@ -986,20 +986,17 @@ fun CrownfallMainShell(
                                 // them up beside the stack instead of on top of it.
                                 val hudTop = if (fullBleed) innerPadding.calculateTopPadding() else 0.dp
                                 val hudBottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp
-                                if (selectedTab == 0 || selectedTab == 1) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
-                                    val fit = HudSideLayout.fit(maxHeight, hudTop, hudBottom)
+                                // Part 235: Rise joins the Quests / Events stack (third, same size); the Lord skill crown sits
+                                // bottom-right on both screens, where the realm map always had it.
+                                if (selectedTab == 0 || selectedTab == 1) Box(Modifier.matchParentSize()) {
                                     if (riseWindow && riseState?.open != false) {
                                         RiseFloatingButton(riseState, nowEpochMs, onClick = { riseOpen = true },
-                                            modifier = if (fit.riseBeside) Modifier.align(Alignment.TopEnd).padding(top = hudTop + 12.dp, end = 82.dp)
-                                            else Modifier.align(Alignment.BottomEnd).padding(bottom = hudBottom).padding(end = 8.dp, bottom = HudSideLayout.RISE_BOTTOM))
+                                            modifier = Modifier.align(Alignment.TopEnd).padding(top = hudTop + 12.dp + HudSideLayout.STEP * 2, end = 12.dp))
                                     }
                                     // Part 134: Lord skill quick-cast on the city and realm screens
                                     LordSkillHudButton(
                                         empire = emp, onClick = { skillDrawerOpen = true },
-                                        // map HUD tidy: on the realm map the crown sits at the right end of the location / Return row
-                                        modifier = if (selectedTab == 1) Modifier.align(Alignment.BottomEnd).padding(bottom = hudBottom).padding(end = 8.dp, bottom = 2.dp)
-                                        else if (fit.skillBeside) Modifier.align(Alignment.TopEnd).padding(top = hudTop + 116.dp, end = 82.dp)
-                                        else Modifier.align(Alignment.BottomEnd).padding(bottom = hudBottom).padding(end = 8.dp, bottom = HudSideLayout.SKILL_BOTTOM)
+                                        modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = hudBottom).padding(end = 8.dp, bottom = 2.dp)
                                     )
                                 }
                                 if (selectedTab == 0 || selectedTab == 1) {

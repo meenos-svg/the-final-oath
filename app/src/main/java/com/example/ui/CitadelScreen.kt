@@ -588,7 +588,7 @@ fun CitadelScreen(
             onClick = onOpenEvents,
             icon = "🏆",
             label = "Events",
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 98.dp, end = 12.dp)
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 12.dp + HudSideLayout.STEP, end = 12.dp)
         )
 
         // Quick Find: the overview tab on the left edge
