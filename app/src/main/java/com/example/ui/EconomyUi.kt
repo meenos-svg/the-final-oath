@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -78,7 +79,10 @@ fun ResourceOverviewSheet(
     onRefresh: () -> Unit,
     onSeeSources: () -> Unit,
     onUseBoost: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Part 231: the bag's crates ("res:size" -> count) and opening them, so a tap on a HUD resource lists them. */
+    crates: Map<String, Long> = emptyMap(),
+    onOpenCrate: (String, Long, Int?) -> Unit = { _, _, _ -> }
 ) {
     LaunchedEffect(Unit) { onRefresh() }
     var tab by remember { mutableStateOf(initial) }
@@ -86,7 +90,7 @@ fun ResourceOverviewSheet(
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp).testTag("resource_overview"),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Estate production", color = CrownGold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            if (economy == null) { Text("Counting the harvest…", color = WeatheredAsh); Spacer(Modifier.height(40.dp)); return@Column }
+            if (economy == null) { CrateList(tab, crates, onOpenCrate); Text("Counting the harvest…", color = WeatheredAsh); Spacer(Modifier.height(40.dp)); return@Column }
             // ---- all-resources summary
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 economy.resources.forEach { r ->
@@ -101,10 +105,65 @@ fun ResourceOverviewSheet(
                     }
                 }
             }
+            CrateList(tab, crates, onOpenCrate)   // part 231: your crates of this resource, first
             economy.of(tab)?.let { r -> ResourceDetail(r, economy, nowMs, boostsOwned, onSeeSources, onUseBoost) }
             Spacer(Modifier.height(16.dp))
         }
     }
+}
+
+private fun bagKey(r: ResourceType) = when (r) { ResourceType.FOOD -> "food"; ResourceType.TIMBER -> "timber"; ResourceType.STONE -> "stone"; ResourceType.GOLD -> "gold" }
+private fun crateArt(r: ResourceType) = when (r) {
+    ResourceType.FOOD -> com.example.R.drawable.item_crate_food; ResourceType.TIMBER -> com.example.R.drawable.item_crate_wood
+    ResourceType.STONE -> com.example.R.drawable.item_crate_stone; ResourceType.GOLD -> com.example.R.drawable.item_crate_gold
+}
+/** Grey, green, blue, purple, orange, red: one rarity colour per crate size, smallest first. */
+private val CrateTiers = listOf(Color(0xFF6B6B6B), Color(0xFF2F8F3A), Color(0xFF2F68B8), Color(0xFF7A3DB8), Color(0xFFC9761E), Color(0xFFB8322A))
+
+/**
+ * Part 231: the crates of one resource in your bag, biggest first, each with Use 1 / Use all (open_crates). Crated
+ * resources are safe from plunder and upkeep until opened. Nothing shown when you hold none.
+ */
+@Composable
+private fun CrateList(res: ResourceType, crates: Map<String, Long>, onOpen: (String, Long, Int?) -> Unit) {
+    val key = bagKey(res)
+    val held = com.example.data.Bag.sizes(key).mapIndexedNotNull { i, size -> (crates["$key:$size"] ?: 0L).takeIf { it > 0 }?.let { Triple(i, size, it) } }
+    if (held.isEmpty()) {
+        Text("📦 No ${resName(res)} crates in your bag. Crates come from quests, chests, monsters and events.", color = WeatheredAsh,
+            fontSize = 12.sp, modifier = Modifier.testTag("res_crates_none"))
+        return
+    }
+    val total = held.sumOf { (_, size, n) -> size * n }
+    Text("📦 Your ${resName(res)} crates: ${EconomyFormat.full(total)} ${resName(res)} inside", color = CrownGold, fontSize = 15.sp,
+        fontWeight = FontWeight.Bold, modifier = Modifier.testTag("res_crates"))
+    held.forEach { (tier, size, n) ->
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF1C1915))
+            .border(BorderStroke(1.dp, Color(0xFF3A3632)), RoundedCornerShape(10.dp)).padding(8.dp).testTag("res_crate_${key}_$size"),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(54.dp).clip(RoundedCornerShape(8.dp))
+                .background(Brush.radialGradient(listOf(CrateTiers[tier.coerceIn(0, CrateTiers.lastIndex)], Color(0xFF15120F))))) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(crateArt(res)), null, modifier = Modifier.fillMaxSize().padding(4.dp))
+                Text(formatCompact(n), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.BottomCenter).background(Color(0xCC000000), RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
+                        .padding(horizontal = 5.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("${"%,d".format(size)} ${resName(res)}", color = CrownGold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("Owned ${"%,d".format(n)} · ${formatCompact(size * n)} in all", color = WeatheredAsh, fontSize = 11.sp)
+            }
+            CrateButton("Use 1", "res_crate_use1_${key}_$size") { onOpen(key, size, 1) }
+            if (n > 1) { Spacer(Modifier.width(6.dp)); CrateButton("Use all", "res_crate_all_${key}_$size") { onOpen(key, size, null) } }
+        }
+    }
+}
+
+@Composable
+private fun CrateButton(label: String, tag: String, onClick: () -> Unit) {
+    Text(label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Brush.verticalGradient(listOf(Color(0xFF4A6FB0), Color(0xFF2C4777))))
+            .border(BorderStroke(1.dp, Color(0xFF8FB0E8)), RoundedCornerShape(8.dp)).clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 7.dp).testTag(tag))
 }
 
 @Composable
