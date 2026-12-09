@@ -147,7 +147,7 @@ fun HospitalHealScreen(
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HallButton("Cancel", gold = false, modifier = Modifier.weight(0.8f).testTag("heal_cancel")) { onDismiss() }
                 val canNow = why == null && com.example.data.Speedups.any(empire)
-                HallButton("Heal + Speed Up\n⏱ ${com.example.data.Speedups.short(empire)}", gold = true, enabled = canNow,
+                HallButton("Heal + Speed Up\n⚡ uses speed-ups", gold = true, enabled = canNow,   // part 230: no "⏱ 207h" stock here
                     modifier = Modifier.weight(1f).testTag("heal_now")) { onHealNow(plan.pick) }
                 HallButton("Heal\n⏱ ${formatCountdown(plan.seconds * 1000)}", gold = false, enabled = why == null,
                     modifier = Modifier.weight(1f).testTag("heal_start")) { onHeal(plan.pick) }
@@ -156,21 +156,32 @@ fun HospitalHealScreen(
     }
 }
 
-/** "Healing… 337  10:41" with a Speed Up button, while a group is in the beds. */
+/**
+ * "Healing… 337" and the time left, while a group is in the beds. Part 230: the time itself is the speed-up button
+ * (tap anywhere on the banner); it no longer shows how many hours of speed-ups you hold, which read as a 200-hour heal.
+ */
 @Composable
 private fun HealingBanner(empire: PlayerEmpire, nowMs: Long, onSpeedup: () -> Unit) {
     val left = (empire.healEndsAtMs - nowMs).coerceAtLeast(0L)
+    val canSpeed = com.example.data.Speedups.any(empire)
     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
-        .background(Brush.horizontalGradient(listOf(Color(0xFF2E4A2E), Color(0xFF1E331E))), RoundedCornerShape(8.dp))
-        .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        .clip(RoundedCornerShape(8.dp))
+        .background(Brush.horizontalGradient(listOf(Color(0xFF2E4A2E), Color(0xFF1E331E))))
+        .let { if (canSpeed) it.clickable(onClick = onSpeedup) else it }
+        .padding(horizontal = 12.dp, vertical = 8.dp).testTag("heal_banner"), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("Healing… ${"%,d".format(Fortifications.healingTotal(empire))}", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(TroopType.entries.mapNotNull { t -> empire.healTroops[t.firestoreField]?.takeIf { it > 0 }?.let { "${t.displayName} ${formatCompact(it)}" } }
                 .joinToString(" • "), color = Color(0xFFCFE8CF), fontSize = 11.sp)
-            Text(formatCountdown(left), color = Color(0xFF8CF0AE), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
-        HallButton("Speed Up\n⏱ ${com.example.data.Speedups.short(empire)}", gold = true, enabled = com.example.data.Speedups.any(empire),
-            modifier = Modifier.width(110.dp).testTag("heal_speedup")) { onSpeedup() }
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.width(118.dp).clip(RoundedCornerShape(8.dp))
+            .background(if (canSpeed) Brush.verticalGradient(listOf(Color(0xFF8A6A35), Color(0xFF5E4520))) else Brush.verticalGradient(listOf(Color(0x33000000), Color(0x33000000))))
+            .border(1.dp, if (canSpeed) Color(0xFFE8C46E) else Color(0x55FFFFFF), RoundedCornerShape(8.dp))
+            .padding(vertical = 6.dp).testTag("heal_speedup"), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("⏱ ${formatCountdown(left)}", color = Color(0xFF8CF0AE), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(if (canSpeed) "⚡ Tap to speed up" else "No speed-ups", color = if (canSpeed) Color(0xFFFFF1C8) else Color(0xFFBFBFBF), fontSize = 11.sp)
+        }
     }
 }
 
