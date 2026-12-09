@@ -55,7 +55,7 @@ def big_pieces(mask, min_px, only_largest=False):
 
 # a still subject: its outline comes from the median of every frame (dust and flung bodies drop out)
 med = np.median(np.stack([f.max(axis=2) for f in frames]), axis=0)
-base = ndimage.binary_closing(med > 22, iterations=3)
+base = ndimage.binary_closing(med > int(os.environ.get("BLACK_T", 22)), iterations=int(os.environ.get("CLOSE_IT", 3)))   # part 224: tunable for very dark art
 if mode == "ring":
     base = ndimage.binary_erosion(big_pieces(base, 1500), iterations=1)
 else:

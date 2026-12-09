@@ -1750,3 +1750,7 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 3. Random teleport, several times: you always land in the district you were in (also when you're in the capital district).
 4. Alliance teleport works as before.
 
+## Oathsworn Bastion (SQL 224)
+1. Decorate → Castle: Oathsworn Bastion shows (locked for most lords, "Admin gift").
+2. Admin panel → give DECOR "Oathsworn Bastion (castle)" → equip it: on the realm map your castle becomes the animated black fortress with the sword-raising knight, braziers and banners, with a gold glow ring.
+
