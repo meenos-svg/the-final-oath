@@ -19,8 +19,8 @@
   var TOWN = 2048;         // zoom reference: the old town painting's width
 
   // Pads in map pixels (centre of each paved platform), from the layout the map was painted on.
-  // Part 226: the true 2:1 isometric citadel (Gemini, painted over a pad guide in our exact angle, so buildings sit
-  // square): keep terrace under the waterfall mountain, three terraces stepping down to the south gate.
+  // Part 226: the true 2:1 isometric citadel (Gemini layout over a pad guide in our exact angle, repainted by Grok;
+  // buildings sit square): keep terrace under the waterfall, three walled terraces stepping down to the south gate.
   var PADS = {
     KEEP: [1280, 400],                                                 // the high terrace under the mountain
     ALLIANCE_HALL: [1130, 625],                                        // the terrace below it
@@ -31,9 +31,9 @@
     BARRACKS: [830, 1440], STABLES: [1225, 1440],                      // either side of the gate road
     MINT: [[470, 290], [660, 300], [420, 410], [600, 420]],
     QUARRY: [[230, 790], [420, 800], [130, 910], [310, 930]],
-    LUMBER: [[1690, 930], [1890, 960], [1700, 1080], [1880, 1100]],
+    LUMBER: [[1830, 480], [1975, 540], [1960, 1000], [1950, 1160]],
     HOSPITAL: [[230, 1700], [430, 1710], [140, 1800], [330, 1820]],
-    FARM: [[840, 1860], [1250, 1820], [1520, 1965], [1210, 1990]],
+    FARM: [[850, 1940], [1270, 1840], [1470, 1990], [1010, 2000]],
     DRILL: [[1690, 1650], [1960, 1660], [1760, 1785], [1925, 1795]],
     SANCTUM: [[955, 850]]   // the third terrace, inside the walls
   };
@@ -652,19 +652,19 @@
     var FRAMES = 12;
     // Routes in map px (city.jpg), along roads, stairs, bridges and wall walks; who walks each.
     var ROUTES = [
-      { kinds: ["knight", "villager", "merchant"], pts: [[1022, 1700], [1015, 1790], [940, 1830]] },     // out of the gate
-      { kinds: ["knight", "villager"], pts: [[1022, 1660], [1022, 1540], [1022, 1430], [1022, 1345]] },    // through the gate
+      { kinds: ["knight", "villager", "merchant"], pts: [[1025, 1665], [1020, 1750], [900, 1790]] },     // out of the gate
+      { kinds: ["knight", "villager"], pts: [[1025, 1660], [1025, 1540], [1025, 1430], [1022, 1345]] },    // through the gate
       { kinds: ["villager", "soldier"], pts: [[1000, 1350], [850, 1370], [700, 1365], [560, 1300]] },      // lower court, west
       { kinds: ["villager", "merchant"], pts: [[1045, 1350], [1190, 1370], [1340, 1365], [1480, 1300]] },  // lower court, east
       { kinds: ["villager"], pts: [[1022, 1335], [1022, 1250], [1022, 1170]] },                            // the grand stairs
       { kinds: ["villager", "soldier", "merchant"], pts: [[620, 1110], [800, 1160], [1022, 1170], [1240, 1160], [1420, 1110]] }, // upper courtyard
-      { kinds: ["knight", "merchant"], pts: [[990, 1700], [860, 1680], [700, 1650], [560, 1600]] },        // to the field camp
-      { kinds: ["knight"], pts: [[1740, 710], [1772, 693], [1898, 646], [1950, 620]] },                     // the bridge over the river
+      { kinds: ["knight", "merchant"], pts: [[960, 1660], [800, 1630], [620, 1580], [440, 1520]] },        // to the field camp
+      { kinds: ["knight"], pts: [[1560, 810], [1700, 815], [1820, 860]] },                     // the bridge over the river
       { kinds: ["villager", "knight"], pts: [[90, 1400], [130, 1250], [110, 1100]] },                       // west road
       { kinds: ["villager", "soldier"], pts: [[850, 850], [960, 870], [1070, 850]] },                      // across the sanctum terrace
-      { kinds: ["soldier"], pts: [[980, 760], [1000, 700], [1030, 650]] },                                 // stairs up to the keep
-      { kinds: ["soldier"], pts: [[260, 1330], [560, 1460], [840, 1520]] },                                // wall walk, west
-      { kinds: ["soldier"], pts: [[1320, 1500], [1560, 1400], [1720, 1310]] }                              // wall walk, east
+      { kinds: ["soldier"], pts: [[1156, 819], [1110, 775], [1068, 731]] },                                 // stairs up to the keep
+      { kinds: ["soldier"], pts: [[230, 1240], [520, 1390], [800, 1540]] },                                // wall walk, west
+      { kinds: ["soldier"], pts: [[1300, 1530], [1500, 1430], [1780, 1265]] }                              // wall walk, east
     ];
     var layer = document.createElement("div");
     layer.style.cssText = "position:absolute;left:0;top:0;pointer-events:none";
