@@ -351,7 +351,7 @@ fun CrownfallMainShell(
                     else com.example.data.GemItem.PROD_BOOST_7D
                 if (owned > 0) { viewModel.buyGemItem(item, useItem = true); viewModel.refreshEconomy(force = true) } else { resourceSheet = null; gemShopOpen = true }
             },
-            onDismiss = { resourceSheet = null })
+            onDismiss = { resourceSheet = null }, crates = empire?.bag.orEmpty(), onOpenCrate = viewModel::openCrates)
     }
     statsGroup?.let { g ->
         val stats by viewModel.bonusStats.collectAsStateWithLifecycle()
