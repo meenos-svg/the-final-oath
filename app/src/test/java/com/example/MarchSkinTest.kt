@@ -23,6 +23,6 @@ class MarchSkinTest {
 
     @Test fun marchesOnTheMapLoadTheirSheets() {
         val ms = listOf(com.example.data.WorldMarch(id = "1", skin = "ZOMBIE_HORDE"), com.example.data.WorldMarch(id = "2"), com.example.data.WorldMarch(id = "3"))
-        assertEquals(listOf("march_zombie", "march_standard"), com.example.ui.marchSheets(ms))
+        assertEquals(listOf("march_zombie", "march_standard", "march_standard_front", "march_standard_back"), com.example.ui.marchSheets(ms))   // part 227
     }
 }

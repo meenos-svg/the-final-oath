@@ -131,4 +131,18 @@ class DecorTest {
         assertEquals(30, seq.toSet().size)   // a new frame every 1/12 s
         seq.zipWithNext().forEach { (a, b) -> assertEquals((a + 1) % 64, b) }
     }
+
+    @Test
+    fun `marches face the way they head`() {
+        val all = setOf("march_standard", "march_standard_front", "march_standard_back")
+        val has = { n: String -> n in all }
+        assertEquals("march_standard_front" to false, Decor.marchFacing("march_standard", 2f, 1f, has))   // down-right
+        assertEquals("march_standard_front" to true, Decor.marchFacing("march_standard", -2f, 1f, has))   // down-left
+        assertEquals("march_standard_back" to false, Decor.marchFacing("march_standard", -2f, -1f, has))  // up-left
+        assertEquals("march_standard_back" to true, Decor.marchFacing("march_standard", 2f, -1f, has))    // up-right
+        assertEquals("march_standard" to true, Decor.marchFacing("march_standard", -2f, 0.1f, has))       // sideways
+        // a skin without 3/4 clips keeps its side view
+        assertEquals("march_zombie" to false, Decor.marchFacing("march_zombie", 2f, 1f, has))
+        for (n in all) assertTrue(n, Decor.ANIMS.containsKey(n))
+    }
 }
