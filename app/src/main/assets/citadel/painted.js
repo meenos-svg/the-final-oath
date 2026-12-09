@@ -19,8 +19,8 @@
   var TOWN = 2048;         // zoom reference: the old town painting's width
 
   // Pads in map pixels (centre of each paved platform), from the layout the map was painted on.
-  // Part 226: the square-on citadel (Gemini): keep terrace under the mountain, the round colonnade, two courtyards
-  // stepping down to the south gate. Pads measured from the painting.
+  // Part 226: the true 2:1 isometric citadel (Gemini, painted over a pad guide in our exact angle, so buildings sit
+  // square): keep terrace under the waterfall mountain, three terraces stepping down to the south gate.
   var PADS = {
     KEEP: [1280, 400],                                                 // the high terrace under the mountain
     ALLIANCE_HALL: [1130, 625],                                        // the terrace below it
@@ -35,7 +35,7 @@
     HOSPITAL: [[230, 1700], [430, 1710], [140, 1800], [330, 1820]],
     FARM: [[840, 1860], [1250, 1820], [1520, 1965], [1210, 1990]],
     DRILL: [[1690, 1650], [1960, 1660], [1760, 1785], [1925, 1795]],
-    SANCTUM: [[955, 850]]   // the round colonnade in front of the keep
+    SANCTUM: [[955, 850]]   // the third terrace, inside the walls
   };
   var GROUND = 30;         // map px from a pad's centre down to where a building stands
 
@@ -476,7 +476,7 @@
   // ------------------------------------------------------------------ the Statue of Oath (part 220)
   // Outside the main gate, by the road: tap it for the Strategy Center, the guide to how the game works.
   (function () {
-    var SX = 1175 * SC, SY = 1735 * SC, SW = 120, SH = 240;   // world px: centre of the base, size
+    var SX = 1160 * SC, SY = 1705 * SC, SW = 120, SH = 240;   // world px: centre of the base, size
     function open(ev) {
       ev.stopPropagation();
       if (dragged) return;
@@ -652,19 +652,19 @@
     var FRAMES = 12;
     // Routes in map px (city.jpg), along roads, stairs, bridges and wall walks; who walks each.
     var ROUTES = [
-      { kinds: ["knight", "villager", "merchant"], pts: [[1022, 1665], [1010, 1760], [990, 1880], [985, 2030]] },     // the gate road south
+      { kinds: ["knight", "villager", "merchant"], pts: [[1022, 1700], [1015, 1790], [940, 1830]] },     // out of the gate
       { kinds: ["knight", "villager"], pts: [[1022, 1660], [1022, 1540], [1022, 1430], [1022, 1345]] },    // through the gate
       { kinds: ["villager", "soldier"], pts: [[1000, 1350], [850, 1370], [700, 1365], [560, 1300]] },      // lower court, west
       { kinds: ["villager", "merchant"], pts: [[1045, 1350], [1190, 1370], [1340, 1365], [1480, 1300]] },  // lower court, east
       { kinds: ["villager"], pts: [[1022, 1335], [1022, 1250], [1022, 1170]] },                            // the grand stairs
       { kinds: ["villager", "soldier", "merchant"], pts: [[620, 1110], [800, 1160], [1022, 1170], [1240, 1160], [1420, 1110]] }, // upper courtyard
       { kinds: ["knight", "merchant"], pts: [[990, 1700], [860, 1680], [700, 1650], [560, 1600]] },        // to the field camp
-      { kinds: ["knight"], pts: [[1600, 1265], [1700, 1230], [1800, 1200]] },                               // the east bridge
+      { kinds: ["knight"], pts: [[1740, 710], [1772, 693], [1898, 646], [1950, 620]] },                     // the bridge over the river
       { kinds: ["villager", "knight"], pts: [[90, 1400], [130, 1250], [110, 1100]] },                       // west road
-      { kinds: ["villager", "soldier"], pts: [[850, 850], [960, 870], [1070, 850]] },                      // across the colonnade
+      { kinds: ["villager", "soldier"], pts: [[850, 850], [960, 870], [1070, 850]] },                      // across the sanctum terrace
       { kinds: ["soldier"], pts: [[980, 760], [1000, 700], [1030, 650]] },                                 // stairs up to the keep
       { kinds: ["soldier"], pts: [[260, 1330], [560, 1460], [840, 1520]] },                                // wall walk, west
-      { kinds: ["soldier"], pts: [[1200, 1520], [1450, 1430], [1620, 1340]] }                              // wall walk, east
+      { kinds: ["soldier"], pts: [[1320, 1500], [1560, 1400], [1720, 1310]] }                              // wall walk, east
     ];
     var layer = document.createElement("div");
     layer.style.cssText = "position:absolute;left:0;top:0;pointer-events:none";
@@ -907,10 +907,6 @@
   function fxm(cls, x, y, style) { return fx(cls, x * SC, y * SC, style); }
 
   // (lava, torches, crater smoke and river shimmer come from fx.json, worked out from city.jpg by tools/art/city_fx.py)
-  // chimney smoke from the gate towers
-  [[935, 1465], [1115, 1465]].forEach(function (v, vi) {
-    for (var k = 0; k < 3; k++) fxm("smoke chimney", v[0] - 8, v[1] - 12, { "animation-delay": (-(k * 2.3 + vi * 1.3)) + "s" });
-  });
   // a flock of birds crossing now and then
   for (var b2 = 0; b2 < 5; b2++) {
     fx("bird", -60 - b2 * 22, 1500 + b2 * 12, { "animation-duration": "30s", "animation-delay": (-(b2 * 0.6)) + "s" });
