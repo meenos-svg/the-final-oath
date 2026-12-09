@@ -976,10 +976,26 @@
     if (dx || dy) pan = { tx: cam.tx + dx, ty: cam.ty + dy };
   }
 
+  // Part 232: #world is one GPU layer (will-change: transform), and Chrome keeps such a layer drawn at the zoom it was
+  // first drawn at. Zoomed far out, that over-sharp drawing of the whole city didn't fit in the WebView's tile memory,
+  // so tiles were dropped and redrawn while you panned and buildings twinkled in and out. Once the zoom settles, drop
+  // the hint for a frame so the city is redrawn at the zoom you're actually at.
+  var rasterZ = 0, rasterTimer = 0;
+  function rerasterSoon() {
+    if (Math.abs(cam.z - rasterZ) < 0.02 * Math.max(cam.z, rasterZ)) return;
+    clearTimeout(rasterTimer);
+    rasterTimer = setTimeout(function () {
+      rasterZ = cam.z;
+      world.style.willChange = "auto";
+      requestAnimationFrame(function () { requestAnimationFrame(function () { world.style.willChange = "transform"; }); });
+    }, 220);
+  }
+
   function applyCam() {
     clampCam();
     world.style.transform = "translate(" + cam.tx.toFixed(2) + "px," + cam.ty.toFixed(2) + "px) scale(" + cam.z.toFixed(4) + ")";
     if (walkerLayer) walkerLayer.style.opacity = cam.z < walkMinZ() ? "0" : "1";
+    rerasterSoon();
     var inv = 1 / cam.z;
     for (var i = 0; i < scaledEls.length; i++) {
       var s = scaledEls[i];
