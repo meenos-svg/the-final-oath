@@ -73,7 +73,7 @@ class VipTest {
 
     @Test fun gemShopPricesAndBlockers() {
         val now = 1_000_000L
-        assertEquals(43, GemItem.entries.size)   // + 16 typed speed-ups and the Ration Seal (part 73), + 4 boosts (part 139)
+        assertEquals(49, GemItem.entries.size)   // + 16 typed speed-ups and the Ration Seal (part 73), + 4 boosts (part 139), + 6 Food Rations (part 225)
         assertEquals(1_400, GemItem.SPEEDUP_8H.gems); assertEquals(1_500, GemItem.TELEPORT_PRECISE.gems)
         val rich = PlayerEmpire(gems = 5_000)
         assertNull(GemShop.blocker(rich, GemItem.WAR_HORN_4H, now))
@@ -81,5 +81,17 @@ class VipTest {
         assertTrue(GemShop.blocker(rich.copy(hornUntilMs = now + 60_000), GemItem.WAR_HORN_12H, now)!!.startsWith("War Horn running"))
         assertEquals("VIP 6 gives a permanent 2nd builder", GemShop.blocker(rich.copy(vipPoints = 15_000), GemItem.BUILDER_HAMMER, now))
         assertEquals(GemItem.MARCH_RECALL.usedFrom, GemShop.blocker(rich, GemItem.MARCH_RECALL, now))
+    }
+
+    @Test
+    fun `food rations show the strongest one running`() {
+        val now = 1_000_000L
+        val e = PlayerEmpire(rationUntilMs = now + 60_000, ration25UntilMs = now + 120_000, ration50UntilMs = now + 180_000)
+        val buffs = GemShop.activeBuffs(e, now)
+        assertTrue(buffs.any { it.startsWith("🍗 -50% upkeep") })
+        assertFalse(buffs.any { it.contains("-25% upkeep") || it.contains("-10% upkeep") })
+        assertTrue(GemShop.activeBuffs(e.copy(ration50UntilMs = 0), now).any { it.startsWith("🍖 -25% upkeep") })
+        assertEquals(6, GemItem.entries.count { it.name.startsWith("RATION_") && it.name != "RATION_SEAL" })
+        assertEquals(30_000L, GemItem.RATION_25_1D.honor); assertEquals(6_000L, GemItem.RATION_50_7D.gems)
     }
 }

@@ -68,7 +68,7 @@ fun itemArtRes(key: String): Int = when {
     key.startsWith("GOLD_") -> R.drawable.item_crate_gold
     key == "EXTINGUISH" -> R.drawable.item_extinguish
     key.startsWith("VIP_") -> R.drawable.item_vip
-    key == "RATION_SEAL" -> R.drawable.item_ration_seal
+    key == "RATION_SEAL" || key.startsWith("RATION_") -> R.drawable.item_ration_seal   // part 225: Food Rations share it
     key == "BUILDER_HAMMER" -> R.drawable.item_builder_hammer
     key == "TALENT_RESET" -> R.drawable.item_talent_reset
     else -> 0

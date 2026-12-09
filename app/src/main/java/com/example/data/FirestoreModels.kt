@@ -110,6 +110,9 @@ data class PlayerEmpire(
     val plots: Map<String, Long> = emptyMap(),
     /** Ration Seal: -10% upkeep until then (part 73). */
     val rationUntilMs: Long = 0L,
+    /** Food Rations: -25% / -50% upkeep until then (part 225). */
+    val ration25UntilMs: Long = 0L,
+    val ration50UntilMs: Long = 0L,
     /** Production Boost +25% / Training Boost +30% until then (part 139). */
     val prodBoostUntilMs: Long = 0L,
     val trainBoostUntilMs: Long = 0L,

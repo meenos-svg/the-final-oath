@@ -49,7 +49,14 @@ enum class GemItem(
     PROD_BOOST_1D("📈", "Production Boost (1 day)", "+25% food, wood, stone and gold from your estate for 24 h. Using another adds its time.", 400, "Boosts", honor = 20_000),
     PROD_BOOST_7D("📈", "Production Boost (7 days)", "+25% food, wood, stone and gold from your estate for 7 days. Using another adds its time.", 2_000, "Boosts"),
     TRAIN_BOOST_1D("🎖", "Training Boost (1 day)", "+30% troop training speed for 24 h, on top of the training-speed cap. Using another adds its time.", 600, "Boosts", honor = 30_000),
-    TRAIN_BOOST_7D("🎖", "Training Boost (7 days)", "+30% troop training speed for 7 days, on top of the training-speed cap. Using another adds its time.", 3_000, "Boosts");
+    TRAIN_BOOST_7D("🎖", "Training Boost (7 days)", "+30% troop training speed for 7 days, on top of the training-speed cap. Using another adds its time.", 3_000, "Boosts"),
+    // part 225: Food Rations. The strongest running ration counts; using another of the same strength adds its time.
+    RATION_25_1D("🍖", "Food Ration 25% (1 day)", "-25% army Food upkeep for 24 h. Using another adds its time.", 600, "Boosts", honor = 30_000),
+    RATION_25_3D("🍖", "Food Ration 25% (3 days)", "-25% army Food upkeep for 3 days. Using another adds its time.", 1_500, "Boosts"),
+    RATION_25_7D("🍖", "Food Ration 25% (7 days)", "-25% army Food upkeep for 7 days. Using another adds its time.", 3_000, "Boosts"),
+    RATION_50_1D("🍗", "Food Ration 50% (1 day)", "-50% army Food upkeep for 24 h. Using another adds its time.", 1_200, "Boosts", honor = 60_000),
+    RATION_50_3D("🍗", "Food Ration 50% (3 days)", "-50% army Food upkeep for 3 days. Using another adds its time.", 3_000, "Boosts"),
+    RATION_50_7D("🍗", "Food Ration 50% (7 days)", "-50% army Food upkeep for 7 days. Using another adds its time.", 6_000, "Boosts");
 
     val direct get() = usedFrom == null
 
@@ -82,7 +89,11 @@ object GemShop {
         if (e.wardUntilMs > nowMs) add("🔰 +10% DEF ${formatCountdown(e.wardUntilMs - nowMs)}")
         if (e.cloakUntilMs > nowMs) add("🌫 Cloak ${formatCountdown(e.cloakUntilMs - nowMs)}")
         if (e.hammerUntilMs > nowMs) add("🔨 2nd builder ${formatCountdown(e.hammerUntilMs - nowMs)}")
-        if (e.rationUntilMs > nowMs) add("🍞 -10% upkeep ${formatCountdown(e.rationUntilMs - nowMs)}")
+        when {   // part 225: only the strongest ration counts
+            e.ration50UntilMs > nowMs -> add("🍗 -50% upkeep ${formatCountdown(e.ration50UntilMs - nowMs)}")
+            e.ration25UntilMs > nowMs -> add("🍖 -25% upkeep ${formatCountdown(e.ration25UntilMs - nowMs)}")
+            e.rationUntilMs > nowMs -> add("🍞 -10% upkeep ${formatCountdown(e.rationUntilMs - nowMs)}")
+        }
         if (e.prodBoostUntilMs > nowMs) add("📈 +${Boosts.PROD_PCT}% production ${formatCountdown(e.prodBoostUntilMs - nowMs)}")
         if (e.trainBoostUntilMs > nowMs) add("🎖 +${Boosts.TRAIN_PCT}% training ${formatCountdown(e.trainBoostUntilMs - nowMs)}")
     }
