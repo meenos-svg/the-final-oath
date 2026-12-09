@@ -132,7 +132,7 @@ fun RiseFloatingButton(st: com.example.data.RiseState?, nowMs: Long, onClick: ()
         1f, if (ready > 0) 1.08f else 1f,
         androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "p")
     Column(modifier.clickable(onClick = onClick).testTag("rise_float"), horizontalAlignment = Alignment.CenterHorizontally) {
-        androidx.compose.foundation.layout.Box(Modifier.size(58.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }) {
+        androidx.compose.foundation.layout.Box(Modifier.size(HudSideLayout.BUTTON).graphicsLayer { scaleX = pulse; scaleY = pulse }) {
             androidx.compose.foundation.layout.Box(
                 Modifier.matchParentSize().clip(CircleShape)
                     .border(2.5.dp, androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFFFFE8A0), CrownGold, Color(0xFF7A5A20))), CircleShape)
@@ -141,11 +141,11 @@ fun RiseFloatingButton(st: com.example.data.RiseState?, nowMs: Long, onClick: ()
                     modifier = Modifier.matchParentSize().padding(3.dp).clip(CircleShape))
             }
             if (ready > 0) androidx.compose.foundation.layout.Box(
-                Modifier.align(Alignment.TopEnd).size(20.dp).clip(CircleShape).background(Color(0xFFD7263D)).border(1.dp, Color.White, CircleShape),
+                Modifier.align(Alignment.TopEnd).size(18.dp).clip(CircleShape).background(Color(0xFFD7263D)).border(1.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center
             ) { Text(if (ready > 9) "9+" else "$ready", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
         }
-        Text("Rise", color = CrownGold, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
+        Text("Rise", color = CrownGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
             modifier = Modifier.background(Color(0xCC0B0806), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp))
         if (st != null && st.open) Text("Day ${st.day.coerceAtMost(7)}/7 • ${formatCountdown(st.closesAtMs - nowMs)}", color = ParchmentIvory, fontSize = 9.sp,
             modifier = Modifier.background(Color(0xAA0B0806), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp))

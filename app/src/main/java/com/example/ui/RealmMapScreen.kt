@@ -1020,7 +1020,7 @@ fun RealmMapScreen(
         // Right: the same bubbles as the citadel
         Column(
             modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 12.dp, end = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(HudSideLayout.GAP)
         ) {
             QuestsButton(badge = questsBadge, onClick = onOpenQuests, label = "Quests")
             QuestsButton(badge = if (wyrm?.wyrm?.isAlive == true && !visiting) 1 else 0, onClick = onOpenEvents, icon = "🏆", label = "Events")
