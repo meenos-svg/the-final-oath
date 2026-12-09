@@ -1627,8 +1627,29 @@ class CrownfallViewModel(
     fun scoutCastle(targetId: String, targetName: String) {
         runAction {
             empireRepository.scoutCastle(targetId)
-                .onSuccess { ms -> postMessage("Scouts are riding to $targetName (${com.example.data.formatCountdown(ms)}). War Frenzy: no shield for 15 min.") }
+                .onSuccess { ms ->
+                    postMessage("Scouts are riding to $targetName (${com.example.data.formatCountdown(ms)}). War Frenzy: no shield for 15 min.")
+                    awaitScoutReport(targetId, targetName, ms)
+                }
                 .onFailure { postMessage(it.localizedMessage ?: "Your scouts couldn't reach $targetName.") }
+        }
+    }
+
+    /** Part 234: fetch the report as soon as the scouts arrive, instead of waiting for the 2-minute mail poll. */
+    private fun awaitScoutReport(targetId: String, targetName: String, travelMs: Long) {
+        val sentAt = System.currentTimeMillis()
+        viewModelScope.launch {
+            delay(travelMs + 2_000)
+            repeat(6) {
+                empireRepository.scoutReports().onSuccess { list ->
+                    _scoutReports.value = list
+                    if (list.any { it.targetId == targetId && it.scoutId == currentUserId && it.createdAtMs >= sentAt - 60_000 }) {
+                        postMessage("🔭 Scout report on $targetName is in! Mail → Scout Reports.")
+                        return@launch
+                    }
+                }
+                delay(5_000)
+            }
         }
     }
 
