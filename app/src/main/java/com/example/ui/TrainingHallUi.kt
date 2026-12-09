@@ -220,8 +220,12 @@ fun TrainingHallScreen(
                             if (byTier.size > 1) Text(TroopTiers.breakdown(empire, troop), color = Color(0xFFBFB5A0), fontSize = 12.sp)
                         }
                         Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Battle", color = CrownGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            troop.counters.split("•").map { it.trim() }.filter { it.isNotBlank() }.forEach { line ->
+                            // part 236: the Battle lines fold into one drop-down (closed by default) so they don't cover the hall
+                            var battleOpen by remember(troop) { mutableStateOf(false) }
+                            Text((if (battleOpen) "▾ " else "▸ ") + "Battle info", color = CrownGold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.width(130.dp).background(Color(0xB30E0C0A), RoundedCornerShape(6.dp))
+                                    .clickable { battleOpen = !battleOpen }.padding(horizontal = 6.dp, vertical = 4.dp).testTag("battle_dropdown"))
+                            if (battleOpen) troop.counters.split("•").map { it.trim() }.filter { it.isNotBlank() }.forEach { line ->
                                 val weak = line.startsWith("weak", ignoreCase = true)
                                 val strong = line.startsWith("strong", ignoreCase = true)   // other lines: row and abilities
                                 Text(
