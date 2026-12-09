@@ -640,21 +640,28 @@
   // walking toward the viewer, to the left; *_back: away from the viewer, to the left), mirrored for the right.
   // They stroll a route one way, rest a moment, and stroll back. Under the buildings, over the ground.
   (function () {
-    var KINDS = [{ name: "villager", frames: 12, cw: 46, ch: 96 }];
-    var H_MAP = 44;                                   // a walker's height, in map px
-    // Routes in map px (city.jpg), along roads, stairs and bridges.
+    // name: strips walkers/<name>_front|back.webp (12 frames); cell px per face; height on the map (map px); pace (map px/s)
+    var KINDS = {
+      villager: { front: [46, 96], back: [46, 96], h: 44, v: [14, 22] },
+      soldier: { front: [84, 110], back: [88, 110], h: 50, v: [12, 18] },
+      knight: { front: [121, 130], back: [117, 130], h: 64, v: [26, 36] }
+    };
+    var FRAMES = 12;
+    // Routes in map px (city.jpg), along roads, stairs, bridges and wall walks; who walks each.
     var ROUTES = [
-      [[1024, 1600], [1012, 1720], [996, 1860], [990, 2010]],                       // the gate road south
-      [[1024, 1590], [1024, 1470], [1024, 1330]],                                   // through the gate to the lower court
-      [[1020, 1325], [880, 1318], [720, 1290], [560, 1220]],                        // lower court, west curve
-      [[1028, 1325], [1170, 1318], [1330, 1290], [1490, 1220]],                     // lower court, east curve
-      [[1024, 1300], [1024, 1220], [1024, 1160]],                                   // the grand stairs
-      [[660, 1075], [840, 1078], [1020, 1080], [1200, 1078], [1380, 1075]],         // middle terrace walk
-      [[1000, 1700], [880, 1665], [760, 1635], [560, 1585]],                        // road to the field camp
-      [[1720, 1290], [1800, 1255], [1920, 1220]],                                   // the east bridge
-      [[150, 1290], [220, 1180], [290, 1070]],                                      // west road under the quarry
-      [[820, 840], [940, 845], [1080, 840]],                                        // across the plaza
-      [[1030, 800], [1040, 750], [1050, 700]]                                       // stairs up to the keep
+      { kinds: ["knight", "villager"], pts: [[1024, 1600], [1012, 1720], [996, 1860], [990, 2010]] },     // the gate road south
+      { kinds: ["knight", "villager"], pts: [[1024, 1590], [1024, 1470], [1024, 1330]] },                  // through the gate
+      { kinds: ["villager", "soldier"], pts: [[1020, 1325], [880, 1318], [720, 1290], [560, 1220]] },      // lower court, west
+      { kinds: ["villager", "villager"], pts: [[1028, 1325], [1170, 1318], [1330, 1290], [1490, 1220]] },  // lower court, east
+      { kinds: ["villager"], pts: [[1024, 1300], [1024, 1220], [1024, 1160]] },                            // the grand stairs
+      { kinds: ["villager", "soldier"], pts: [[660, 1075], [840, 1078], [1020, 1080], [1200, 1078], [1380, 1075]] }, // middle terrace
+      { kinds: ["knight", "villager"], pts: [[1000, 1700], [880, 1665], [760, 1635], [560, 1585]] },       // to the field camp
+      { kinds: ["knight"], pts: [[1720, 1290], [1800, 1255], [1920, 1220]] },                               // the east bridge
+      { kinds: ["villager", "knight"], pts: [[150, 1290], [220, 1180], [290, 1070]] },                      // west road
+      { kinds: ["villager", "soldier"], pts: [[820, 840], [940, 845], [1080, 840]] },                      // across the plaza
+      { kinds: ["soldier"], pts: [[1030, 800], [1040, 750], [1050, 700]] },                                // stairs up to the keep
+      { kinds: ["soldier"], pts: [[300, 1305], [600, 1425], [870, 1530]] },                                // wall walk, west
+      { kinds: ["soldier"], pts: [[1170, 1505], [1440, 1400], [1700, 1290]] }                              // wall walk, east
     ];
     var layer = document.createElement("div");
     layer.style.cssText = "position:absolute;left:0;top:0;pointer-events:none";
@@ -672,23 +679,23 @@
       }
       return { x: r[0][0], y: r[0][1], dx: 1, dy: 0 };
     }
-    // a little variety without odd colours: lighter and darker cloth, a dusty look
+    // a little variety for the villagers without odd colours: lighter and darker cloth, a dusty look
     var LOOKS = ["", "brightness(1.15)", "brightness(0.8) saturate(0.7)", "sepia(0.35) brightness(1.05)",
                  "saturate(1.3) brightness(0.92)", "hue-rotate(-12deg) saturate(1.2)"];
-    var walkers = [];
-    ROUTES.forEach(function (r, ri) {
-      var L = len(r), n = L > 400 ? 2 : 1;
-      for (var k = 0; k < n; k++) {
-        var kind = KINDS[0];
-        var hw = H_MAP * kind.cw / kind.ch;
+    var walkers = [], n = 0;
+    ROUTES.forEach(function (route) {
+      var L = len(route.pts);
+      route.kinds.forEach(function (kname) {
+        var kind = KINDS[kname];
         var el = document.createElement("div");
         el.style.cssText = "position:absolute;left:0;top:0;background-repeat:no-repeat;will-change:transform;" +
-          "width:" + (hw * SC) + "px;height:" + (H_MAP * SC) + "px;background-size:" + (hw * SC * kind.frames) + "px 100%;" +
-          "filter:" + (LOOKS[(ri * 2 + k) % LOOKS.length] || "none") + " drop-shadow(0 2px 2px rgba(0,0,0,.45))";
+          "filter:" + (kname === "villager" ? LOOKS[n % LOOKS.length] : "") + " drop-shadow(0 2px 2px rgba(0,0,0,.45))";
         layer.appendChild(el);
-        walkers.push({ el: el, r: r, L: L, d: Math.random() * L, dir: Math.random() < 0.5 ? 1 : -1,
-                       v: 14 + Math.random() * 10, rest: 0, ph: Math.random() * 12, kind: kind, hw: hw, face: "" });
-      }
+        n++;
+        walkers.push({ el: el, r: route.pts, L: L, d: Math.random() * L, dir: Math.random() < 0.5 ? 1 : -1,
+                       v: kind.v[0] + Math.random() * (kind.v[1] - kind.v[0]), rest: 0, ph: Math.random() * FRAMES,
+                       name: kname, kind: kind, face: "", w: 0 });
+      });
     });
     var last = 0;
     function frame(now) {
@@ -701,12 +708,20 @@
         if (w.d > w.L || w.d < 0) { w.d = Math.max(0, Math.min(w.L, w.d)); w.dir = -w.dir; w.rest = 1 + Math.random() * 4; }
         var p = at(w.r, w.d), dx = p.dx * w.dir, dy = p.dy * w.dir;
         var face = (dy > 0 ? "front" : "back");
-        if (face !== w.face) { w.face = face; w.el.style.backgroundImage = "url(" + ASSET + "walkers/" + w.kind.name + "_" + face + ".webp)"; }
-        w.ph += dt * 12 * (w.v / 18);
-        var f = Math.floor(w.ph) % w.kind.frames;
-        w.el.style.backgroundPosition = (-f * w.hw * SC) + "px 0";
+        if (face !== w.face) {
+          w.face = face;
+          var cell = w.kind[face];
+          w.w = w.kind.h * cell[0] / cell[1];
+          w.el.style.width = (w.w * SC) + "px";
+          w.el.style.height = (w.kind.h * SC) + "px";
+          w.el.style.backgroundSize = (w.w * SC * FRAMES) + "px 100%";
+          w.el.style.backgroundImage = "url(" + ASSET + "walkers/" + w.name + "_" + face + ".webp)";
+        }
+        w.ph += dt * 12 * (w.v / ((w.kind.v[0] + w.kind.v[1]) / 2));
+        var f = Math.floor(w.ph) % FRAMES;
+        w.el.style.backgroundPosition = (-f * w.w * SC) + "px 0";
         var flip = dx > 0 ? " scaleX(-1)" : "";
-        w.el.style.transform = "translate(" + ((p.x - w.hw / 2) * SC) + "px," + ((p.y - H_MAP) * SC) + "px)" + flip;
+        w.el.style.transform = "translate(" + ((p.x - w.w / 2) * SC) + "px," + ((p.y - w.kind.h) * SC) + "px)" + flip;
       });
     }
     requestAnimationFrame(frame);
