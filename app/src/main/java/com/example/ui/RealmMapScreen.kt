@@ -1099,50 +1099,12 @@ fun RealmMapScreen(
             flashes.filter { it.untilMs > nowEpochMs }.forEach { f -> BattleFire(centreOnScreen(f.x, f.y)) }
         }
 
-        // timer pills, top left: a collapsible march log (map HUD tidy). The header shows how many are out and the
-        // soonest timer; tap it to show or hide every march with its timer and Speed up.
-        Column(
-            Modifier.align(Alignment.TopStart).padding(top = hudPadding.calculateTopPadding() + 4.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            val outCount = myMarches.size + scoutRuns.size
-            if (outCount > 0) {
-                val soonest = (myMarches.map { it.arrivesAtEpochMs } + scoutRuns.map { it.endMs }).minOrNull()?.minus(nowEpochMs) ?: 0L
-                Row(
-                    Modifier.clip(RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp)).background(Color(0xE61A120B))
-                        .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)), RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp))
-                        .clickable { marchLogOpen = !marchLogOpen }.padding(horizontal = 10.dp, vertical = 5.dp).testTag("march_log_toggle"),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val holding = myMarches.count { it.holding }
-                    Text("⚔ Marches $outCount", color = ParchmentIvory, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text("  ${if (soonest > 0) formatCountdown(soonest) else if (holding > 0 && holding == myMarches.size) "Holding" else "Arriving"}",
-                        color = CrownGold, fontSize = 12.sp)
-                    Text(if (marchLogOpen) "  ▲ Hide" else "  ▼ Show", color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-            if (marchLogOpen) myMarches.forEach { m ->
-                val total = (m.arrivesAtEpochMs - m.departedAtEpochMs).coerceAtLeast(1000L)
-                val left = m.arrivesAtEpochMs - nowEpochMs
-                // part 194: ↩ Recall once it's there (holding a square, gathering, reinforcing); tap the pill for its box
-                MarchPill(
-                    title = when {
-                        m.holding -> "🚩 Holding X:${m.toX} Y:${m.toY}"
-                        m.marchType == "GATHER" -> "Gather ${m.targetName}"
-                        else -> "To X:${m.toX} Y:${m.toY}"
-                    },
-                    leftMs = left, progress = if (m.holding) 1f else 1f - left.toFloat() / total, scout = false,
-                    onSpeedup = if (left > 0) ({ speedMarch = m }) else null, tag = "march_pill_${m.id}",
-                    status = if (m.holding) "Holding" else null,
-                    onRecall = if (left <= 0) ({ onRecallMarch(m) }) else null,
-                    onTap = { speedMarch = m }
-                )
-            }
-            if (marchLogOpen) scoutRuns.forEach { r ->
-                MarchPill("Scouting ${r.name}", r.endMs - nowEpochMs,
-                    (nowEpochMs - r.startMs).toFloat() / (r.endMs - r.startMs).coerceAtLeast(1), scout = true, onSpeedup = null, tag = "scout_pill")
-            }
-        }
+        // timer pills, top left: the collapsible march log (part 230: moved to MarchLogUi.kt, with garrisons and reinforcements)
+        MarchLog(
+            myMarches = myMarches, scoutRuns = scoutRuns, nowEpochMs = nowEpochMs, open = marchLogOpen, onToggle = { marchLogOpen = !marchLogOpen },
+            onSpeedMarch = { speedMarch = it }, onRecallMarch = onRecallMarch, onNotice = { notice = it to nowEpochMs + 3_500L },
+            modifier = Modifier.align(Alignment.TopStart).padding(top = hudPadding.calculateTopPadding() + 4.dp)
+        )
         notice?.takeIf { it.second > nowEpochMs }?.let { BattleNotice(it.first, Modifier.align(Alignment.CenterStart).padding(bottom = 120.dp)) }
 
         // part 101: search for the nearest field or monster of a level, like the reference's search bar

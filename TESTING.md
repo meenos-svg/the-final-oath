@@ -1784,3 +1784,8 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 1. Garrison troops at a landmark, then try to teleport: the message ends "Still out: garrison at <landmark> (withdraw it there)."
 2. Same with a march out ("a march heading to …"), a rally, or troops reinforcing an ally ("reinforcing Lord … (recall from your Embassy)").
 3. Realm migration's "All troops home" check shows the same list.
+
+## Troops at posts in the march log (SQL 230)
+1. Garrison a landmark (or reinforce an ally). On the realm map the top-left log shows "⚔ Marches 1 Holding".
+2. Open it: "🏰 Garrison: <landmark> • 26.0K  Guarding" (or "🛡 Reinforcing <lord>  Defending") with ↩ Recall.
+3. Recall: the troops march home and the row disappears.
