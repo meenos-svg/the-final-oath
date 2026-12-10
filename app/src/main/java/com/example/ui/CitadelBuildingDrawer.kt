@@ -1039,7 +1039,10 @@ private fun ForgeSection(empire: PlayerEmpire, armory: ArmoryActions) {
 @Composable
 private fun StorehouseSection(empire: PlayerEmpire) {
     val f = com.example.data.Fortifications
+    var exchangeOpen by remember { mutableStateOf(false) }   // part 227
+    if (exchangeOpen) StorehouseExchangeScreen(empire = empire, onDismiss = { exchangeOpen = false })
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        GildedButton(text = "⚖ Open Exchange", onClick = { exchangeOpen = true }, modifier = Modifier.fillMaxWidth().testTag("open_exchange"))
         Text("Safe from raids (each resource has its own vault)", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
         listOf(Triple("Food", empire.food, ResourceType.FOOD), Triple("Wood", empire.timber, ResourceType.TIMBER),
             Triple("Stone", empire.stone, ResourceType.STONE), Triple("Gold", empire.gold, ResourceType.GOLD)).forEach { (name, have, res) ->
