@@ -1761,3 +1761,8 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 4. Buy one into the bag (Stock), then use it from My Items: same effect.
 5. Stats & Bonuses → Troop upkeep reduction: the "boost" line shows 25 or 50.
 
+
+## Storehouse Food safe from upkeep (SQL 226)
+1. With more upkeep than farm output, your Food drains only down to the Storehouse's safe amount (Storehouse → safe Food), then stops.
+2. Below that amount, upkeep takes nothing; farms keep adding Food.
+3. The HUD Food counter doesn't tick below the safe amount between refreshes.

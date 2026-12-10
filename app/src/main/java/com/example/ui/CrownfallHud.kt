@@ -168,7 +168,7 @@ fun CrownfallTopResourceHud(
                     val w = maxWidth; val h = maxHeight
                     Image(painterResource(R.drawable.hud_res), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
                     val amounts = listOf(
-                        (empire?.food ?: 0L) + (pending?.food ?: 0L), (empire?.timber ?: 0L) + (pending?.timber ?: 0L),
+                        empire?.let { com.example.data.Fortifications.foodAfterUpkeep(it.food, pending?.food ?: 0L, com.example.data.Fortifications.vaultSafe(it)) } ?: 0L, (empire?.timber ?: 0L) + (pending?.timber ?: 0L),
                         (empire?.stone ?: 0L) + (pending?.stone ?: 0L), (empire?.gold ?: 0L) + (pending?.gold ?: 0L)
                     )
                     RES_TEXT_X.forEachIndexed { i, (x0, x1) ->
