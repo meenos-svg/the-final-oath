@@ -464,25 +464,35 @@ private fun ProfileStatsPanel(profile: LordProfile, empire: PlayerEmpire?) {
     val nextTitle = nextTitleAt(profile.honor)
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     if (empire != null) LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); now = System.currentTimeMillis() } }
+    // part 230: the panel is painted art, so its text scales with the picture, not the phone's font-size setting
+    // (big system fonts clipped the bar labels and pushed numbers off centre)
+    val sysDensity = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(sysDensity.density, 1f)
+    ) {
     BoxWithConstraints(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp).aspectRatio(ST_W / ST_H).testTag("profile_stats")
     ) {
         val w = maxWidth; val h = maxHeight
+        fun fs(frac: Float) = (w.value * frac).sp   // font size as a share of the panel width
         fun bx(x0: Float, y0: Float, x1: Float, y1: Float) =
             Modifier.offset(x = w * (x0 / ST_W), y = h * (y0 / ST_H)).size(w * ((x1 - x0) / ST_W), h * ((y1 - y0) / ST_H))
         Image(painterResource(R.drawable.profile_stats), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
         @Composable
-        fun Value(text: String, m: Modifier, color: Color = ProfileGold, size: androidx.compose.ui.unit.TextUnit = 13.sp) =
+        fun Value(text: String, m: Modifier, color: Color = ProfileGold, size: androidx.compose.ui.unit.TextUnit = fs(0.034f)) =
             Box(m, contentAlignment = Alignment.Center) {
                 Text(text, color = color, fontSize = size, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 4f)))
+                    softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 4f),
+                        lineHeight = size, platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)))
             }
         @Composable
-        fun Bar(frac: Float, colors: List<Color>, label: String, m: Modifier) = Box(m.padding(horizontal = 6.dp, vertical = 5.dp)) {
-            Box(Modifier.matchParentSize().clip(RoundedCornerShape(4.dp)).background(Color(0xCC0B0806))) {
+        fun Bar(frac: Float, colors: List<Color>, label: String, m: Modifier) = Box(m) {
+            // the fill sits inside the painted slot; the label is centred on the whole slot so it is never cut off
+            Box(Modifier.matchParentSize().padding(horizontal = 6.dp, vertical = 3.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xCC0B0806))) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0f, 1f)).background(Brush.horizontalGradient(colors)))
             }
-            Value(label, Modifier.matchParentSize(), ParchmentIvory, 11.sp)
+            Value(label, Modifier.matchParentSize().padding(horizontal = 8.dp), ParchmentIvory, fs(0.025f))
         }
         Value("%,d".format(profile.power), bx(300f, 315f, 680f, 378f))
         Value("%,d".format(profile.troopsSlain), bx(300f, 498f, 680f, 565f))
@@ -491,9 +501,10 @@ private fun ProfileStatsPanel(profile: LordProfile, empire: PlayerEmpire?) {
             if (atMax) "Lv $level • max" else "Lv $level • ${formatCompact(profile.honor - lvFrom)} / ${formatCompact(lvTo - lvFrom)}",
             bx(860f, 318f, 1355f, 380f))
         Column(bx(860f, 492f, 1355f, 592f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text(profile.title, color = ProfileGold, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, maxLines = 1)
+            Text(profile.title, color = ProfileGold, fontSize = fs(0.034f), fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, maxLines = 1,
+                style = androidx.compose.ui.text.TextStyle(lineHeight = fs(0.036f), platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)))
             Text(if (nextTitle == null) "Highest title" else "${lordTitle(nextTitle)} at ${formatCompact(nextTitle)}",
-                color = ParchmentIvory.copy(alpha = 0.7f), fontSize = 9.sp, maxLines = 1)
+                color = ParchmentIvory.copy(alpha = 0.7f), fontSize = fs(0.022f), maxLines = 1)
         }
         if (empire != null) {
             val st = com.example.data.Stamina.now(empire, now)
@@ -502,6 +513,7 @@ private fun ProfileStatsPanel(profile: LordProfile, empire: PlayerEmpire?) {
                 "$st / ${com.example.data.Stamina.MAX}" + (if (full > 0) " • full ${com.example.data.formatCountdown(full * 1000)}" else ""),
                 bx(860f, 698f, 1355f, 760f).testTag("profile_stamina"))
         } else Value("—", bx(860f, 698f, 1355f, 760f), WeatheredAsh)
+    }
     }
 }
 
