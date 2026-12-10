@@ -1789,3 +1789,7 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 1. Garrison a landmark (or reinforce an ally). On the realm map the top-left log shows "⚔ Marches 1 Holding".
 2. Open it: "🏰 Garrison: <landmark> • 26.0K  Guarding" (or "🛡 Reinforcing <lord>  Defending") with ↩ Recall.
 3. Recall: the troops march home and the row disappears.
+
+## Admin player detail (SQL 231)
+1. As an admin, `select admin_player_detail('<lord id>')` (or Oath Command → Players → tap a lord): castle, resources with safe amounts, troops, away posts, shield / Frenzy, last seen.
+2. As anyone else: "Admins only."
