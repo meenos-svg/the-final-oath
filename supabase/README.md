@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `227` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `227` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `228` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `228` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -205,3 +205,4 @@ throwaway project, never on the live game.
 | 225 | **Food Rations**: six Gem Shop / bag items, -25% or -50% army Food upkeep for 1, 3 or 7 days (1-day ones also for Honor). Strongest running ration counts; rations now stack on top of the 50% cap on permanent upkeep cuts (total cap 90%) |
 | 226 | **Storehouse Food is safe from upkeep**: army upkeep drains loose Food only down to the Storehouse's safe amount (`cf_vault_safe(p, 'food')`), not to 0; below it nothing is eaten |
 | 227 | **Storehouse Exchange (Transmute)**: open resource → open resource. Weights Food 1, Wood 1, Stone 20/9, Gold 25/3; fee 30% (Lv 1) → 15% (Lv 25) up to a daily quota (250K → 15M Food-equivalent), 40% up to 250% of it, then refused until 00:00 UTC. Sealed while a hostile march or rally is incoming. `rpc_get_storehouse_exchange_state`, `rpc_transmute_resources` |
+| 228 | **Quartermaster crate shop**: open resources → safe Bag crates. 6-hour UTC windows worked out per player (no re-rolls); slots 1-2 cross-resource (25% fee, stock 3), 3 Food + Wood → Stone and 4 (Lv 5) Wood + Stone → Gold (20%, stock 2), 5 (Lv 12) Bargain at 0/5% (stock 1). Spending counts toward the 227 daily limit; refused during an incoming attack or War Frenzy. `rpc_get_crate_shop`, `rpc_buy_crate_slot` |

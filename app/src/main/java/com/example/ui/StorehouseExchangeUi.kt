@@ -88,6 +88,7 @@ fun StorehouseExchangeScreen(empire: PlayerEmpire, onDismiss: () -> Unit) {
     var dst by remember { mutableStateOf(ResourceType.GOLD) }
     var amount by remember { mutableLongStateOf(0L) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var tab by remember { mutableStateOf(0) }
 
     suspend fun reload() { repo.state().onSuccess { st = it; err = null }.onFailure { err = Exchange.cleanError(it.message) } }
     // live: the lockout and quota refresh every 10 s; the reset countdown ticks every second
@@ -106,6 +107,16 @@ fun StorehouseExchangeScreen(empire: PlayerEmpire, onDismiss: () -> Unit) {
                 Text(err ?: "Opening the ledgers…", color = WeatheredAsh, modifier = Modifier.padding(20.dp))
                 return@Column
             }
+            // part 228: two tabs, Transmute (open -> open) and Quartermaster Crates (open -> safe crates in the Bag)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("⚖ Transmute", "📦 Quartermaster Crates").forEachIndexed { i, label ->
+                    val on = tab == i
+                    Text(label, color = if (on) Color(0xFF14110F) else CrownGold, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f).background(if (on) CrownGold else BasaltSlate, RoundedCornerShape(8.dp))
+                            .clickable { tab = i }.padding(vertical = 8.dp).testTag("exchange_tab_$i"))
+                }
+            }
+            if (tab == 1) { QuartermasterTab(empire, s, now); return@Column }
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 ExOpenBar(empire, s)
                 if (s.lockedIncoming) Text("🔒 Storehouse sealed: an enemy march is heading for your castle. Exchanges reopen once it lands or turns back.",
@@ -246,3 +257,92 @@ private fun ExLine(label: String, value: String, color: Color) {
     Row { Text(label, color = WeatheredAsh, fontSize = 13.sp, modifier = Modifier.weight(1f)); Text(value, color = color, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
 }
 
+
+/** Part 228: the Quartermaster's six-hour caravan: open resources in, safe crates out to the Bag. */
+@Composable
+private fun QuartermasterTab(empire: PlayerEmpire, st: ExchangeState, now: Long) {
+    val repo = remember { StorehouseExchangeRepository() }
+    val scope = rememberCoroutineScope()
+    var shop by remember { mutableStateOf<com.example.data.CrateShop?>(null) }
+    var err by remember { mutableStateOf<String?>(null) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    suspend fun reload() { repo.crateShop().onSuccess { shop = it; err = null }.onFailure { err = Exchange.cleanError(it.message) } }
+    LaunchedEffect(Unit) { while (true) { reload(); delay(10_000) } }
+    val sh = shop
+    LaunchedEffect(sh?.nextAtMs, now) { if (sh != null && sh.nextAtMs in 1..now) reload() }
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ExOpenBar(empire, st)
+        if (sh == null) { Text(err ?: "The caravan is unloading…", color = WeatheredAsh); return@Column }
+        val frenzy = sh.frenzyUntilMs > now
+        val sealed = sh.lockedIncoming || frenzy
+        if (sealed) Text(
+            if (sh.lockedIncoming) "🔒 Storehouse sealed: an enemy march is heading for your castle."
+            else "🔥 War Frenzy active (${formatCountdown(sh.frenzyUntilMs - now)}): the Quartermaster won't pack crates.",
+            color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth().background(Color(0xFF8E1B26), RoundedCornerShape(8.dp)).padding(10.dp).testTag("crates_locked"))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Next caravan in ", color = WeatheredAsh, fontSize = 13.sp)
+            Text(formatCountdown(sh.nextAtMs - now), color = CrownGold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+        Text("New deals every 6 hours (00:00, 06:00, 12:00, 18:00 UTC). No refreshes. Crates go to your Bag, safe from raids and upkeep, " +
+            "and what you spend counts toward today's exchange limit.", color = WeatheredAsh, fontSize = 11.sp)
+        sh.slots.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { d ->
+                    CrateDealCard(d, empire, enabled = !busy && !sealed, modifier = Modifier.weight(1f)) {
+                        busy = true; note = null; err = null
+                        scope.launch {
+                            repo.buyCrate(d.slot, 1)
+                                .onSuccess { note = "📦 ${formatCompact(d.rewardSize)} ${exResName(d.rewardRes)} crate packed into your Bag."; GameSignals.poke() }
+                                .onFailure { err = Exchange.cleanError(it.message) }
+                            reload(); busy = false
+                        }
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        note?.let { Text(it, color = ArcaneEmerald, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+        err?.let { Text(it, color = EmberCrimson, fontSize = 13.sp) }
+    }
+}
+
+@Composable
+private fun CrateDealCard(d: com.example.data.CrateDeal, empire: PlayerEmpire, enabled: Boolean, modifier: Modifier, onBuy: () -> Unit) {
+    val bargain = d.slot == 5
+    val afford = d.cost.all { (r, a) -> empire.exOpen(r) >= a }
+    Box(modifier) {
+        Column(Modifier.fillMaxWidth().background(Color(0xFF1E1912), RoundedCornerShape(8.dp))
+            .border(BorderStroke(if (bargain) 2.dp else 1.dp, if (bargain) CrownGold else Color(0xFF4A3F2C)), RoundedCornerShape(8.dp))
+            .padding(8.dp).testTag("crate_deal_${d.slot}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(if (bargain) "★ Bargain" + if (d.feePct == 0) " - 0% Fee!" else " - ${d.feePct}% Fee" else d.title,
+                color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(exResArt(d.rewardRes)), null, modifier = Modifier.size(28.dp))
+                Spacer(Modifier.width(4.dp))
+                Column {
+                    Text("${formatCompact(d.rewardSize)} ${exResName(d.rewardRes)}", color = ParchmentIvory, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("🔒 Safe Bag crate", color = ArcaneEmerald, fontSize = 10.sp)
+                }
+            }
+            Text("Cost:", color = WeatheredAsh, fontSize = 11.sp)
+            d.cost.forEach { (r, a) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(painterResource(exResArt(r)), null, modifier = Modifier.size(14.dp))
+                    Text(" ${formatCompact(a)}", color = if (empire.exOpen(r) >= a) ParchmentIvory else EmberCrimson, fontSize = 12.sp)
+                }
+            }
+            if (!bargain) Text("${d.feePct}% packing fee", color = WeatheredAsh, fontSize = 10.sp)
+            Text("Stock: ${d.left}/${d.stock}", color = if (d.left > 0) ParchmentIvory else EmberCrimson, fontSize = 11.sp)
+            Text(if (d.left == 0) "Sold out" else "Buy", color = Color(0xFF14110F), fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+                    .background(if (enabled && afford && d.left > 0 && !d.locked) CrownGold else Color(0xFF5A5040), RoundedCornerShape(6.dp))
+                    .clickable(enabled = enabled && afford && d.left > 0 && !d.locked, onClick = onBuy).padding(vertical = 6.dp)
+                    .testTag("crate_buy_${d.slot}"))
+        }
+        if (d.locked) Box(Modifier.matchParentSize().background(Color(0xCC0B0806), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+            Text("🔒 Unlocks at\nStorehouse Lv ${d.unlockLevel}", color = CrownGold, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        }
+    }
+}

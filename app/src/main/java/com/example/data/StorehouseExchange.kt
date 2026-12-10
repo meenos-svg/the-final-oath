@@ -93,6 +93,35 @@ data class ExchangeState(
     }
 }
 
+/** Part 228: one Quartermaster deal for this 6-hour window. */
+data class CrateDeal(
+    val slot: Int, val unlockLevel: Int, val locked: Boolean, val cost: Map<ResourceType, Long>,
+    val rewardRes: ResourceType, val rewardSize: Long, val feePct: Int, val stock: Int, val left: Int
+) {
+    val title: String get() = when (slot) { 1, 2 -> "Cross-Resource Crate"; 3, 4 -> "Dual Bundle"; else -> "Quartermaster Bargain" }
+}
+
+data class CrateShop(val slots: List<CrateDeal> = emptyList(), val nextAtMs: Long = 0L, val lockedIncoming: Boolean = false, val frenzyUntilMs: Long = 0L) {
+    companion object {
+        private fun res(k: String) = when (k.lowercase()) { "food" -> ResourceType.FOOD; "timber" -> ResourceType.TIMBER; "stone" -> ResourceType.STONE; else -> ResourceType.GOLD }
+        fun parse(o: JsonObject): CrateShop {
+            fun JsonObject.l(k: String) = (this[k] as? JsonPrimitive)?.longOrNull ?: 0L
+            val slots = (o["slots"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map { d ->
+                CrateDeal(
+                    slot = d.l("slot").toInt(), unlockLevel = d.l("unlock").toInt(),
+                    locked = (d["locked"] as? JsonPrimitive)?.booleanOrNull == true,
+                    cost = (d["cost"] as? JsonObject).orEmpty().map { (k, v) -> res(k) to ((v as? JsonPrimitive)?.longOrNull ?: 0L) }.toMap(),
+                    rewardRes = res((d["reward_res"] as? JsonPrimitive)?.contentOrNull ?: "food"), rewardSize = d.l("reward_size"),
+                    feePct = d.l("fee_pct").toInt(), stock = d.l("stock").toInt(), left = d.l("left").toInt()
+                )
+            }
+            return CrateShop(slots, (o["next_at"] as? JsonPrimitive)?.contentOrNull.toEpochMs(),
+                (o["locked_incoming"] as? JsonPrimitive)?.booleanOrNull == true,
+                (o["frenzy_until"] as? JsonPrimitive)?.contentOrNull.toEpochMs())
+        }
+    }
+}
+
 class StorehouseExchangeRepository {
     private val client get() = SupabaseProvider.client
 
@@ -106,5 +135,13 @@ class StorehouseExchangeRepository {
             put("p_source_res", src.name.lowercase()); put("p_target_res", dst.name.lowercase()); put("p_input_amount", amount)
         }).decodeAs<JsonObject>()
         (o["received"] as? JsonPrimitive)?.longOrNull ?: 0L
+    }
+
+    suspend fun crateShop(): Result<CrateShop> = supabaseResult {
+        CrateShop.parse(client.postgrest.rpc("rpc_get_crate_shop").decodeAs<JsonObject>())
+    }
+
+    suspend fun buyCrate(slot: Int, quantity: Int): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("rpc_buy_crate_slot", buildJsonObject { put("p_slot_index", slot); put("p_quantity", quantity) }); Unit
     }
 }

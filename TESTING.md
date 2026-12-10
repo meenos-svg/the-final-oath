@@ -1772,3 +1772,10 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 3. Slide or tap 25% / 50% / Clean max / Exposed only; the preview shows before fees → fee → you receive, and matches what arrives.
 4. Past the daily clean quota the badge turns amber "40% surcharge"; at 250% it's red "Daily limit reached" and Exchange is refused until 00:00 UTC.
 5. While an enemy march or rally heads for your castle, a red "Storehouse sealed" banner shows and Exchange is disabled (also refused by the server).
+
+## Quartermaster crates (SQL 228)
+1. Storehouse → Open Exchange → **📦 Quartermaster Crates**: up to 5 deal cards and "Next caravan in HH:MM:SS".
+2. Buy a deal: the cost leaves your top bar, the crate appears in the Bag, and Stock drops (e.g. 2/3); at 0 it shows Sold out.
+3. Slot 4 is locked below Storehouse Lv 5 and slot 5 (gold border, Bargain) below Lv 12.
+4. During War Frenzy or with an enemy march incoming, a red banner shows and Buy is disabled.
+5. Crate spending counts toward the Transmute tab's daily quota.
