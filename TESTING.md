@@ -1779,3 +1779,8 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 3. Slot 4 is locked below Storehouse Lv 5 and slot 5 (gold border, Bargain) below Lv 12.
 4. During War Frenzy or with an enemy march incoming, a red banner shows and Buy is disabled.
 5. Crate spending counts toward the Transmute tab's daily quota.
+
+## What's still out (SQL 229)
+1. Garrison troops at a landmark, then try to teleport: the message ends "Still out: garrison at <landmark> (withdraw it there)."
+2. Same with a march out ("a march heading to …"), a rally, or troops reinforcing an ally ("reinforcing Lord … (recall from your Embassy)").
+3. Realm migration's "All troops home" check shows the same list.
