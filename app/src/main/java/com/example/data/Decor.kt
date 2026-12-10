@@ -60,8 +60,12 @@ data class DecorItem(
 data class LandingSpec(val anim: String?, val durationMs: Long, val impactAt: Float, val scale: Float = 2.2f, val impactY: Float = 0.66f)
 
 /** A sheet of animation frames, [cols] per row. Ping-pong plays forward then back, so it never jumps to the start. */
-data class AnimSpec(val cols: Int, val frames: Int, val fps: Float, val pingPong: Boolean) {
-    val rows: Int get() = (frames + cols - 1) / cols
+data class AnimSpec(
+    val cols: Int, val frames: Int, val fps: Float, val pingPong: Boolean,
+    /** Part 235: a direction sheet from Sprite Forge has one row per facing (16), each row one full walk cycle. */
+    val dirs: Int = 1,
+) {
+    val rows: Int get() = if (dirs > 1) dirs else (frames + cols - 1) / cols
     fun index(ms: Long): Int {
         if (frames <= 1) return 0
         val cycle = if (pingPong) frames * 2 - 2 else frames
@@ -157,6 +161,8 @@ object Decor {
      * mostly sideways, and skins without those clips, use the side-view sheet (walking right). [has] says which sheets exist.
      */
     fun marchFacing(side: String, dx: Float, dy: Float, has: (String) -> Boolean): Pair<String, Boolean> {
+        // part 235: a skin with a 16-direction sheet uses it for every heading, never mirrored
+        if (has(side + "_dirs")) return (side + "_dirs") to false
         if (kotlin.math.abs(dy) >= 0.3f * kotlin.math.abs(dx)) {
             if (dy > 0f && has(side + "_front")) return (side + "_front") to (dx < 0f)
             if (dy < 0f && has(side + "_back")) return (side + "_back") to (dx > 0f)
@@ -165,7 +171,21 @@ object Decor {
     }
 
     /** Every sheet a march skin may draw with (part 227: the side view plus any 3/4 clips). */
-    fun marchSheetsOf(side: String): List<String> = listOf(side, side + "_front", side + "_back")
+    fun marchSheetsOf(side: String): List<String> = listOf(side, side + "_front", side + "_back", side + "_dirs")
+
+    /**
+     * Part 235: which row of a [dirs]-direction sheet faces the screen heading (dx, dy) (y down). Sprite Forge's rows
+     * start facing right and go clockwise on screen, so this is just the heading angle rounded to the nearest row.
+     */
+    fun marchDirIndex(dx: Float, dy: Float, dirs: Int = 16): Int {
+        if (dx == 0f && dy == 0f) return 0
+        val deg = Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble()))   // clockwise from right, because y points down
+        val step = 360.0 / dirs
+        return (((kotlin.math.round(deg / step).toInt()) % dirs) + dirs) % dirs
+    }
+
+    /** Part 235: the walking-army sheet for a march, or the admin's preview army on their own marches. */
+    fun marchSpriteFor(key: String?, mine: Boolean): String = if (mine && MarchPreview.on) MarchPreview.SHEET else marchSprite(key)
 
     /** Teleport landing effects (part 202): the equipped TELEPORT key, "" = the default Arcane Landing. */
     val ARCANE_LANDING = LandingSpec(anim = null, durationMs = 1600L, impactAt = 0.25f)
@@ -203,6 +223,11 @@ object Decor {
         "skin_oath" to AnimSpec(cols = 6, frames = 31, fps = 9f, pingPong = false),   // part 224
         // part 204: walking armies (march skins)
         "march_standard" to AnimSpec(cols = 6, frames = 32, fps = 12f, pingPong = false),
+        // part 235: Oathguard (Sprite Forge test bake): side + 3/4 clips, and all 16 directions in one sheet
+        "march_oathguard" to AnimSpec(cols = 4, frames = 24, fps = 12f, pingPong = false),
+        "march_oathguard_front" to AnimSpec(cols = 4, frames = 24, fps = 12f, pingPong = false),
+        "march_oathguard_back" to AnimSpec(cols = 4, frames = 24, fps = 12f, pingPong = false),
+        "march_oathguard_dirs" to AnimSpec(cols = 24, frames = 24, fps = 12f, pingPong = false, dirs = 16),
         // part 227: 3/4 views (tools/art/walk_cycle.py, KEY_T=4 HOLE_MAX=60): toward the viewer 1.4 s, away 1.9 s per stride
         "march_standard_front" to AnimSpec(cols = 8, frames = 16, fps = 11.6f, pingPong = false),
         "march_standard_back" to AnimSpec(cols = 8, frames = 16, fps = 8.3f, pingPong = false),
