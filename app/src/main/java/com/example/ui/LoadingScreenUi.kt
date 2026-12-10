@@ -156,7 +156,11 @@ fun GameLoadingScreen(
                 Text("${(progress.value * 100).toInt()}%", color = Color(0xFFE6DCC6), fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
             }
-            Text("v${BuildConfig.VERSION_NAME}", color = Color(0x80E6DCC6), fontSize = 10.sp, modifier = Modifier.align(Alignment.End).padding(bottom = 6.dp))
+            DeviceFrameCheck()   // part 231
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                DeviceTuneLine(Modifier.weight(1f).testTag("device_tune_line"))
+                Text("v${BuildConfig.VERSION_NAME}", color = Color(0x80E6DCC6), fontSize = 10.sp, modifier = Modifier.padding(start = 8.dp))
+            }
         }
     }
 }

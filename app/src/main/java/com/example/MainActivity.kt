@@ -55,8 +55,10 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             CrownfallTheme {
-                CrownfallRoot()
-                CrashReportDialog()
+                com.example.ui.DeviceFit {   // part 231: layout fitted to the phone (narrow screens, huge system fonts)
+                    CrownfallRoot()
+                    CrashReportDialog()
+                }
             }
         }
     }

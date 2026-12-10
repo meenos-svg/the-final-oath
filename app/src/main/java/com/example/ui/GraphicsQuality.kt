@@ -46,6 +46,7 @@ enum class Quality(val title: String, val blurb: String) {
 object Gfx {
     private const val FILE = "crownfall_display"
     private const val KEY = "gfx_quality"
+    private const val AUTO = "gfx_auto"   // part 231: tuned to the phone on every start until the player picks a level
 
     // Part 208: Compose state, so the map (and anything else drawing with it) redraws the moment it changes.
     private val state = androidx.compose.runtime.mutableStateOf(Quality.MEDIUM)
@@ -53,6 +54,10 @@ object Gfx {
     private val _flow = MutableStateFlow(Quality.MEDIUM)
     val flow: StateFlow<Quality> = _flow
     private var loaded = false
+    private val autoState = androidx.compose.runtime.mutableStateOf(true)
+    /** Part 231: the level follows DeviceTune (on by default). */
+    val auto: Boolean get() = autoState.value
+    private var prefs: android.content.SharedPreferences? = null
 
     /** Painted sprites (castles, skins, wings, armies, effects, scenery). */
     val sprite: FilterQuality get() = when (level) { Quality.LOW -> FilterQuality.None; Quality.MEDIUM -> FilterQuality.Low; Quality.HIGH -> FilterQuality.High }
@@ -73,14 +78,30 @@ object Gfx {
         if (loaded) return
         loaded = true
         val p = ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        prefs = p
+        autoState.value = p.getBoolean(AUTO, true)
         val saved = p.getString(KEY, null)?.let { s -> Quality.entries.firstOrNull { it.name == s } }
-        set(saved ?: defaultFor(ctx), null)
+        setLevel(saved ?: defaultFor(ctx))
+        DeviceTune.probe(ctx)   // part 231: on Auto this sets the level for this phone
     }
 
+    private fun setLevel(q: Quality) { state.value = q; _flow.value = q; applyMipmaps() }
+
+    /** The player picked a level in Settings: it sticks, and Auto turns off. */
     fun set(q: Quality, ctx: Context?) {
-        state.value = q; _flow.value = q
-        applyMipmaps()
-        ctx?.applicationContext?.getSharedPreferences(FILE, Context.MODE_PRIVATE)?.edit()?.putString(KEY, q.name)?.apply()
+        setLevel(q)
+        autoState.value = false
+        (ctx?.applicationContext?.getSharedPreferences(FILE, Context.MODE_PRIVATE) ?: prefs)?.edit()?.putString(KEY, q.name)?.putBoolean(AUTO, false)?.apply()
+    }
+
+    /** Part 231: Auto picked a level for this phone (not saved as the player's choice). */
+    fun applyAuto(q: Quality) { if (auto && q != level) setLevel(q) }
+
+    /** Part 231: back to Auto; re-checks the phone. */
+    fun setAuto(ctx: Context) {
+        autoState.value = true
+        ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(AUTO, true).apply()
+        DeviceTune.probe(ctx)
     }
 
     // Part 209: map art keeps smaller copies of itself (mipmaps) on High, so castles and armies stay clean, not grainy,
@@ -128,8 +149,15 @@ fun GraphicsSettings(modifier: Modifier = Modifier) {
         Column(Modifier.fillMaxWidth().testTag("graphics_settings")) {
             Text("Graphics", color = CrownGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // part 231: Auto (tuned to this phone) plus the three fixed levels
+                val autoOn = Gfx.auto
+                Text("Auto", color = if (autoOn) Color(0xFF2A1A08) else ParchmentIvory, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (autoOn) CrownGold else Color(0xFF2A2016))
+                        .border(BorderStroke(1.dp, if (autoOn) CrownGold else Color(0xFF6B5222)), RoundedCornerShape(8.dp))
+                        .clickable { Gfx.setAuto(ctx) }.padding(vertical = 8.dp).testTag("gfx_auto"),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Quality.entries.forEach { o ->
-                    val on = o == q
+                    val on = !autoOn && o == q
                     Text(o.title, color = if (on) Color(0xFF2A1A08) else ParchmentIvory, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (on) CrownGold else Color(0xFF2A2016))
                             .border(BorderStroke(1.dp, if (on) CrownGold else Color(0xFF6B5222)), RoundedCornerShape(8.dp))
@@ -137,7 +165,15 @@ fun GraphicsSettings(modifier: Modifier = Modifier) {
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
-            Text(q.blurb, color = WeatheredAsh, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            Text(if (Gfx.auto) "Auto: ${q.title} for this phone. ${q.blurb}" else q.blurb, color = WeatheredAsh, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            val prof by DeviceTune.profile.collectAsState()
+            val tune by DeviceTune.tuning.collectAsState()
+            prof?.let { p ->
+                Text("📱 ${p.model.ifBlank { "This phone" }}: ${DeviceTune.summary(p)}" +
+                    (if (tune.scaled) " · layout fitted to ${(tune.uiScale * 100).toInt()}%" else "") +
+                    (if (p.fontScale > DeviceTune.FONT_CAP) " · font size capped at ${(DeviceTune.FONT_CAP * 100).toInt()}% in game" else ""),
+                    color = WeatheredAsh, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp).testTag("device_summary"))
+            }
         }
     }
 }
