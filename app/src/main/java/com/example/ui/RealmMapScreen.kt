@@ -1105,7 +1105,9 @@ fun RealmMapScreen(
             Modifier.align(Alignment.TopStart).padding(top = hudPadding.calculateTopPadding() + 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            val outCount = myMarches.size + scoutRuns.size
+            AwayPostsPoller()   // part 230: garrisons / reinforcements count as troops out
+            val awayPosts by com.example.data.AwayPosts.state.collectAsState()
+            val outCount = myMarches.size + scoutRuns.size + awayPosts.size
             if (outCount > 0) {
                 val soonest = (myMarches.map { it.arrivesAtEpochMs } + scoutRuns.map { it.endMs }).minOrNull()?.minus(nowEpochMs) ?: 0L
                 Row(
@@ -1116,7 +1118,7 @@ fun RealmMapScreen(
                 ) {
                     val holding = myMarches.count { it.holding }
                     Text("⚔ Marches $outCount", color = ParchmentIvory, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text("  ${if (soonest > 0) formatCountdown(soonest) else if (holding > 0 && holding == myMarches.size) "Holding" else "Arriving"}",
+                    Text("  ${if (soonest > 0) formatCountdown(soonest) else if ((holding > 0 && holding == myMarches.size) || (myMarches.isEmpty() && scoutRuns.isEmpty())) "Holding" else "Arriving"}",
                         color = CrownGold, fontSize = 12.sp)
                     Text(if (marchLogOpen) "  ▲ Hide" else "  ▼ Show", color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
@@ -1138,6 +1140,7 @@ fun RealmMapScreen(
                     onTap = { speedMarch = m }
                 )
             }
+            if (marchLogOpen) AwayPostPills(awayPosts) { msg -> notice = msg to nowEpochMs + 3_500L }
             if (marchLogOpen) scoutRuns.forEach { r ->
                 MarchPill("Scouting ${r.name}", r.endMs - nowEpochMs,
                     (nowEpochMs - r.startMs).toFloat() / (r.endMs - r.startMs).coerceAtLeast(1), scout = true, onSpeedup = null, tag = "scout_pill")
