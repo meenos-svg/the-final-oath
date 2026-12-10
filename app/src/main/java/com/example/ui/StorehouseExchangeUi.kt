@@ -77,7 +77,7 @@ private val ExAmber = Color(0xFFFFB74D)
  * with a live preview using the server's own fee math; sealed while an enemy march or rally is on its way.
  */
 @Composable
-fun StorehouseExchangeScreen(empire: PlayerEmpire, onDismiss: () -> Unit) {
+fun StorehouseExchangeScreen(empire: PlayerEmpire, startTab: Int = 0, onDismiss: () -> Unit) {
     val repo = remember { StorehouseExchangeRepository() }
     val scope = rememberCoroutineScope()
     var st by remember { mutableStateOf<ExchangeState?>(null) }
@@ -88,7 +88,7 @@ fun StorehouseExchangeScreen(empire: PlayerEmpire, onDismiss: () -> Unit) {
     var dst by remember { mutableStateOf(ResourceType.GOLD) }
     var amount by remember { mutableLongStateOf(0L) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var tab by remember { mutableStateOf(0) }
+    var tab by remember { mutableStateOf(startTab) }
 
     suspend fun reload() { repo.state().onSuccess { st = it; err = null }.onFailure { err = Exchange.cleanError(it.message) } }
     // live: the lockout and quota refresh every 10 s; the reset countdown ticks every second

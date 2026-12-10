@@ -133,7 +133,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val (building, n) = rawKey?.let { com.example.data.Plots.parse(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS", "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH", "SANCTUM", "DECORATE", "ADMIN") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS", "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH", "SANCTUM", "DECORATE", "ADMIN", "EXCHANGE", "CRATES") } ?: return
         // Extra plots on the estate ring (part 85): "FARM3" etc.
         if (n > 1) { mainHandler.post { onPlotActionCallback(building, n, act) }; return }
         mainHandler.post { onBuildingActionCallback(building, act) }
@@ -276,6 +276,7 @@ fun CitadelScreen(
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var infoBuilding by remember { mutableStateOf<BuildingType?>(null) }
+    var exchangeTab by remember { mutableStateOf<Int?>(null) }   // part 229: Storehouse Exchange from its bubbles
     var troopsOpen by remember { mutableStateOf(false) }   // part 120: Troop Details
     var upgradeOf by remember { mutableStateOf<Pair<BuildingType, Int>?>(null) }   // the Upgrade bubble's page
     var researchOpen by remember { mutableStateOf(false) }
@@ -335,6 +336,8 @@ fun CitadelScreen(
             "HELP" -> { help.onLoad(); allianceHelpOpen = true }
             "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH" -> help.onRequest(action.removePrefix("ASKHELP_"))   // issue #186
             "CHESTS" -> help.onOpenChests()
+            "EXCHANGE" -> exchangeTab = 0   // part 229
+            "CRATES" -> exchangeTab = 1
             "SANCTUM" -> onOpenSanctum()   // part 135
             "TRAPS" -> { selectedBuilding = BuildingType.WALL }   // the Wall's panel builds and repairs traps
             "TROOPS" -> { troopsOpen = true }   // the Drill Yard flag / Troops bubble (part 120)
@@ -629,6 +632,7 @@ fun CitadelScreen(
         if (oathGuide) OathGuideScreen(onClose = { oathGuide = false })
     }
 
+    exchangeTab?.let { t -> StorehouseExchangeScreen(empire = empire, startTab = t, onDismiss = { exchangeTab = null }) }
     infoBuilding?.let { b -> BuildingInfoScreen(building = b, empire = empire, onDismiss = { infoBuilding = null }) }
     if (troopsOpen) TroopDetailsScreen(empire = empire, marches = myMarches, upkeepPerHour = upkeepPerHour, onLoadUpkeep = onLoadUpkeep,
         onUpgrade = onUpgradeTroops, onSaveFormation = onSaveFormation, onDismiss = { troopsOpen = false })
@@ -820,6 +824,7 @@ private fun buildDioramaStateJson(
                 put("chests", chests)
             }
             put("traps", bType == BuildingType.WALL)
+            put("storehouse", bType == BuildingType.STOREHOUSE && level >= 1)   // part 229: Exchange / Crates bubbles
             if (bType == BuildingType.SANCTUM) {   // part 135: built like a plot, an empty pad until level 1
                 put("sanctum", level >= 1)
                 put("locked", empire.keepLevel < com.example.data.BuildingCurves.unlockCastle(bType))

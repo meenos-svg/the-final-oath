@@ -210,6 +210,15 @@
   // spikes (Wall: traps)
   ICONS.TRAPS = '<svg viewBox="0 0 40 40"><path d="M4 33h32" stroke="#3a2a18" stroke-width="3"/>' +
     '<path d="M7 33l4-20 4 20M15 33l5-25 5 25M25 33l4-20 4 20" fill="#9aa2ab" stroke="#25292e" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+  // part 229: balance scales (Exchange) and a packed crate (Quartermaster Crates)
+  ICONS.EXCHANGE = '<svg viewBox="0 0 40 40"><path d="M20 6v26M12 34h16" stroke="#5a3a1a" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M7 12h26" stroke="#c9a43a" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="7" r="2.6" fill="#ffd54f" stroke="#6b4a10"/>' +
+    '<path d="M7 12l-5 10h10z M33 12l-5 10h10z" fill="none" stroke="#6b4a10" stroke-width="1.2"/>' +
+    '<path d="M1.5 22a5.5 3 0 0 0 11 0z M27.5 22a5.5 3 0 0 0 11 0z" fill="#ffd54f" stroke="#6b4a10" stroke-width="1.2"/></svg>';
+  ICONS.CRATES = '<svg viewBox="0 0 40 40"><path d="M5 13l15-7 15 7-15 7z" fill="#c8924a" stroke="#4a2c10" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<path d="M5 13v15l15 8V20z" fill="#a0612b" stroke="#4a2c10" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<path d="M35 13v15l-15 8V20z" fill="#8a4f20" stroke="#4a2c10" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<path d="M12 9.5l15 7v6" fill="none" stroke="#e8d28a" stroke-width="2"/></svg>';
   ICONS.ASKHELP_BUILD = ICONS.ASKHELP_BUILD2 = ICONS.ASKHELP_RESEARCH = ICONS.HELP;   // issue #198
   var lastData = {};
   var stateSeen = false;   // the first update only sets things up; bursts play on later changes
@@ -237,6 +246,8 @@
     if (d.allianceHall) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });
     if (d.chests > 0) list.push({ action: "CHESTS", label: "Gifts (" + d.chests + ")", cls: "green" });
     if (d.traps) list.push({ action: "TRAPS", label: "Traps", cls: "red" });
+    if (d.storehouse) list.push({ action: "EXCHANGE", label: "Exchange", cls: "green" });   // part 229: Storehouse Exchange
+    if (d.storehouse) list.push({ action: "CRATES", label: "Crates", cls: "" });
     if (/^DRILL\d?$/.test(key)) list.push({ action: "TROOPS", label: "Troops", cls: "" });
     if (d.sanctum) list.push({ action: "SANCTUM", label: "Skills", cls: "green" });   // part 135
     return list;
