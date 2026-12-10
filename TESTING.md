@@ -1804,3 +1804,8 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 1. Settings → Report a bug: type what happened (5+ characters), optionally Add screenshot from the gallery, Send → "Thanks! Report #N sent."
 2. Oath Command → Reports: the report shows with name, phone, version and the screenshot; reply → the player gets a mail "About your bug report"; mark Fixed / Won't fix.
 3. A sixth report in a day is refused.
+
+## Admin Live and Balance (SQL 234)
+1. Oath Command → Live: online now / today / this week, newest lords, top power, rallies, dragon and wyrm per realm, "worth a look".
+2. Oath Command → Balance: troop table per class and tier (cost, time, power, upkeep), level tables, a lord's economy with what-if sliders.
+3. Non-admins: "Admins only."
