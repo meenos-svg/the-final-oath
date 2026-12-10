@@ -3,7 +3,7 @@
 --   what's away (cf_away_list), marches out, shield / War Frenzy, last seen, joined, realm and alliance.
 
 CREATE OR REPLACE FUNCTION admin_player_detail(p_player uuid) RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
 DECLARE me players := cf_admin_me(); t players; tag text; aname text;
 BEGIN
   SELECT * INTO t FROM players WHERE id = p_player;
