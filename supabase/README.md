@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `232` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `232` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `233` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `233` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -210,3 +210,4 @@ throwaway project, never on the live game.
 | 230 | **Troops at posts in the march log**: `my_away_posts()` lists your landmark garrisons and castle reinforcements (name, troop count) so the map's march log shows them with ↩ Recall |
 | 231 | **Admin player detail**: `admin_player_detail(player)` (admins only, read-only) for the Oath Command companion app: castle, honor, VIP, gems, open resources and safe amounts, troops, what's away, shield / Frenzy, last seen |
 | 232 | **Admin edit**: `admin_edit(player, field, value, key, note)` sets or takes away one thing on a lord (resources, gems, honor, VIP points, stamina, counters, building levels, troop tiers, bag crates, items, shield hours, end War Frenzy), within limits; every edit is logged with before/after so Oath Command can undo it. `admin_player_detail` also returns levels, troop tiers, bag, items and counters |
+| 233 | **Bug reports**: `bug_reports` table and the private `bug-reports` bucket (screenshots in each player's own folder, 3 MB, images; admins can read all). `submit_bug_report` (5 a day, 5-2,000 characters) from Settings → Report a bug; `admin_bug_reports(status)` and `admin_bug_update(id, status, reply)` (a reply mails the player) for Oath Command |

@@ -1799,3 +1799,8 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 2. The change shows "before → after" with Undo; Undo puts the old value back.
 3. Log & announce shows each edit with before → after.
 4. Out-of-range values are refused (Castle 1-25, buildings 0-25, stamina ≤ 1,000, troops ≤ 10M per tier).
+
+## Bug reports (SQL 233)
+1. Settings → Report a bug: type what happened (5+ characters), optionally Add screenshot from the gallery, Send → "Thanks! Report #N sent."
+2. Oath Command → Reports: the report shows with name, phone, version and the screenshot; reply → the player gets a mail "About your bug report"; mark Fixed / Won't fix.
+3. A sixth report in a day is refused.
