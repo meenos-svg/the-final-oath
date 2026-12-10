@@ -1793,3 +1793,9 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 ## Admin player detail (SQL 231)
 1. As an admin, `select admin_player_detail('<lord id>')` (or Oath Command → Players → tap a lord): castle, resources with safe amounts, troops, away posts, shield / Frenzy, last seen.
 2. As anyone else: "Admins only."
+
+## Admin edit (SQL 232)
+1. Oath Command → Players → a lord → tap any value (resource, troop tier, building level, item, crate, counter, shield): set a new number, or "Take away" for 0.
+2. The change shows "before → after" with Undo; Undo puts the old value back.
+3. Log & announce shows each edit with before → after.
+4. Out-of-range values are refused (Castle 1-25, buildings 0-25, stamina ≤ 1,000, troops ≤ 10M per tier).
