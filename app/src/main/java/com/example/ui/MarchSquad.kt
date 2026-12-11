@@ -12,18 +12,23 @@ import com.example.data.MarchSquad
  * Part 235: a march walking as a squad of five, each soldier drawn from a 16-direction Sprite Forge sheet, so the
  * army turns smoothly to any heading instead of flipping between 3 views. The owner's colour is the ring at its feet.
  */
-fun DrawScope.drawMarchSquad(sheet: ImageBitmap, name: String, wx: Float, wy: Float, hx: Float, hy: Float, color: Color, clockMs: Long) {
+fun DrawScope.drawMarchSquad(sheet: ImageBitmap, name: String, wx: Float, wy: Float, hx: Float, hy: Float, color: Color, clockMs: Long,
+                             leaderSheet: ImageBitmap? = null) {
     val dirs = Decor.ANIMS[name]?.dirs ?: 16
     val dir = Decor.marchDirIndex(hx, hy, dirs)
     drawIsoRing(wx, wy + 4f, 56f, Color(0x66000000))
     drawIsoRing(wx, wy + 4f, 58f, color.copy(alpha = 0.85f), 4f)
     val w = 118f
+    val leaderName = Decor.marchLeaderSheet(name)
     for (slot in MarchSquad.layout(hx, hy)) {
-        val (src, sz) = DecorAnimArt.cell(name, sheet, clockMs + slot.phaseMs, dir)
+        // the leader (front) can be a different unit: a banner bearer or officer, when the skin has that sheet
+        val useLeader = slot.leader && leaderSheet != null && Decor.ANIMS.containsKey(leaderName)
+        val img = if (useLeader) leaderSheet!! else sheet
+        val (src, sz) = DecorAnimArt.cell(if (useLeader) leaderName else name, img, clockMs + slot.phaseMs, dir)
         val h = w * sz.height / sz.width
         val x = wx + slot.dx; val y = wy + slot.dy
         val left = (x - w / 2).toInt(); val top = (y - h * MarchSquad.ANCHOR_Y).toInt()
-        drawCastShadow(sheet, src, sz, left, top, w.toInt(), h.toInt(), x, y)
-        drawImage(sheet, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = Gfx.sprite)
+        drawCastShadow(img, src, sz, left, top, w.toInt(), h.toInt(), x, y)
+        drawImage(img, src, sz, IntOffset(left, top), IntSize(w.toInt(), h.toInt()), filterQuality = Gfx.sprite)
     }
 }

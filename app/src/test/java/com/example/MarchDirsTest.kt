@@ -52,5 +52,8 @@ class MarchDirsTest {
         val down = MarchSquad.layout(0f, 1f)
         assertTrue("heading down, the leader is lowest on screen", down.last().dy > 0f)
         assertEquals(5, down.map { it.phaseMs }.toSet().size)   // no lockstep
+        assertEquals(1, down.count { it.leader })
+        assertEquals(down.maxByOrNull { it.dy }, down.first { it.leader })   // heading down, the leader is in front
+        assertEquals("march_oathguard_leader_dirs", Decor.marchLeaderSheet("march_oathguard_dirs"))
     }
 }

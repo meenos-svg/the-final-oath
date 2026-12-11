@@ -277,7 +277,8 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                 // part 227: the army faces the way it's heading (3/4 clips toward / away from the viewer where the skin has them)
                 val face = m.sprite?.let { Decor.marchFacing(it, sdx, sdy) { n -> frame.sprites.containsKey(n) } }
                 val army = face?.let { frame.sprites[it.first] }
-                if (army != null && face.first.endsWith("_dirs")) drawMarchSquad(army, face.first, wx, wy, sdx, sdy, m.color, nowMs + m.startMs % 997)   // part 235
+                if (army != null && face.first.endsWith("_dirs")) drawMarchSquad(army, face.first, wx, wy, sdx, sdy, m.color, nowMs + m.startMs % 997,
+                    frame.sprites[Decor.marchLeaderSheet(face.first)])   // part 235
                 else if (army != null) drawMarchArmy(army, face.first, wx, wy, if (face.second) -1f else 1f, m.color, nowMs + m.startMs % 997)
                 else drawIsoMarchAvatar(p, wx, wy, sdx, sdy, m.color)
             }

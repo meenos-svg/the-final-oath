@@ -6,7 +6,7 @@ package com.example.data
  */
 object MarchSquad {
     /** One soldier: screen offset from the squad centre, and a walk-cycle head start so they don't step in lockstep. */
-    data class Slot(val dx: Float, val dy: Float, val phaseMs: Long)
+    data class Slot(val dx: Float, val dy: Float, val phaseMs: Long, val leader: Boolean = false)
 
     /** (forward, side) in squad units, and each soldier's step offset. */
     private val FORMATION = listOf(
@@ -33,10 +33,10 @@ object MarchSquad {
         val len = kotlin.math.sqrt(fx * fx + fy * fy)
         if (len < 1e-4f) { fx = 1f; fy = 0f } else { fx /= len; fy /= len }
         val sx = -fy; val sy = fx
-        return FORMATION.map { (f, s, phase) ->
+        return FORMATION.mapIndexed { i, (f, s, phase) ->
             val gx = (fx * f + sx * s) * spacing
             val gy = (fy * f + sy * s) * spacing
-            Slot(gx, gy * 0.5f, phase)
+            Slot(gx, gy * 0.5f, phase, leader = i == 0)
         }.sortedBy { it.dy }
     }
 }

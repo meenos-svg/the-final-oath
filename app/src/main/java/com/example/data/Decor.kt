@@ -171,7 +171,10 @@ object Decor {
     }
 
     /** Every sheet a march skin may draw with (part 227: the side view plus any 3/4 clips). */
-    fun marchSheetsOf(side: String): List<String> = listOf(side, side + "_front", side + "_back", side + "_dirs")
+    fun marchSheetsOf(side: String): List<String> = listOf(side, side + "_front", side + "_back", side + "_dirs", side + "_leader_dirs")
+
+    /** Part 235: the optional leader / banner-bearer sheet that goes with a 16-direction sheet. */
+    fun marchLeaderSheet(dirsSheet: String): String = dirsSheet.removeSuffix("_dirs") + "_leader_dirs"
 
     /**
      * Part 235: which row of a [dirs]-direction sheet faces the screen heading (dx, dy) (y down). Sprite Forge's rows
