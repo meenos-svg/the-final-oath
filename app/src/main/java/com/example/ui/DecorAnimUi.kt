@@ -50,10 +50,11 @@ object DecorAnimArt {
     }
 
     /** The source rectangle of the frame to show at [ms]; the whole image for art that isn't animated. */
-    fun cell(name: String?, img: ImageBitmap, ms: Long): Pair<IntOffset, IntSize> {
+    fun cell(name: String?, img: ImageBitmap, ms: Long, dir: Int = 0): Pair<IntOffset, IntSize> {
         val spec: AnimSpec = name?.let { Decor.ANIMS[it] } ?: return IntOffset.Zero to IntSize(img.width, img.height)
         val cw = img.width / spec.cols; val ch = img.height / spec.rows
         val i = if (Gfx.animate) spec.index(ms) else 0   // part 206: Low shows the first frame
+        if (spec.dirs > 1) return IntOffset(i * cw, dir.coerceIn(0, spec.dirs - 1) * ch) to IntSize(cw, ch)   // part 235
         return IntOffset((i % spec.cols) * cw, (i / spec.cols) * ch) to IntSize(cw, ch)
     }
 }

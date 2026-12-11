@@ -82,6 +82,15 @@ fun AdminScreen(
                 Text("Admins only.", color = ADim, modifier = Modifier.padding(24.dp)); return@Column
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Section("Preview: Oathguard march") {   // part 235
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Your own marches walk as a 5-knight Oathguard squad in all 16 directions (Sprite Forge test). Only you see it.",
+                            color = ADim, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.Switch(com.example.data.MarchPreview.on, { com.example.data.MarchPreview.set(ctx, it) },
+                            modifier = Modifier.testTag("admin_preview_oathguard"))
+                    }
+                }
                 Section("Announcement to kingdom chat") {
                     OutlinedTextField(announce, { announce = it.take(300) }, Modifier.fillMaxWidth().testTag("admin_announce_text"),
                         label = { Text("Message (pinned for 24 h)") }, minLines = 2)

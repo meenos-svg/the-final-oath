@@ -870,7 +870,7 @@ fun RealmMapScreen(
                     else -> EmberCrimson
                 }
                 MarchVisual(fx, fy, tx, ty, col, m.departedAtEpochMs, m.arrivesAtEpochMs, timed = m.ownerUid == empire.userId, via = viaOf(fx, fy, tx, ty),
-                    sprite = com.example.data.Decor.marchSprite(m.skin))
+                    sprite = com.example.data.Decor.marchSpriteFor(m.skin, m.ownerUid == empire.userId))
             } + scoutRuns.map { r ->
                 val (fx, fy) = centreOf(r.fromX, r.fromY); val (tx, ty) = centreOf(r.toX, r.toY)
                 MarchVisual(fx, fy, tx, ty, Color(0xFFF2B33D), r.startMs, r.endMs, timed = true)
