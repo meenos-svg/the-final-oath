@@ -227,10 +227,11 @@ object Decor {
         // part 204: walking armies (march skins)
         "march_standard" to AnimSpec(cols = 6, frames = 32, fps = 12f, pingPong = false),
         // part 235: Oathguard (Sprite Forge test bake): side + 3/4 clips, and all 16 directions in one sheet
-        "march_oathguard" to AnimSpec(cols = 4, frames = 24, fps = 12f, pingPong = false),
-        "march_oathguard_front" to AnimSpec(cols = 4, frames = 24, fps = 12f, pingPong = false),
-        "march_oathguard_back" to AnimSpec(cols = 4, frames = 24, fps = 12f, pingPong = false),
-        "march_oathguard_dirs" to AnimSpec(cols = 24, frames = 24, fps = 12f, pingPong = false, dirs = 16),
+        // part 236: game-ready re-bake (192 px cells, 16-frame walk)
+        "march_oathguard" to AnimSpec(cols = 4, frames = 16, fps = 12f, pingPong = false),
+        "march_oathguard_front" to AnimSpec(cols = 4, frames = 16, fps = 12f, pingPong = false),
+        "march_oathguard_back" to AnimSpec(cols = 4, frames = 16, fps = 12f, pingPong = false),
+        "march_oathguard_dirs" to AnimSpec(cols = 16, frames = 16, fps = 12f, pingPong = false, dirs = 16),
         // part 227: 3/4 views (tools/art/walk_cycle.py, KEY_T=4 HOLE_MAX=60): toward the viewer 1.4 s, away 1.9 s per stride
         "march_standard_front" to AnimSpec(cols = 8, frames = 16, fps = 11.6f, pingPong = false),
         "march_standard_back" to AnimSpec(cols = 8, frames = 16, fps = 8.3f, pingPong = false),
