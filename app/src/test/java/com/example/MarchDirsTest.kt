@@ -26,8 +26,15 @@ class MarchDirsTest {
         assertEquals("march_oathguard_dirs" to false, Decor.marchFacing("march_oathguard", -2f, 1f, has))
         assertEquals("march_oathguard_dirs" to false, Decor.marchFacing("march_oathguard", -2f, 0.1f, has))
         val spec = Decor.ANIMS.getValue("march_oathguard_dirs")
-        assertEquals(16, spec.rows); assertEquals(24, spec.cols); assertEquals(24, spec.frames)
-        assertEquals(6, Decor.ANIMS.getValue("march_oathguard").rows)
+        assertEquals(16, spec.rows); assertEquals(16, spec.cols); assertEquals(16, spec.frames)
+        assertEquals(4, Decor.ANIMS.getValue("march_oathguard").rows)
+        // the sheet in assets matches the spec: 16 x 16 cells of 192 px
+        val f = listOf(java.io.File("src/main/assets/decoranim/march_oathguard_dirs.webp"), java.io.File("app/src/main/assets/decoranim/march_oathguard_dirs.webp")).first { it.exists() }
+        val bytes = f.readBytes()
+        // WebP VP8X header stores (width-1) and (height-1) as 24-bit little-endian at bytes 24..29
+        val w = 1 + ((bytes[24].toInt() and 255) or ((bytes[25].toInt() and 255) shl 8) or ((bytes[26].toInt() and 255) shl 16))
+        val h = 1 + ((bytes[27].toInt() and 255) or ((bytes[28].toInt() and 255) shl 8) or ((bytes[29].toInt() and 255) shl 16))
+        assertEquals(16 * 192, w); assertEquals(16 * 192, h)
         listOf("march_oathguard", "march_oathguard_front", "march_oathguard_back", "march_oathguard_dirs").forEach {
             val f = listOf(java.io.File("src/main/assets/decoranim/$it.webp"), java.io.File("app/src/main/assets/decoranim/$it.webp"))
             assertTrue("$it.webp is in assets", f.any { x -> x.exists() })
