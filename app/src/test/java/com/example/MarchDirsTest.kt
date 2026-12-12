@@ -51,6 +51,17 @@ class MarchDirsTest {
         assertTrue(com.example.ui.marchSheets(emptyList()).isEmpty())
     }
 
+    @Test fun previewCanWalkAsTheRoyalKnight() {   // part 238
+        MarchPreview.setForTest(true, "march_royalknight")
+        assertEquals("march_royalknight", Decor.marchSpriteFor("", mine = true))
+        val sheets = com.example.ui.marchSheets(listOf(com.example.data.WorldMarch(id = "1")))
+        assertTrue(sheets.contains("march_royalknight_dirs"))
+        listOf("", "_front", "_back", "_dirs").forEach { s ->
+            assertTrue("march_royalknight$s has an animation spec", Decor.ANIMS.containsKey("march_royalknight$s"))
+        }
+        assertEquals(16, Decor.ANIMS.getValue("march_royalknight_dirs").dirs)
+    }
+
     @Test fun squadFacesItsHeadingAndDrawsFarToNear() {
         val right = MarchSquad.layout(1f, 0f)
         assertEquals(5, right.size)
