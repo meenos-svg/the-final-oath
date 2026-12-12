@@ -970,8 +970,11 @@ fun CrownfallMainShell(
                                         onClose = { selectedTab = 0 }
                                     )
                                 }
+                                // a window open over the city (Quick Find / Overview, the Oath guide): the floating
+                                // buttons below hide so they don't cover it or catch its taps
+                                val hudCovered = HudCover.covered
                                 // Part 137: the current Main Quest floats on the city, bottom-left
-                                if (selectedTab == 0) {
+                                if (selectedTab == 0 && !hudCovered) {
                                     QuestFloatBar(chapterState, onClaim = viewModel::claimChapterTask, onGo = goQuest, onOpen = { questsOpen = true },
                                         modifier = Modifier.align(Alignment.BottomStart)
                                             .padding(bottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp)
@@ -988,7 +991,7 @@ fun CrownfallMainShell(
                                 val hudBottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp
                                 // Part 235: Rise joins the Quests / Events stack (third, same size); the Lord skill crown sits
                                 // bottom-right on both screens, where the realm map always had it.
-                                if (selectedTab == 0 || selectedTab == 1) Box(Modifier.matchParentSize()) {
+                                if ((selectedTab == 0 || selectedTab == 1) && !hudCovered) Box(Modifier.matchParentSize()) {
                                     if (riseWindow && riseState?.open != false) {
                                         RiseFloatingButton(riseState, nowEpochMs, onClick = { riseOpen = true },
                                             modifier = Modifier.align(Alignment.TopEnd).padding(top = hudTop + 12.dp + HudSideLayout.STEP * 2, end = 12.dp))
