@@ -51,6 +51,30 @@ class MarchDirsTest {
         assertTrue(com.example.ui.marchSheets(emptyList()).isEmpty())
     }
 
+    @Test fun squadIsSharedOutByWhatWasSent() {   // part 239
+        val T = MarchSquad.Troop.INFANTRY; val A = MarchSquad.Troop.ARCHERS; val C = MarchSquad.Troop.CAVALRY; val S = MarchSquad.Troop.SIEGE
+        assertEquals(List(5) { T }, MarchSquad.troopSlots(1000, 0, 0, 0, slots = 5))
+        assertEquals(List(5) { T }, MarchSquad.troopSlots(0, 0, 0, 0, slots = 5))
+        assertEquals(listOf(T, T, T, T, A), MarchSquad.troopSlots(800, 0, 200, 0, slots = 5))
+        assertEquals(listOf(T, T, T, A, A), MarchSquad.troopSlots(600, 0, 400, 0, slots = 5))
+        // a small group still shows one soldier, taken from the biggest group; horsemen lead, archers follow
+        assertEquals(listOf(C, T, T, T, A), MarchSquad.troopSlots(970, 20, 10, 0, slots = 5))
+        assertEquals(listOf(C, T, S, A, A), MarchSquad.troopSlots(100, 100, 200, 100, slots = 5))
+        assertEquals(21, MarchSquad.troopSlots(1, 1, 1, 1).size)
+        // the squad is a leader then four rows of five: half archers fill the back two rows
+        assertEquals(List(11) { T } + List(10) { A }, MarchSquad.troopSlots(500, 0, 500, 0))
+        assertEquals(setOf(T, A, C, S), MarchSquad.troopSlots(1, 1, 1, 1).toSet())
+        // the Royal Knight army has archer and spear art; kinds without art walk as the knight
+        assertEquals("march_royalarcher", Decor.troopSheet("march_royalknight", A))
+        assertEquals("march_royalknight", Decor.troopSheet("march_royalknight", S))
+        assertEquals("march_oathguard", Decor.troopSheet("march_oathguard", A))
+        assertTrue(Decor.armySheetsOf("march_royalknight").containsAll(listOf("march_royalarcher_dirs", "march_royalspear_dirs")))
+        listOf("march_royalarcher", "march_royalspear").forEach { b -> listOf("", "_front", "_back", "_dirs").forEach { s ->
+            assertTrue("$b$s has a spec", Decor.ANIMS.containsKey("$b$s"))
+            assertTrue("$b$s.webp is in assets", listOf(java.io.File("src/main/assets/decoranim/$b$s.webp"), java.io.File("app/src/main/assets/decoranim/$b$s.webp")).any { it.exists() })
+        } }
+    }
+
     @Test fun previewCanWalkAsTheRoyalKnight() {   // part 238
         MarchPreview.setForTest(true, "march_royalknight")
         assertEquals("march_royalknight", Decor.marchSpriteFor("", mine = true))
@@ -64,12 +88,17 @@ class MarchDirsTest {
 
     @Test fun squadFacesItsHeadingAndDrawsFarToNear() {
         val right = MarchSquad.layout(1f, 0f)
-        assertEquals(5, right.size)
+        assertEquals(21, right.size)
         assertEquals(right.sortedBy { it.dy }, right)
-        assertTrue("the leader is out in front", right.maxOf { it.dx } > 25f)
+        assertEquals("the leader walks out in front", right.maxOf { it.dx }, right.first { it.leader }.dx)
         val down = MarchSquad.layout(0f, 1f)
-        assertTrue("heading down, the leader is lowest on screen", down.last().dy > 0f)
-        assertEquals(5, down.map { it.phaseMs }.toSet().size)   // no lockstep
+        assertTrue("heading down, the front is lowest on screen", down.last().dy > 0f)
+        // part 240: formal rows, a leader then four ranks of five
+        val ranks = down.filterNot { it.leader }.groupBy { kotlin.math.round(it.dy * 10) }
+        assertEquals(4, ranks.size)
+        assertTrue(ranks.values.all { it.size == 5 })
+        assertEquals(21, down.map { it.phaseMs }.toSet().size)   // in step, but not robotically
+        assertTrue(down.maxOf { it.phaseMs } < 50L)
         assertEquals(1, down.count { it.leader })
         assertEquals(down.maxByOrNull { it.dy }, down.first { it.leader })   // heading down, the leader is in front
         assertEquals("march_oathguard_leader_dirs", Decor.marchLeaderSheet("march_oathguard_dirs"))

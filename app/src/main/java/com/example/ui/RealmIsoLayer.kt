@@ -73,7 +73,9 @@ class MarchVisual(
     /** Part 171: the gates passed on the way (x, y pairs in squares), so the line bends through them. */
     via: FloatArray = NO_VIA,
     /** Part 204: the walking army sheet (decoranim) drawn at the head; null = the arrow. */
-    val sprite: String? = null
+    val sprite: String? = null,
+    /** Part 239: the troop kind of each soldier in the squad, front to back, from what was sent. */
+    val troops: List<com.example.data.MarchSquad.Troop>? = null
 ) {
     /** The path: from, each gate, to. [cum] = length walked at each point. */
     val px: FloatArray = FloatArray(2 + via.size / 2).also { a -> a[0] = fromGx; for (k in 0 until via.size / 2) a[k + 1] = via[2 * k]; a[a.size - 1] = toGx }
@@ -277,8 +279,16 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                 // part 227: the army faces the way it's heading (3/4 clips toward / away from the viewer where the skin has them)
                 val face = m.sprite?.let { Decor.marchFacing(it, sdx, sdy) { n -> frame.sprites.containsKey(n) } }
                 val army = face?.let { frame.sprites[it.first] }
-                if (army != null && face.first.endsWith("_dirs")) drawMarchSquad(army, face.first, wx, wy, sdx, sdy, m.color, nowMs + m.startMs % 997,
-                    frame.sprites[Decor.marchLeaderSheet(face.first)])   // part 235
+                if (army != null && face.first.endsWith("_dirs")) {
+                    // part 239: each soldier walks as the troop kind it stands for, when the army has that art
+                    val base = face.first.removeSuffix("_dirs")
+                    val troopArt = if (Decor.TROOP_SHEETS.containsKey(base)) m.troops?.map { t ->
+                        val n = Decor.troopSheet(base, t) + "_dirs"
+                        frame.sprites[n]?.let { n to it }
+                    } else null
+                    drawMarchSquad(army, face.first, wx, wy, sdx, sdy, m.color, nowMs + m.startMs % 997,
+                        frame.sprites[Decor.marchLeaderSheet(face.first)], troopArt)   // part 235
+                }
                 else if (army != null) drawMarchArmy(army, face.first, wx, wy, if (face.second) -1f else 1f, m.color, nowMs + m.startMs % 997)
                 else drawIsoMarchAvatar(p, wx, wy, sdx, sdy, m.color)
             }
