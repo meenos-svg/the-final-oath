@@ -232,6 +232,11 @@ object Decor {
         "march_oathguard_front" to AnimSpec(cols = 4, frames = 16, fps = 12f, pingPong = false),
         "march_oathguard_back" to AnimSpec(cols = 4, frames = 16, fps = 12f, pingPong = false),
         "march_oathguard_dirs" to AnimSpec(cols = 16, frames = 16, fps = 12f, pingPong = false, dirs = 16),
+        // part 238: Royal Knight (a Tripo model, animated, armed and baked by Sprite Forge's 3D Model tab)
+        "march_royalknight" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_royalknight_front" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_royalknight_back" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_royalknight_dirs" to AnimSpec(cols = 16, frames = 16, fps = 12f, pingPong = false, dirs = 16),
         // part 227: 3/4 views (tools/art/walk_cycle.py, KEY_T=4 HOLE_MAX=60): toward the viewer 1.4 s, away 1.9 s per stride
         "march_standard_front" to AnimSpec(cols = 8, frames = 16, fps = 11.6f, pingPong = false),
         "march_standard_back" to AnimSpec(cols = 8, frames = 16, fps = 8.3f, pingPong = false),

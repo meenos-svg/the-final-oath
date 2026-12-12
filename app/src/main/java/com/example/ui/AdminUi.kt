@@ -82,13 +82,24 @@ fun AdminScreen(
                 Text("Admins only.", color = ADim, modifier = Modifier.padding(24.dp)); return@Column
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Section("Preview: Oathguard march") {   // part 235
+                Section("Preview: new march armies") {   // part 235, part 238: choose the army
                     val ctx = androidx.compose.ui.platform.LocalContext.current
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Your own marches walk as a 5-knight Oathguard squad in all 16 directions (Sprite Forge test). Only you see it.",
+                        Text("Your own marches walk as a 5-unit squad of the army below, in all 16 directions (Sprite Forge test). Only you see it.",
                             color = ADim, fontSize = 13.sp, modifier = Modifier.weight(1f))
                         androidx.compose.material3.Switch(com.example.data.MarchPreview.on, { com.example.data.MarchPreview.set(ctx, it) },
                             modifier = Modifier.testTag("admin_preview_oathguard"))
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        com.example.data.MarchPreview.ARMIES.forEach { (sheetName, label) ->
+                            val picked = com.example.data.MarchPreview.SHEET == sheetName
+                            androidx.compose.material3.FilterChip(
+                                selected = picked,
+                                onClick = { com.example.data.MarchPreview.choose(ctx, sheetName) },
+                                label = { Text(label) },
+                                modifier = Modifier.testTag("admin_preview_$sheetName"),
+                            )
+                        }
                     }
                 }
                 Section("Announcement to kingdom chat") {
