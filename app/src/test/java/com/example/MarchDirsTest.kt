@@ -51,6 +51,28 @@ class MarchDirsTest {
         assertTrue(com.example.ui.marchSheets(emptyList()).isEmpty())
     }
 
+    @Test fun squadIsSharedOutByWhatWasSent() {   // part 239
+        val T = MarchSquad.Troop.INFANTRY; val A = MarchSquad.Troop.ARCHERS; val C = MarchSquad.Troop.CAVALRY; val S = MarchSquad.Troop.SIEGE
+        assertEquals(List(5) { T }, MarchSquad.troopSlots(1000, 0, 0, 0))
+        assertEquals(List(5) { T }, MarchSquad.troopSlots(0, 0, 0, 0))
+        assertEquals(listOf(T, T, T, T, A), MarchSquad.troopSlots(800, 0, 200, 0))
+        assertEquals(listOf(T, T, T, A, A), MarchSquad.troopSlots(600, 0, 400, 0))
+        // a small group still shows one soldier, taken from the biggest group; horsemen lead, archers follow
+        assertEquals(listOf(C, T, T, T, A), MarchSquad.troopSlots(970, 20, 10, 0))
+        assertEquals(listOf(C, T, S, A, A), MarchSquad.troopSlots(100, 100, 200, 100).let { it })
+        assertEquals(5, MarchSquad.troopSlots(1, 1, 1, 1).size)
+        assertEquals(setOf(T, A, C, S), MarchSquad.troopSlots(1, 1, 1, 1).toSet())
+        // the Royal Knight army has archer and spear art; kinds without art walk as the knight
+        assertEquals("march_royalarcher", Decor.troopSheet("march_royalknight", A))
+        assertEquals("march_royalknight", Decor.troopSheet("march_royalknight", S))
+        assertEquals("march_oathguard", Decor.troopSheet("march_oathguard", A))
+        assertTrue(Decor.armySheetsOf("march_royalknight").containsAll(listOf("march_royalarcher_dirs", "march_royalspear_dirs")))
+        listOf("march_royalarcher", "march_royalspear").forEach { b -> listOf("", "_front", "_back", "_dirs").forEach { s ->
+            assertTrue("$b$s has a spec", Decor.ANIMS.containsKey("$b$s"))
+            assertTrue("$b$s.webp is in assets", listOf(java.io.File("src/main/assets/decoranim/$b$s.webp"), java.io.File("app/src/main/assets/decoranim/$b$s.webp")).any { it.exists() })
+        } }
+    }
+
     @Test fun previewCanWalkAsTheRoyalKnight() {   // part 238
         MarchPreview.setForTest(true, "march_royalknight")
         assertEquals("march_royalknight", Decor.marchSpriteFor("", mine = true))

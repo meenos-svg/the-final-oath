@@ -173,6 +173,23 @@ object Decor {
     /** Every sheet a march skin may draw with (part 227: the side view plus any 3/4 clips). */
     fun marchSheetsOf(side: String): List<String> = listOf(side, side + "_front", side + "_back", side + "_dirs", side + "_leader_dirs")
 
+    /**
+     * Part 239: an army's sheet for each troop kind, for armies that have them (each with _dirs, _front, _back).
+     * Kinds without their own art walk as the army's main unit.
+     */
+    val TROOP_SHEETS: Map<String, Map<MarchSquad.Troop, String>> = mapOf(
+        "march_royalknight" to mapOf(
+            MarchSquad.Troop.INFANTRY to "march_royalknight",
+            MarchSquad.Troop.ARCHERS to "march_royalarcher",
+            MarchSquad.Troop.CAVALRY to "march_royalspear",   // until there's a horse
+        ),
+    )
+
+    fun troopSheet(army: String, troop: MarchSquad.Troop): String = TROOP_SHEETS[army]?.get(troop) ?: army
+
+    /** Every sheet an army may draw: its own, plus each troop kind's. */
+    fun armySheetsOf(army: String): List<String> = (listOf(army) + TROOP_SHEETS[army]?.values.orEmpty()).distinct().flatMap { marchSheetsOf(it) }
+
     /** Part 235: the optional leader / banner-bearer sheet that goes with a 16-direction sheet. */
     fun marchLeaderSheet(dirsSheet: String): String = dirsSheet.removeSuffix("_dirs") + "_leader_dirs"
 
@@ -237,6 +254,15 @@ object Decor {
         "march_royalknight_front" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
         "march_royalknight_back" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
         "march_royalknight_dirs" to AnimSpec(cols = 16, frames = 16, fps = 12f, pingPong = false, dirs = 16),
+        // part 239: the Royal Knight army's archers and spearmen (the same Tripo model with a bow, or spear and shield)
+        "march_royalarcher" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_royalarcher_front" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_royalarcher_back" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_royalarcher_dirs" to AnimSpec(cols = 16, frames = 16, fps = 12f, pingPong = false, dirs = 16),
+        "march_royalspear" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_royalspear_front" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_royalspear_back" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_royalspear_dirs" to AnimSpec(cols = 16, frames = 16, fps = 12f, pingPong = false, dirs = 16),
         // part 227: 3/4 views (tools/art/walk_cycle.py, KEY_T=4 HOLE_MAX=60): toward the viewer 1.4 s, away 1.9 s per stride
         "march_standard_front" to AnimSpec(cols = 8, frames = 16, fps = 11.6f, pingPong = false),
         "march_standard_back" to AnimSpec(cols = 8, frames = 16, fps = 8.3f, pingPong = false),

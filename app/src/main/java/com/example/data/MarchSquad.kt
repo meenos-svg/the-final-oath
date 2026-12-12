@@ -6,7 +6,35 @@ package com.example.data
  */
 object MarchSquad {
     /** One soldier: screen offset from the squad centre, and a walk-cycle head start so they don't step in lockstep. */
-    data class Slot(val dx: Float, val dy: Float, val phaseMs: Long, val leader: Boolean = false)
+    data class Slot(val dx: Float, val dy: Float, val phaseMs: Long, val leader: Boolean = false, val index: Int = 0)
+
+    /** Part 239: the troop kinds a march can carry, in the order they stand from front to back. */
+    enum class Troop { CAVALRY, INFANTRY, SIEGE, ARCHERS }
+
+    /**
+     * Part 239: which troop each of the squad's [slots] soldiers is, shared out by how many of each were sent, so a
+     * march that's mostly infantry with some archers shows mostly infantry and fewer archers. Every kind that was
+     * sent gets at least one soldier (while there are soldiers to go round); the list runs front to back:
+     * horsemen and foot soldiers lead, siege and archers follow. Nothing sent: all infantry.
+     */
+    fun troopSlots(infantry: Long, cavalry: Long, archers: Long, siege: Long, slots: Int = FORMATION.size): List<Troop> {
+        val counts = linkedMapOf(Troop.CAVALRY to cavalry, Troop.INFANTRY to infantry, Troop.SIEGE to siege, Troop.ARCHERS to archers)
+            .filterValues { it > 0 }
+        if (counts.isEmpty() || slots <= 0) return List(slots.coerceAtLeast(0)) { Troop.INFANTRY }
+        val total = counts.values.sum().toDouble()
+        // largest-remainder shares, then make sure everyone sent is seen (taking from the biggest group)
+        val share = counts.mapValues { (_, n) -> n * slots / total }
+        val got = share.mapValues { (_, v) -> kotlin.math.floor(v).toInt() }.toMutableMap()
+        var left = slots - got.values.sum()
+        for (t in share.keys.sortedByDescending { share.getValue(it) - got.getValue(it) }) { if (left <= 0) break; got[t] = got.getValue(t) + 1; left-- }
+        for (t in counts.keys.sortedBy { counts.getValue(it) }) {
+            if (got.getValue(t) == 0) {
+                val biggest = got.maxByOrNull { it.value }!!.key
+                if (got.getValue(biggest) > 1) { got[biggest] = got.getValue(biggest) - 1; got[t] = 1 }
+            }
+        }
+        return Troop.values().flatMap { t -> List(got[t] ?: 0) { t } }
+    }
 
     /** (forward, side) in squad units, and each soldier's step offset. */
     private val FORMATION = listOf(
@@ -36,7 +64,7 @@ object MarchSquad {
         return FORMATION.mapIndexed { i, (f, s, phase) ->
             val gx = (fx * f + sx * s) * spacing
             val gy = (fy * f + sy * s) * spacing
-            Slot(gx, gy * 0.5f, phase, leader = i == 0)
+            Slot(gx, gy * 0.5f, phase, leader = i == 0, index = i)
         }.sortedBy { it.dy }
     }
 }

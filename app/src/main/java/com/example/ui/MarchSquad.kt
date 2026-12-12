@@ -13,7 +13,9 @@ import com.example.data.MarchSquad
  * army turns smoothly to any heading instead of flipping between 3 views. The owner's colour is the ring at its feet.
  */
 fun DrawScope.drawMarchSquad(sheet: ImageBitmap, name: String, wx: Float, wy: Float, hx: Float, hy: Float, color: Color, clockMs: Long,
-                             leaderSheet: ImageBitmap? = null) {
+                             leaderSheet: ImageBitmap? = null,
+                             /** Part 239: per formation slot (front to back), the sheet that soldier walks as; null = [sheet]. */
+                             troopArt: List<Pair<String, ImageBitmap>?>? = null) {
     val dirs = Decor.ANIMS[name]?.dirs ?: 16
     val dir = Decor.marchDirIndex(hx, hy, dirs)
     drawIsoRing(wx, wy + 4f, 56f, Color(0x66000000))
@@ -22,9 +24,10 @@ fun DrawScope.drawMarchSquad(sheet: ImageBitmap, name: String, wx: Float, wy: Fl
     val leaderName = Decor.marchLeaderSheet(name)
     for (slot in MarchSquad.layout(hx, hy)) {
         // the leader (front) can be a different unit: a banner bearer or officer, when the skin has that sheet
-        val useLeader = slot.leader && leaderSheet != null && Decor.ANIMS.containsKey(leaderName)
-        val img = if (useLeader) leaderSheet!! else sheet
-        val (src, sz) = DecorAnimArt.cell(if (useLeader) leaderName else name, img, clockMs + slot.phaseMs, dir)
+        val own = troopArt?.getOrNull(slot.index)
+        val useLeader = own == null && slot.leader && leaderSheet != null && Decor.ANIMS.containsKey(leaderName)
+        val img = own?.second ?: if (useLeader) leaderSheet!! else sheet
+        val (src, sz) = DecorAnimArt.cell(own?.first ?: if (useLeader) leaderName else name, img, clockMs + slot.phaseMs, dir)
         val h = w * sz.height / sz.width
         val x = wx + slot.dx; val y = wy + slot.dy
         val left = (x - w / 2).toInt(); val top = (y - h * MarchSquad.ANCHOR_Y).toInt()
