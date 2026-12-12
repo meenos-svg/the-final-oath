@@ -618,6 +618,8 @@ fun CitadelScreen(
         }
         LaunchedEffect(pendingGo) { pendingGo?.let { goTo(it); onGoConsumed() } }
 
+        // the floating HUD buttons (Rise, Main Quest, Lord skill) step aside while a window is open over the city
+        HudCover.Covering(quickOpen || oathGuide)
         // Quick Find panel, over everything in the citadel
         QuickFindPanel(
             visible = quickOpen,
