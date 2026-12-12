@@ -46,7 +46,7 @@ fun mapNeedsFrames(marching: Boolean, kingdoms: List<RealmKingdom>, landings: La
 
 /** Part 204: the walking-army sheets the marches on the map need. */
 fun marchSheets(marches: List<com.example.data.WorldMarch>): List<String> =
-    (marches.flatMap { Decor.marchSheetsOf(Decor.marchSprite(it.skin)) } +   // part 227: + its 3/4 clips
+    (marches.flatMap { Decor.armySheetsOf(Decor.marchSprite(it.skin)) } +   // part 227: + its 3/4 clips; part 242: + its troop kinds and beast
         (if (com.example.data.MarchPreview.on && marches.isNotEmpty()) Decor.armySheetsOf(com.example.data.MarchPreview.SHEET) else emptyList()))   // part 235, 239: + troop kinds
         .filter { Decor.ANIMS.containsKey(it) }.distinct()
 

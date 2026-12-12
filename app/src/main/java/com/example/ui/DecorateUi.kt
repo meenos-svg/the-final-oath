@@ -305,6 +305,7 @@ internal fun decorSwatch(key: String): Brush = when (key) {
     "ZOMBIE_HORDE" -> Brush.radialGradient(listOf(Color(0xFF8CFF5A), Color(0xFF16200E)))
     "INFERNAL_LEGION" -> Brush.radialGradient(listOf(Color(0xFFFF7A2A), Color(0xFF200804)))
     "ROYAL_VANGUARD" -> Brush.radialGradient(listOf(Color(0xFF6FA0E8), Color(0xFF0E1A2E)))
+    "ROYAL_ARMY" -> Brush.radialGradient(listOf(Color(0xFFE8C46F), Color(0xFF0E1A2E)))
     "METEOR_LANDING" -> Brush.radialGradient(listOf(Color(0xFFFFB347), Color(0xFF2A0E04)))
     "ZOMBIE_KEEP", "ZOMBIE_WINGS", "ZOMBIE_FRAME", "ZOMBIE_BUBBLE" -> Brush.radialGradient(listOf(Color(0xFF8CFF5A), Color(0xFF16200E)))
     "OATH_KEEP" -> Brush.radialGradient(listOf(Color(0xFFFFC46A), Color(0xFF2A0E08)))
