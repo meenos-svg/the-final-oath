@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `234` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `234` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `235` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `235` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -212,3 +212,4 @@ throwaway project, never on the live game.
 | 232 | **Admin edit**: `admin_edit(player, field, value, key, note)` sets or takes away one thing on a lord (resources, gems, honor, VIP points, stamina, counters, building levels, troop tiers, bag crates, items, shield hours, end War Frenzy), within limits; every edit is logged with before/after so Oath Command can undo it. `admin_player_detail` also returns levels, troop tiers, bag, items and counters |
 | 233 | **Bug reports**: `bug_reports` table and the private `bug-reports` bucket (screenshots in each player's own folder, 3 MB, images; admins can read all). `submit_bug_report` (5 a day, 5-2,000 characters) from Settings → Report a bug; `admin_bug_reports(status)` and `admin_bug_update(id, status, reply)` (a reply mails the player) for Oath Command |
 | 234 | **Admin Live and Balance**: `admin_live()` (online now / today / week, sign-ups, newest and top lords, rallies, marches out, new bug reports, each realm's dragon and wyrm, wars, lords worth a look), `admin_economy(player)` (my_economy for any lord, built from its own text), `admin_balance_tables()` (troop stats per class and tier with upkeep, level tables 1-25). Admins only, read-only |
+| 235 | **Royal Army march skin** (Part 242): `ROYAL_ARMY` in `decor_items` (+1% defence owned; +3% defence, +2% attack in use). Not gift-only, so every lord owns it while decorations are free for testing. The app draws it as the Royal Knight squad. |

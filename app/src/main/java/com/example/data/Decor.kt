@@ -151,6 +151,7 @@ object Decor {
         "ZOMBIE_HORDE" -> "march_zombie"
         "INFERNAL_LEGION" -> "march_infernal"
         "ROYAL_VANGUARD" -> "march_vanguard"
+        "ROYAL_ARMY" -> "march_royalknight"   // part 242: the Royal Knight squad, for every lord
         else -> "march_standard"
     }
 

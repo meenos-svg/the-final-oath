@@ -1809,3 +1809,9 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 1. Oath Command → Live: online now / today / this week, newest lords, top power, rallies, dragon and wyrm per realm, "worth a look".
 2. Oath Command → Balance: troop table per class and tier (cost, time, power, upkeep), level tables, a lord's economy with what-if sliders.
 3. Non-admins: "Admins only."
+
+## Royal Army march skin (SQL 235, Part 242)
+1. Decorate → March: "Royal Army" is in the list for every lord; its preview shows a royal knight walking. Equip it.
+2. Send a march: on the realm map it walks as the hero in front, 4 rows of 5 small soldiers (knights, archers, horsemen, catapults by the troops sent) and a war rhino at the back.
+3. From a second account: the first lord's march shows the same Royal Army; your own march keeps your own skin.
+4. Oath Command → Give → Decorations lists "Royal Army march".
