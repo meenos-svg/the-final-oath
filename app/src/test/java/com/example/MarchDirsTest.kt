@@ -53,14 +53,16 @@ class MarchDirsTest {
 
     @Test fun squadIsSharedOutByWhatWasSent() {   // part 239
         val T = MarchSquad.Troop.INFANTRY; val A = MarchSquad.Troop.ARCHERS; val C = MarchSquad.Troop.CAVALRY; val S = MarchSquad.Troop.SIEGE
-        assertEquals(List(5) { T }, MarchSquad.troopSlots(1000, 0, 0, 0))
-        assertEquals(List(5) { T }, MarchSquad.troopSlots(0, 0, 0, 0))
-        assertEquals(listOf(T, T, T, T, A), MarchSquad.troopSlots(800, 0, 200, 0))
-        assertEquals(listOf(T, T, T, A, A), MarchSquad.troopSlots(600, 0, 400, 0))
+        assertEquals(List(5) { T }, MarchSquad.troopSlots(1000, 0, 0, 0, slots = 5))
+        assertEquals(List(5) { T }, MarchSquad.troopSlots(0, 0, 0, 0, slots = 5))
+        assertEquals(listOf(T, T, T, T, A), MarchSquad.troopSlots(800, 0, 200, 0, slots = 5))
+        assertEquals(listOf(T, T, T, A, A), MarchSquad.troopSlots(600, 0, 400, 0, slots = 5))
         // a small group still shows one soldier, taken from the biggest group; horsemen lead, archers follow
-        assertEquals(listOf(C, T, T, T, A), MarchSquad.troopSlots(970, 20, 10, 0))
-        assertEquals(listOf(C, T, S, A, A), MarchSquad.troopSlots(100, 100, 200, 100).let { it })
-        assertEquals(5, MarchSquad.troopSlots(1, 1, 1, 1).size)
+        assertEquals(listOf(C, T, T, T, A), MarchSquad.troopSlots(970, 20, 10, 0, slots = 5))
+        assertEquals(listOf(C, T, S, A, A), MarchSquad.troopSlots(100, 100, 200, 100, slots = 5))
+        assertEquals(6, MarchSquad.troopSlots(1, 1, 1, 1).size)
+        // the squad is two rows of three: archers fill the back row
+        assertEquals(listOf(T, T, T, A, A, A), MarchSquad.troopSlots(500, 0, 500, 0))
         assertEquals(setOf(T, A, C, S), MarchSquad.troopSlots(1, 1, 1, 1).toSet())
         // the Royal Knight army has archer and spear art; kinds without art walk as the knight
         assertEquals("march_royalarcher", Decor.troopSheet("march_royalknight", A))
@@ -86,14 +88,19 @@ class MarchDirsTest {
 
     @Test fun squadFacesItsHeadingAndDrawsFarToNear() {
         val right = MarchSquad.layout(1f, 0f)
-        assertEquals(5, right.size)
+        assertEquals(6, right.size)
         assertEquals(right.sortedBy { it.dy }, right)
-        assertTrue("the leader is out in front", right.maxOf { it.dx } > 25f)
+        assertTrue("the leader is in the front rank", right.first { it.leader }.dx > 10f)
         val down = MarchSquad.layout(0f, 1f)
-        assertTrue("heading down, the leader is lowest on screen", down.last().dy > 0f)
-        assertEquals(5, down.map { it.phaseMs }.toSet().size)   // no lockstep
+        assertTrue("heading down, the front rank is lowest on screen", down.last().dy > 0f)
+        // part 240: formal rows, two ranks of three
+        val ranks = down.groupBy { kotlin.math.round(it.dy) }
+        assertEquals(2, ranks.size)
+        assertTrue(ranks.values.all { it.size == 3 })
+        assertEquals(6, down.map { it.phaseMs }.toSet().size)   // in step, but not robotically
+        assertTrue(down.maxOf { it.phaseMs } <= 60L)
         assertEquals(1, down.count { it.leader })
-        assertEquals(down.maxByOrNull { it.dy }, down.first { it.leader })   // heading down, the leader is in front
+        assertEquals(down.maxOf { it.dy }, down.first { it.leader }.dy)   // heading down, the leader is in the front rank
         assertEquals("march_oathguard_leader_dirs", Decor.marchLeaderSheet("march_oathguard_dirs"))
     }
 }

@@ -36,13 +36,18 @@ object MarchSquad {
         return Troop.values().flatMap { t -> List(got[t] ?: 0) { t } }
     }
 
-    /** (forward, side) in squad units, and each soldier's step offset. */
+    /**
+     * (forward, side) in squad units, and each soldier's step offset. Part 240: formal rows, two ranks of three
+     * marching in step (the front rank's middle soldier leads); front to back, so troop kinds fill the front rank
+     * first. Only a few milliseconds apart, so the step reads as drilled, not robotic.
+     */
     private val FORMATION = listOf(
-        Triple(1.15f, 0f, 0L),
-        Triple(0.35f, -0.62f, 160L),
-        Triple(0.35f, 0.62f, 330L),
-        Triple(-0.5f, -0.62f, 90L),
-        Triple(-0.5f, 0.62f, 250L),
+        Triple(0.55f, 0f, 0L),
+        Triple(0.55f, -0.8f, 30L),
+        Triple(0.55f, 0.8f, 15L),
+        Triple(-0.55f, 0f, 40L),
+        Triple(-0.55f, -0.8f, 10L),
+        Triple(-0.55f, 0.8f, 25L),
     )
 
     /** Ground distance between soldiers, in screen pixels at map zoom 1. */
