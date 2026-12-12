@@ -2,7 +2,7 @@ package com.example.data
 
 /**
  * Part 235: where each soldier of a 16-direction march squad stands, relative to the march's point on screen.
- * Five soldiers: a leader in front and a 2x2 block behind, turned to face the heading. Pure maths so it is tested.
+ * Part 240: a leader in front and a block of four ranks of five behind, turned to face the heading. Pure maths so it is tested.
  */
 object MarchSquad {
     /** One soldier: screen offset from the squad centre, and a walk-cycle head start so they don't step in lockstep. */
@@ -37,18 +37,19 @@ object MarchSquad {
     }
 
     /**
-     * (forward, side) in squad units, and each soldier's step offset. Part 240: formal rows, two ranks of three
-     * marching in step (the front rank's middle soldier leads); front to back, so troop kinds fill the front rank
-     * first. Only a few milliseconds apart, so the step reads as drilled, not robotic.
+     * (forward, side) in squad units, and each soldier's step offset. Part 240: formal rows. The leader walks alone
+     * out in front, then a tight block of four ranks of five marching in step. Listed front to back, so troop kinds
+     * fill the front ranks first. Steps are only a few milliseconds apart, so it reads as drilled, not robotic.
      */
-    private val FORMATION = listOf(
-        Triple(0.55f, 0f, 0L),
-        Triple(0.55f, -0.8f, 30L),
-        Triple(0.55f, 0.8f, 15L),
-        Triple(-0.55f, 0f, 40L),
-        Triple(-0.55f, -0.8f, 10L),
-        Triple(-0.55f, 0.8f, 25L),
-    )
+    private const val RANKS = 4
+    private const val FILES = 5
+    private val FORMATION: List<Triple<Float, Float, Long>> = buildList {
+        add(Triple(2.0f, 0f, 0L))   // the leader
+        for (r in 0 until RANKS) for (f in 0 until FILES) {
+            val i = 1 + r * FILES + f
+            add(Triple(0.9f - r * 0.85f, (f - (FILES - 1) / 2f) * 0.9f, (i * 7L) % 50L))
+        }
+    }
 
     /** Ground distance between soldiers, in screen pixels at map zoom 1. */
     const val SPACING = 26f

@@ -60,9 +60,9 @@ class MarchDirsTest {
         // a small group still shows one soldier, taken from the biggest group; horsemen lead, archers follow
         assertEquals(listOf(C, T, T, T, A), MarchSquad.troopSlots(970, 20, 10, 0, slots = 5))
         assertEquals(listOf(C, T, S, A, A), MarchSquad.troopSlots(100, 100, 200, 100, slots = 5))
-        assertEquals(6, MarchSquad.troopSlots(1, 1, 1, 1).size)
-        // the squad is two rows of three: archers fill the back row
-        assertEquals(listOf(T, T, T, A, A, A), MarchSquad.troopSlots(500, 0, 500, 0))
+        assertEquals(21, MarchSquad.troopSlots(1, 1, 1, 1).size)
+        // the squad is a leader then four rows of five: half archers fill the back two rows
+        assertEquals(List(11) { T } + List(10) { A }, MarchSquad.troopSlots(500, 0, 500, 0))
         assertEquals(setOf(T, A, C, S), MarchSquad.troopSlots(1, 1, 1, 1).toSet())
         // the Royal Knight army has archer and spear art; kinds without art walk as the knight
         assertEquals("march_royalarcher", Decor.troopSheet("march_royalknight", A))
@@ -88,19 +88,19 @@ class MarchDirsTest {
 
     @Test fun squadFacesItsHeadingAndDrawsFarToNear() {
         val right = MarchSquad.layout(1f, 0f)
-        assertEquals(6, right.size)
+        assertEquals(21, right.size)
         assertEquals(right.sortedBy { it.dy }, right)
-        assertTrue("the leader is in the front rank", right.first { it.leader }.dx > 10f)
+        assertEquals("the leader walks out in front", right.maxOf { it.dx }, right.first { it.leader }.dx)
         val down = MarchSquad.layout(0f, 1f)
-        assertTrue("heading down, the front rank is lowest on screen", down.last().dy > 0f)
-        // part 240: formal rows, two ranks of three
-        val ranks = down.groupBy { kotlin.math.round(it.dy) }
-        assertEquals(2, ranks.size)
-        assertTrue(ranks.values.all { it.size == 3 })
-        assertEquals(6, down.map { it.phaseMs }.toSet().size)   // in step, but not robotically
-        assertTrue(down.maxOf { it.phaseMs } <= 60L)
+        assertTrue("heading down, the front is lowest on screen", down.last().dy > 0f)
+        // part 240: formal rows, a leader then four ranks of five
+        val ranks = down.filterNot { it.leader }.groupBy { kotlin.math.round(it.dy * 10) }
+        assertEquals(4, ranks.size)
+        assertTrue(ranks.values.all { it.size == 5 })
+        assertEquals(21, down.map { it.phaseMs }.toSet().size)   // in step, but not robotically
+        assertTrue(down.maxOf { it.phaseMs } < 50L)
         assertEquals(1, down.count { it.leader })
-        assertEquals(down.maxOf { it.dy }, down.first { it.leader }.dy)   // heading down, the leader is in the front rank
+        assertEquals(down.maxByOrNull { it.dy }, down.first { it.leader })   // heading down, the leader is in front
         assertEquals("march_oathguard_leader_dirs", Decor.marchLeaderSheet("march_oathguard_dirs"))
     }
 }
