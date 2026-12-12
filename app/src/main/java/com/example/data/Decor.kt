@@ -181,14 +181,18 @@ object Decor {
         "march_royalknight" to mapOf(
             MarchSquad.Troop.INFANTRY to "march_royalknight",
             MarchSquad.Troop.ARCHERS to "march_royalarcher",
-            MarchSquad.Troop.CAVALRY to "march_royalspear",   // until there's a horse
+            MarchSquad.Troop.CAVALRY to "march_royalcavalry",   // part 241: a knight on horseback
+            MarchSquad.Troop.SIEGE to "march_royalcatapult",    // part 241
         ),
     )
+
+    /** Part 241: the beast that walks behind an army's rows, for armies that have one. */
+    val BEAST_SHEETS: Map<String, String> = mapOf("march_royalknight" to "march_warrhino")
 
     fun troopSheet(army: String, troop: MarchSquad.Troop): String = TROOP_SHEETS[army]?.get(troop) ?: army
 
     /** Every sheet an army may draw: its own, plus each troop kind's. */
-    fun armySheetsOf(army: String): List<String> = (listOf(army) + TROOP_SHEETS[army]?.values.orEmpty()).distinct().flatMap { marchSheetsOf(it) }
+    fun armySheetsOf(army: String): List<String> = (listOf(army) + TROOP_SHEETS[army]?.values.orEmpty() + listOfNotNull(BEAST_SHEETS[army])).distinct().flatMap { marchSheetsOf(it) }
 
     /** Part 235: the optional leader / banner-bearer sheet that goes with a 16-direction sheet. */
     fun marchLeaderSheet(dirsSheet: String): String = dirsSheet.removeSuffix("_dirs") + "_leader_dirs"
@@ -263,6 +267,18 @@ object Decor {
         "march_royalspear_front" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
         "march_royalspear_back" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
         "march_royalspear_dirs" to AnimSpec(cols = 16, frames = 16, fps = 12f, pingPong = false, dirs = 16),
+        "march_royalcavalry" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
+        "march_royalcavalry_front" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
+        "march_royalcavalry_back" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
+        "march_royalcavalry_dirs" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false, dirs = 16),
+        "march_royalcatapult" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
+        "march_royalcatapult_front" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
+        "march_royalcatapult_back" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
+        "march_royalcatapult_dirs" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false, dirs = 16),
+        "march_warrhino" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
+        "march_warrhino_front" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
+        "march_warrhino_back" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
+        "march_warrhino_dirs" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false, dirs = 16),
         // part 227: 3/4 views (tools/art/walk_cycle.py, KEY_T=4 HOLE_MAX=60): toward the viewer 1.4 s, away 1.9 s per stride
         "march_standard_front" to AnimSpec(cols = 8, frames = 16, fps = 11.6f, pingPong = false),
         "march_standard_back" to AnimSpec(cols = 8, frames = 16, fps = 8.3f, pingPong = false),

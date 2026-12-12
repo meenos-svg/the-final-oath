@@ -286,8 +286,9 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                         val n = Decor.troopSheet(base, t) + "_dirs"
                         frame.sprites[n]?.let { n to it }
                     } else null
+                    val beastArt = Decor.BEAST_SHEETS[base]?.let { b -> frame.sprites[b + "_dirs"]?.let { b + "_dirs" to it } }   // part 241
                     drawMarchSquad(army, face.first, wx, wy, sdx, sdy, m.color, nowMs + m.startMs % 997,
-                        frame.sprites[Decor.marchLeaderSheet(face.first)], troopArt)   // part 235
+                        frame.sprites[Decor.marchLeaderSheet(face.first)], troopArt, beastArt)   // part 235
                 }
                 else if (army != null) drawMarchArmy(army, face.first, wx, wy, if (face.second) -1f else 1f, m.color, nowMs + m.startMs % 997)
                 else drawIsoMarchAvatar(p, wx, wy, sdx, sdy, m.color)

@@ -102,5 +102,13 @@ class MarchDirsTest {
         assertEquals(1, down.count { it.leader })
         assertEquals(down.maxByOrNull { it.dy }, down.first { it.leader })   // heading down, the leader is in front
         assertEquals("march_oathguard_leader_dirs", Decor.marchLeaderSheet("march_oathguard_dirs"))
+        // part 241: the beast walks behind the last row
+        val withBeast = MarchSquad.layout(0f, 1f, beast = true)
+        assertEquals(22, withBeast.size)
+        assertEquals(withBeast.minByOrNull { it.dy }, withBeast.first { it.beast })   // heading down, the beast is at the back
+        assertEquals("march_royalcavalry", Decor.troopSheet("march_royalknight", MarchSquad.Troop.CAVALRY))
+        assertEquals("march_royalcatapult", Decor.troopSheet("march_royalknight", MarchSquad.Troop.SIEGE))
+        assertTrue(Decor.armySheetsOf("march_royalknight").contains("march_warrhino_dirs"))
+        assertEquals(16, Decor.ANIMS.getValue("march_warrhino_dirs").dirs)
     }
 }
