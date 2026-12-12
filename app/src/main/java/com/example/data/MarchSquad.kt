@@ -6,7 +6,7 @@ package com.example.data
  */
 object MarchSquad {
     /** One soldier: screen offset from the squad centre, and a walk-cycle head start so they don't step in lockstep. */
-    data class Slot(val dx: Float, val dy: Float, val phaseMs: Long, val leader: Boolean = false, val index: Int = 0)
+    data class Slot(val dx: Float, val dy: Float, val phaseMs: Long, val leader: Boolean = false, val index: Int = 0, val beast: Boolean = false)
 
     /** Part 239: the troop kinds a march can carry, in the order they stand from front to back. */
     enum class Troop { CAVALRY, INFANTRY, SIEGE, ARCHERS }
@@ -51,6 +51,9 @@ object MarchSquad {
         }
     }
 
+    /** Part 241: where the beast walks, behind the last row. */
+    private val BEAST = Triple(-1.9f, 0f, 0L)
+
     /** Ground distance between soldiers, in screen pixels at map zoom 1. */
     const val SPACING = 26f
 
@@ -62,15 +65,16 @@ object MarchSquad {
      * The iso map squashes ground depth by half on screen, so the heading is un-squashed, the formation turned on
      * the ground, then squashed back.
      */
-    fun layout(hx: Float, hy: Float, spacing: Float = SPACING): List<Slot> {
+    fun layout(hx: Float, hy: Float, spacing: Float = SPACING, beast: Boolean = false): List<Slot> {
         var fx = hx; var fy = hy * 2f
         val len = kotlin.math.sqrt(fx * fx + fy * fy)
         if (len < 1e-4f) { fx = 1f; fy = 0f } else { fx /= len; fy /= len }
         val sx = -fy; val sy = fx
-        return FORMATION.mapIndexed { i, (f, s, phase) ->
+        val spots = if (beast) FORMATION + BEAST else FORMATION
+        return spots.mapIndexed { i, (f, s, phase) ->
             val gx = (fx * f + sx * s) * spacing
             val gy = (fy * f + sy * s) * spacing
-            Slot(gx, gy * 0.5f, phase, leader = i == 0, index = i)
+            Slot(gx, gy * 0.5f, phase, leader = i == 0, index = i, beast = i == FORMATION.size)
         }.sortedBy { it.dy }
     }
 }

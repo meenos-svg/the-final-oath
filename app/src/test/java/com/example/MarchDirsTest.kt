@@ -64,12 +64,12 @@ class MarchDirsTest {
         // the squad is a leader then four rows of five: half archers fill the back two rows
         assertEquals(List(11) { T } + List(10) { A }, MarchSquad.troopSlots(500, 0, 500, 0))
         assertEquals(setOf(T, A, C, S), MarchSquad.troopSlots(1, 1, 1, 1).toSet())
-        // the Royal Knight army has archer and spear art; kinds without art walk as the knight
+        // the Royal Knight army has art for every kind (part 241); armies without it walk as their own unit
         assertEquals("march_royalarcher", Decor.troopSheet("march_royalknight", A))
-        assertEquals("march_royalknight", Decor.troopSheet("march_royalknight", S))
+        assertEquals("march_royalknight", Decor.troopSheet("march_royalknight", T))
         assertEquals("march_oathguard", Decor.troopSheet("march_oathguard", A))
-        assertTrue(Decor.armySheetsOf("march_royalknight").containsAll(listOf("march_royalarcher_dirs", "march_royalspear_dirs")))
-        listOf("march_royalarcher", "march_royalspear").forEach { b -> listOf("", "_front", "_back", "_dirs").forEach { s ->
+        assertTrue(Decor.armySheetsOf("march_royalknight").containsAll(listOf("march_royalarcher_dirs", "march_royalcavalry_dirs", "march_royalcatapult_dirs")))
+        listOf("march_royalarcher", "march_royalspear", "march_royalcavalry", "march_royalcatapult", "march_warrhino").forEach { b -> listOf("", "_front", "_back", "_dirs").forEach { s ->
             assertTrue("$b$s has a spec", Decor.ANIMS.containsKey("$b$s"))
             assertTrue("$b$s.webp is in assets", listOf(java.io.File("src/main/assets/decoranim/$b$s.webp"), java.io.File("app/src/main/assets/decoranim/$b$s.webp")).any { it.exists() })
         } }
@@ -102,5 +102,13 @@ class MarchDirsTest {
         assertEquals(1, down.count { it.leader })
         assertEquals(down.maxByOrNull { it.dy }, down.first { it.leader })   // heading down, the leader is in front
         assertEquals("march_oathguard_leader_dirs", Decor.marchLeaderSheet("march_oathguard_dirs"))
+        // part 241: the beast walks behind the last row
+        val withBeast = MarchSquad.layout(0f, 1f, beast = true)
+        assertEquals(22, withBeast.size)
+        assertEquals(withBeast.minByOrNull { it.dy }, withBeast.first { it.beast })   // heading down, the beast is at the back
+        assertEquals("march_royalcavalry", Decor.troopSheet("march_royalknight", MarchSquad.Troop.CAVALRY))
+        assertEquals("march_royalcatapult", Decor.troopSheet("march_royalknight", MarchSquad.Troop.SIEGE))
+        assertTrue(Decor.armySheetsOf("march_royalknight").contains("march_warrhino_dirs"))
+        assertEquals(16, Decor.ANIMS.getValue("march_warrhino_dirs").dirs)
     }
 }
