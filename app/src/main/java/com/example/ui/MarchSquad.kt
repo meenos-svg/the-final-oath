@@ -18,8 +18,8 @@ fun DrawScope.drawMarchSquad(sheet: ImageBitmap, name: String, wx: Float, wy: Fl
                              troopArt: List<Pair<String, ImageBitmap>?>? = null) {
     val dirs = Decor.ANIMS[name]?.dirs ?: 16
     val dir = Decor.marchDirIndex(hx, hy, dirs)
-    drawIsoRing(wx, wy + 4f, 84f, Color(0x66000000))
-    drawIsoRing(wx, wy + 4f, 86f, color.copy(alpha = 0.85f), 4f)
+    drawIsoRing(wx, wy + 4f, 66f, Color(0x66000000))
+    drawIsoRing(wx, wy + 4f, 68f, color.copy(alpha = 0.85f), 4f)
     val leaderName = Decor.marchLeaderSheet(name)
     for (slot in MarchSquad.layout(hx, hy)) {
         // the leader (front) can be a different unit: a banner bearer or officer, when the skin has that sheet
@@ -27,8 +27,8 @@ fun DrawScope.drawMarchSquad(sheet: ImageBitmap, name: String, wx: Float, wy: Fl
         val useLeader = own == null && slot.leader && leaderSheet != null && Decor.ANIMS.containsKey(leaderName)
         val img = own?.second ?: if (useLeader) leaderSheet!! else sheet
         val (src, sz) = DecorAnimArt.cell(own?.first ?: if (useLeader) leaderName else name, img, clockMs + slot.phaseMs, dir)
-        // part 240: rank-and-file soldiers a touch smaller than the leader, so the block reads as one unit
-        val w = if (slot.leader) 118f else 100f
+        // part 240: rank-and-file soldiers small (they just show the march going out and back), so the block reads as one unit
+        val w = if (slot.leader) 118f else 62f
         val h = w * sz.height / sz.width
         val x = wx + slot.dx; val y = wy + slot.dy
         val left = (x - w / 2).toInt(); val top = (y - h * MarchSquad.ANCHOR_Y).toInt()

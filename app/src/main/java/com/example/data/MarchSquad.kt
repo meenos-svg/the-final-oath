@@ -44,10 +44,10 @@ object MarchSquad {
     private const val RANKS = 4
     private const val FILES = 5
     private val FORMATION: List<Triple<Float, Float, Long>> = buildList {
-        add(Triple(2.0f, 0f, 0L))   // the leader
+        add(Triple(1.6f, 0f, 0L))   // the leader
         for (r in 0 until RANKS) for (f in 0 until FILES) {
             val i = 1 + r * FILES + f
-            add(Triple(0.9f - r * 0.85f, (f - (FILES - 1) / 2f) * 0.9f, (i * 7L) % 50L))
+            add(Triple(0.7f - r * 0.5f, (f - (FILES - 1) / 2f) * 0.55f, (i * 7L) % 50L))
         }
     }
 
