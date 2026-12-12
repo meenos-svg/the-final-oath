@@ -1815,3 +1815,7 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 2. Send a march: on the realm map it walks as the hero in front, 4 rows of 5 small soldiers (knights, archers, horsemen, catapults by the troops sent) and a war rhino at the back.
 3. From a second account: the first lord's march shows the same Royal Army; your own march keeps your own skin.
 4. Oath Command → Give → Decorations lists "Royal Army march".
+
+## Bottom farms: bubbles clear of the bars (Part 245, no SQL)
+1. Citadel, zoomed out as far as it goes: tap the lowest farm (and the one beside it). The map slides up so its bubbles sit well above the chat bar and buttons.
+2. Close the bubbles: the map settles back to its normal limit.
