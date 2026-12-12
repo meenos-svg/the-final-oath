@@ -64,12 +64,12 @@ class MarchDirsTest {
         // the squad is a leader then four rows of five: half archers fill the back two rows
         assertEquals(List(11) { T } + List(10) { A }, MarchSquad.troopSlots(500, 0, 500, 0))
         assertEquals(setOf(T, A, C, S), MarchSquad.troopSlots(1, 1, 1, 1).toSet())
-        // the Royal Knight army has archer and spear art; kinds without art walk as the knight
+        // the Royal Knight army has art for every kind (part 241); armies without it walk as their own unit
         assertEquals("march_royalarcher", Decor.troopSheet("march_royalknight", A))
-        assertEquals("march_royalknight", Decor.troopSheet("march_royalknight", S))
+        assertEquals("march_royalknight", Decor.troopSheet("march_royalknight", T))
         assertEquals("march_oathguard", Decor.troopSheet("march_oathguard", A))
-        assertTrue(Decor.armySheetsOf("march_royalknight").containsAll(listOf("march_royalarcher_dirs", "march_royalspear_dirs")))
-        listOf("march_royalarcher", "march_royalspear").forEach { b -> listOf("", "_front", "_back", "_dirs").forEach { s ->
+        assertTrue(Decor.armySheetsOf("march_royalknight").containsAll(listOf("march_royalarcher_dirs", "march_royalcavalry_dirs", "march_royalcatapult_dirs")))
+        listOf("march_royalarcher", "march_royalspear", "march_royalcavalry", "march_royalcatapult", "march_warrhino").forEach { b -> listOf("", "_front", "_back", "_dirs").forEach { s ->
             assertTrue("$b$s has a spec", Decor.ANIMS.containsKey("$b$s"))
             assertTrue("$b$s.webp is in assets", listOf(java.io.File("src/main/assets/decoranim/$b$s.webp"), java.io.File("app/src/main/assets/decoranim/$b$s.webp")).any { it.exists() })
         } }
