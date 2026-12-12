@@ -38,21 +38,27 @@ object MarchSquad {
 
     /**
      * (forward, side) in squad units, and each soldier's step offset. Part 240: formal rows. The leader walks alone
-     * out in front, then a tight block of four ranks of five marching in step. Listed front to back, so troop kinds
+     * out in front, then four ranks of five marching in step. Part 243: open order, each soldier with room around
+     * him, so the troop kinds in a march can be told apart at a glance. Listed front to back, so troop kinds
      * fill the front ranks first. Steps are only a few milliseconds apart, so it reads as drilled, not robotic.
      */
     private const val RANKS = 4
     private const val FILES = 5
+    /** Part 243: gaps in squad units (one unit = [SPACING] pixels). Were 0.5 between ranks and 0.55 between files. */
+    const val RANK_GAP = 1.0f
+    const val FILE_GAP = 0.95f
+    private const val FIRST_RANK_AT = 0.9f
+    private const val LEADER_AT = 2.4f
     private val FORMATION: List<Triple<Float, Float, Long>> = buildList {
-        add(Triple(1.6f, 0f, 0L))   // the leader
+        add(Triple(LEADER_AT, 0f, 0L))   // the leader
         for (r in 0 until RANKS) for (f in 0 until FILES) {
             val i = 1 + r * FILES + f
-            add(Triple(0.7f - r * 0.5f, (f - (FILES - 1) / 2f) * 0.55f, (i * 7L) % 50L))
+            add(Triple(FIRST_RANK_AT - r * RANK_GAP, (f - (FILES - 1) / 2f) * FILE_GAP, (i * 7L) % 50L))
         }
     }
 
     /** Part 241: where the beast walks, behind the last row. */
-    private val BEAST = Triple(-1.9f, 0f, 0L)
+    private val BEAST = Triple(FIRST_RANK_AT - (RANKS - 1) * RANK_GAP - 1.9f, 0f, 0L)
 
     /** Ground distance between soldiers, in screen pixels at map zoom 1. */
     const val SPACING = 26f
