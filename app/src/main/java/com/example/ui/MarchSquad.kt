@@ -26,7 +26,7 @@ fun DrawScope.drawMarchSquad(sheet: ImageBitmap, name: String, wx: Float, wy: Fl
         val own = troopArt?.getOrNull(slot.index)
         val useLeader = own == null && slot.leader && leaderSheet != null && Decor.ANIMS.containsKey(leaderName)
         val img = own?.second ?: if (useLeader) leaderSheet!! else sheet
-        val (src, sz) = DecorAnimArt.cell(own?.first ?: if (useLeader) leaderName else name, img, clockMs + slot.phaseMs, dir)
+        val (src, sz) = DecorAnimArt.cell(own?.first ?: if (useLeader) leaderName else name, img, if (slot.leader) clockMs + slot.phaseMs else 0L, dir)   // part 240: the hero walks; the rows are a still snapshot
         // part 240: rank-and-file soldiers small (they just show the march going out and back), so the block reads as one unit
         val w = if (slot.leader) 118f else 62f
         val h = w * sz.height / sz.width
