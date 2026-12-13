@@ -1815,3 +1815,9 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 2. Send a march: on the realm map it walks as the hero in front, 4 rows of 5 small soldiers (knights, archers, horsemen, catapults by the troops sent) and a war rhino at the back.
 3. From a second account: the first lord's march shows the same Royal Army; your own march keeps your own skin.
 4. Oath Command → Give → Decorations lists "Royal Army march".
+
+## Tap a march, open-order rows (Part 243, no SQL)
+1. Send a Royal Army march: the rows stand about twice as far apart as before, the hero clear in front and the war rhino clear behind.
+2. Tap your own marching army on the realm map: its march box opens (the same one as tapping its march line at the top left).
+3. From a second account, tap that army: a tag shows "[TAG] Name", whether it is an ally or an enemy, and where it is going; User Info opens the profile.
+4. Tapping open ground, castles and held squares works as before.

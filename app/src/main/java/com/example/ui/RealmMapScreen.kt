@@ -871,7 +871,8 @@ fun RealmMapScreen(
                 }
                 MarchVisual(fx, fy, tx, ty, col, m.departedAtEpochMs, m.arrivesAtEpochMs, timed = m.ownerUid == empire.userId, via = viaOf(fx, fy, tx, ty),
                     sprite = com.example.data.Decor.marchSpriteFor(m.skin, m.ownerUid == empire.userId),
-                    troops = com.example.data.MarchSquad.troopSlots(m.infantrySent, m.cavalrySent, m.archersSent, m.siegeSent))   // part 239
+                    troops = com.example.data.MarchSquad.troopSlots(m.infantrySent, m.cavalrySent, m.archersSent, m.siegeSent),   // part 239
+                    id = m.id)   // part 243
             } + scoutRuns.map { r ->
                 val (fx, fy) = centreOf(r.fromX, r.fromY); val (tx, ty) = centreOf(r.toX, r.toY)
                 MarchVisual(fx, fy, tx, ty, Color(0xFFF2B33D), r.startMs, r.endMs, timed = true)
@@ -885,6 +886,7 @@ fun RealmMapScreen(
         val turfMarks = remember(banners, bannerSpot, bannerBlock, nowEpochMs / 5000, shownRealmId, activeMarches) {
             buildTurfMarks(banners, activeMarches, shownRealmId, empire, nowEpochMs, bannerSpot.takeIf { canBanner }, bannerBlock, ::allianceColor)
         }
+        val marchVisualsNow by androidx.compose.runtime.rememberUpdatedState(marchVisuals)   // part 243: the tap handler outlives recompositions
         val pickedIndex = if (demo != null) debugPicked else (ringTarget ?: selectedTarget)?.let { t -> sceneData.targets.indexOf(t) } ?: -1
         val frame = grid?.let {
             landSheets = animArt   // part 202
@@ -919,7 +921,14 @@ fun RealmMapScreen(
                         if (hit != null) {
                             if (hit is MapTarget.PlayerCastle || hit is MapTarget.CampSite || hit is MapTarget.NpcSite) ringTarget = hit
                             else selectedTarget = hit
+                        } else if (ringTarget == null && spotRing == null && ui.heldRing == null && placing == null &&
+                            tappedMarch(marchVisualsNow, marchesNow, camera.screenToWorld(tap.x, tap.y, size.width.toFloat(), size.height.toFloat(), localDensity), System.currentTimeMillis())?.also { m ->
+                                // part 243: tap a marching army: your own opens its march line's box, anyone else's shows whose it is
+                                if (m.ownerUid == empire.userId) speedMarch = m else ui.marchTag = m
+                            } != null) {
+                            debugPicked = i
                         } else {
+                            ui.marchTag = null
                             if (ringTarget == null && spotRing == null && ui.heldRing == null && !visiting && placing == null) {
                                 val spot = screenToWorld(tap, canvasSize)
                                 // part 189: someone holds this square
@@ -1164,6 +1173,8 @@ fun RealmMapScreen(
                 onShare = { spotRing = null; ui.shareSpot = Triple(sx, sy, "Open ground") }
             )
         }
+
+        ui.marchTag?.let { m -> MarchOwnerTag(m, empire, onProfile = { ui.marchTag = null; onViewProfile(m.ownerUid) }, onDismiss = { ui.marchTag = null }) }   // part 243
 
         ui.heldRing?.let { m ->
             HeldSquareRing(m, empire, centreOnScreen(m.toX, m.toY), visiting,
