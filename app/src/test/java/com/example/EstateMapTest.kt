@@ -55,4 +55,12 @@ class EstateMapTest {
     fun `plot keys round trip for the diorama bridge`() {
         for (kind in Plots.KINDS) for (n in 1..Plots.MAX) assertEquals(kind to n, Plots.parse(Plots.key(kind, n)))
     }
+
+    @Test fun theQuarryCranesHoistTheirLoads() {   // part 244
+        for (n in 1..4) for (kind in listOf("crane", "cranebg")) assertTrue("quarry_${kind}_$n.webp", asset("painted/quarry_${kind}_$n.webp").exists())
+        for (f in listOf("crane_crate", "crane_crate_bg", "crane_hook", "crane_hook_bg")) assertTrue(f, asset("painted/$f.webp").exists())
+        for (n in 1..4) assertTrue("quarry_$n has a crane patch", js.contains("\"quarry_$n.webp\": ["))
+        val html = asset("painted.html").readText()
+        assertTrue(html.contains("@keyframes craneLift") && html.contains(".crane-load"))
+    }
 }

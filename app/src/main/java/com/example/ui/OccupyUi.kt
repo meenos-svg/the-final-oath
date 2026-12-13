@@ -90,6 +90,8 @@ class MapRingState {
     /** The ring on a held square, and attacking one */
     var heldRing by androidx.compose.runtime.mutableStateOf<WorldMarch?>(null)
     var attackHeld by androidx.compose.runtime.mutableStateOf<WorldMarch?>(null)
+    /** Part 243: the name tag of a marching army someone tapped */
+    var marchTag by androidx.compose.runtime.mutableStateOf<WorldMarch?>(null)
     /** The bookmark book, and "📖 bookmark this spot" (spot, (suggested name, enemy?)) */
     var bookmarksOpen by androidx.compose.runtime.mutableStateOf(false)
     var bookmarkAdd by androidx.compose.runtime.mutableStateOf<Pair<Pair<Long, Long>, Pair<String, Boolean>>?>(null)

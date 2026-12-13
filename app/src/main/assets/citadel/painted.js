@@ -602,7 +602,11 @@
         masked(lavaImg, t, 0.55, 90, 22, "rgba(255,190,80,0.95)", 46, 0.55, "lighter");
       }
       // water: soft glints sliding along the river
-      if (waterImg) masked(waterImg, t, -0.9, 60, 14, "rgba(220,240,255,0.9)", 20, 0.35, "lighter");
+      // (part 244: brighter, with a second set of ripples crossing the first so the water visibly moves)
+      if (waterImg) {
+        masked(waterImg, t, -0.9, 60, 16, "rgba(220,240,255,0.95)", 22, 0.5 + 0.08 * Math.sin(t * 0.9), "lighter");
+        masked(waterImg, t, 0.5, 38, -9, "rgba(190,225,255,0.9)", 12, 0.26, "lighter");
+      }
 
       // torches and braziers: flickering glow, sparks rising
       ctx.globalCompositeOperation = "lighter";
@@ -821,6 +825,51 @@
     sendAction(key, d.canUpgrade ? "UPGRADE" : "INFO");
   }
 
+  // Part 244: the quarry cranes work. Each quarry painting has a stone block hanging from its crane; the block was
+  // cut out (tools/art/quarry_crane.py) so it can be hoisted and lowered. Two small pictures sit over the painting:
+  // the ground with the block painted out, and the block itself, which rides up the rope and back down.
+  // [x, y, w, h] of that patch as fractions of the painting, per stage.
+  var CRANES = {
+    "quarry_1.webp": [0.3233, 0.4064, 0.1100, 0.1921],
+    "quarry_2.webp": [0.3245, 0.4138, 0.1098, 0.1921],
+    "quarry_3.webp": [0.3245, 0.5294, 0.1098, 0.1529],
+    "quarry_4.webp": [0.3262, 0.5337, 0.1093, 0.1548]
+  };
+  var craneCount = 0;
+  function setCrane(n, spriteName) {
+    (n.craneEls || []).forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+    n.craneEls = [];
+    var c = CRANES[spriteName];
+    if (!c || !n.sprite) return;
+    if (n.craneDelay === undefined) n.craneDelay = -(craneCount++ * 1.9);   // each quarry at its own point of the lift
+    ["cranebg", "crane"].forEach(function (kind) {
+      var el = document.createElement("div");
+      el.className = kind === "crane" ? "crane-load" : "crane-ground";
+      el.style.cssText = "left:" + (c[0] * 100) + "%;top:" + (c[1] * 100) + "%;width:" + (c[2] * 100) + "%;height:" + (c[3] * 100) + "%;" +
+        "background-image:url('" + ASSET + spriteName.replace("quarry_", "quarry_" + kind + "_") + "')";
+      if (kind === "crane") el.style.animationDelay = n.craneDelay + "s";
+      n.sprite.appendChild(el);
+      n.craneEls.push(el);
+    });
+  }
+
+  // The two big cranes painted into the quarry district hoist their loads too: [x, y, w, h] in map pixels and the
+  // lift as a share of the patch's height (from tools/art/quarry_crane.py).
+  [["crate", 180, 960, 47, 58, 0.31, 9.5, 0], ["hook", 254, 684, 36, 47, 0.426, 11, -4]].forEach(function (c) {
+    ["_bg", ""].forEach(function (kind) {
+      var el = document.createElement("div");
+      el.className = kind ? "crane-ground" : "crane-load";
+      el.style.cssText = "left:" + (c[1] * SC) + "px;top:" + (c[2] * SC) + "px;width:" + (c[3] * SC) + "px;height:" + (c[4] * SC) + "px;" +
+        "background-image:url('" + ASSET + "crane_" + c[0] + kind + ".webp')";
+      if (!kind) {
+        el.style.setProperty("--lift", (-c[5] * 100) + "%");
+        el.style.animationDuration = c[6] + "s";
+        el.style.animationDelay = c[7] + "s";
+      }
+      world.insertBefore(el, spriteLayer);
+    });
+  });
+
   function setStage(key, stage) {
     var b = BUILDINGS[key], n = nodes[key];
     if (!b.sprites || n.stage === stage) return;
@@ -841,6 +890,7 @@
             { "animation-delay": (-(k * 2.3 + si * 0.8)) + "s" }));
         }
       });
+      setCrane(n, b.sprites[idx]);
       if (n.buildFx) { setConstruction(key, false); setConstruction(key, true); }   // resize scaffolding to the new picture
     };
     n.img.src = ASSET + b.sprites[idx];
@@ -966,7 +1016,11 @@
     var s = screenSize();
     var ww = W * cam.z, hh = H * cam.z;
     cam.tx = Math.min(EDGE.left, Math.max(s.w - ww - EDGE.right, cam.tx));
-    cam.ty = Math.min(EDGE.top, Math.max(s.h - hh - EDGE.bottom, cam.ty));
+    // Part 245: a building at the very bottom of the map (the lowest farms) has less map under it than its bubbles
+    // are tall, so while its bubbles are open the map may scroll that much further to lift them clear of the bars.
+    var under = 0;
+    if (menuKey && BUILDINGS[menuKey]) under = Math.max(0, 120 - (H - BUILDINGS[menuKey].y) * cam.z);
+    cam.ty = Math.min(EDGE.top, Math.max(s.h - hh - EDGE.bottom - under, cam.ty));
   }
 
   // Slide a tapped building (and its bubbles underneath) into the clear part of the screen.
