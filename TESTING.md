@@ -1816,6 +1816,11 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 3. From a second account: the first lord's march shows the same Royal Army; your own march keeps your own skin.
 4. Oath Command → Give → Decorations lists "Royal Army march".
 
+## Training battle cries (Part 246, no SQL)
+1. Settings → Sound effects on. Open any training hall (Barracks, Archery Range, Stables, Siege Workshop, Mage Spire): a war horn, then the company shouts "Hoo-rah!".
+2. Press Train or Quick Train: three shield-bangs and a rising roar.
+3. Sound effects off: both are silent.
+
 ## Bottom farms: bubbles clear of the bars (Part 245, no SQL)
 1. Citadel, zoomed out as far as it goes: tap the lowest farm (and the one beside it). The map slides up so its bubbles sit well above the chat bar and buttons.
 2. Close the bubbles: the map settles back to its normal limit.
