@@ -1016,7 +1016,11 @@
     var s = screenSize();
     var ww = W * cam.z, hh = H * cam.z;
     cam.tx = Math.min(EDGE.left, Math.max(s.w - ww - EDGE.right, cam.tx));
-    cam.ty = Math.min(EDGE.top, Math.max(s.h - hh - EDGE.bottom, cam.ty));
+    // Part 245: a building at the very bottom of the map (the lowest farms) has less map under it than its bubbles
+    // are tall, so while its bubbles are open the map may scroll that much further to lift them clear of the bars.
+    var under = 0;
+    if (menuKey && BUILDINGS[menuKey]) under = Math.max(0, 120 - (H - BUILDINGS[menuKey].y) * cam.z);
+    cam.ty = Math.min(EDGE.top, Math.max(s.h - hh - EDGE.bottom - under, cam.ty));
   }
 
   // Slide a tapped building (and its bubbles underneath) into the clear part of the screen.

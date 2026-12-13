@@ -1816,6 +1816,10 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 3. From a second account: the first lord's march shows the same Royal Army; your own march keeps your own skin.
 4. Oath Command → Give → Decorations lists "Royal Army march".
 
+## Bottom farms: bubbles clear of the bars (Part 245, no SQL)
+1. Citadel, zoomed out as far as it goes: tap the lowest farm (and the one beside it). The map slides up so its bubbles sit well above the chat bar and buttons.
+2. Close the bubbles: the map settles back to its normal limit.
+
 ## Citadel: working cranes, livelier water (Part 244, no SQL)
 1. Citadel, quarry district (west side): the two big wooden cranes hoist and lower their loads (the crate on the lower one is the easiest to see).
 2. Each built quarry: the stone block on its small crane rises and lowers; the four quarries are out of step with each other.
