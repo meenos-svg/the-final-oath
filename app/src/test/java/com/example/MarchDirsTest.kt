@@ -139,4 +139,12 @@ class MarchDirsTest {
         assertEquals("[OATH] Aldric", com.example.ui.marchOwnerLine(m))
         assertEquals("Gathering at", com.example.ui.marchPurpose(m))
     }
+
+    @Test fun theWarRhinoWalks() {   // part 247
+        val spec = Decor.ANIMS.getValue("march_warrhino_dirs")
+        assertEquals(16, spec.frames); assertEquals(16, spec.cols); assertEquals(16, spec.dirs)
+        listOf("", "_front", "_back").forEach { assertEquals(16, Decor.ANIMS.getValue("march_warrhino$it").frames) }
+        val f = listOf(java.io.File("src/main/assets/decoranim/march_warrhino_dirs.webp"), java.io.File("app/src/main/assets/decoranim/march_warrhino_dirs.webp")).first { it.exists() }
+        assertTrue("the walk sheet is a full 16 x 16 sheet, not the old still", f.length() > 200_000L)
+    }
 }

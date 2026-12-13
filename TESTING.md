@@ -1836,3 +1836,7 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 2. Tap your own marching army on the realm map: its march box opens (the same one as tapping its march line at the top left).
 3. From a second account, tap that army: a tag shows "[TAG] Name", whether it is an ally or an enemy, and where it is going; User Info opens the profile.
 4. Tapping open ground, castles and held squares works as before.
+
+## The war rhino walks (Part 247, no SQL)
+1. Send a Royal Army march: the war rhino at the back walks (legs stepping one at a time, head bobbing) instead of gliding as a still picture.
+2. It turns to every heading like before; the soldiers in the rows stay still pictures, the hero in front still walks.
