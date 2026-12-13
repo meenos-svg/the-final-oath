@@ -42,6 +42,10 @@
     .sprite { position: absolute; pointer-events: auto; cursor: pointer; transition: filter 0.2s ease; }
     /* part 232: no per-building filter (40 filtered surfaces redrawn every frame while panning zoomed out made them flicker) */
     .sprite img { display: block; width: 100%; height: auto; pointer-events: none; animation: spriteIn 0.45s ease-out; }
+    /* part 244: a crane's load, hoisted and lowered (--lift: how far, as a share of its patch's height; kept under the pulley) */
+    .crane-ground, .crane-load { position: absolute; pointer-events: none; background-size: 100% 100%; background-repeat: no-repeat; }
+    .crane-load { animation: craneLift 7.5s ease-in-out infinite; }
+    @keyframes craneLift { 0%, 10% { transform: translateY(0); } 42%, 58% { transform: translateY(var(--lift, -20%)); } 90%, 100% { transform: translateY(0); } }
     .drill-flag img { display: block; width: 100%; height: auto; pointer-events: none; filter: brightness(0.95); }
     .oath-statue svg, .oath-statue img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
     .oath-statue { filter: drop-shadow(0 6px 6px rgba(0,0,0,0.55)); }
