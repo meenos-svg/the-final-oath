@@ -276,10 +276,11 @@ object Decor {
         "march_royalcatapult_front" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
         "march_royalcatapult_back" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
         "march_royalcatapult_dirs" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false, dirs = 16),
-        "march_warrhino" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
-        "march_warrhino_front" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
-        "march_warrhino_back" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false),   // part 241: a still
-        "march_warrhino_dirs" to AnimSpec(cols = 1, frames = 1, fps = 12f, pingPong = false, dirs = 16),
+        // part 247: the war rhino walks (Sprite Forge's own four-legged moves, 16 frames)
+        "march_warrhino" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_warrhino_front" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_warrhino_back" to AnimSpec(cols = 8, frames = 16, fps = 12f, pingPong = false),
+        "march_warrhino_dirs" to AnimSpec(cols = 16, frames = 16, fps = 12f, pingPong = false, dirs = 16),
         // part 227: 3/4 views (tools/art/walk_cycle.py, KEY_T=4 HOLE_MAX=60): toward the viewer 1.4 s, away 1.9 s per stride
         "march_standard_front" to AnimSpec(cols = 8, frames = 16, fps = 11.6f, pingPong = false),
         "march_standard_back" to AnimSpec(cols = 8, frames = 16, fps = 8.3f, pingPong = false),
