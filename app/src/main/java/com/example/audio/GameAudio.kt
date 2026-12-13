@@ -22,7 +22,8 @@ import kotlinx.coroutines.launch
  */
 object GameAudio {
     /** The effects the game plays, by file name. */
-    val SFX = listOf("build_done", "victory", "defeat", "march", "teleport", "summon", "collect", "notify")
+    val SFX = listOf("build_done", "victory", "defeat", "march", "teleport", "summon", "collect", "notify",
+        "troops_open", "troops_train")   // part 246: battle cries for the training halls
     private val EXTS = listOf("mp3", "ogg", "wav")
 
     private const val FILE = "crownfall_audio"

@@ -154,6 +154,8 @@ fun TrainingHallScreen(
     val canTrain = unlocked && !trainingThis && !busyOther && (cost.canAfford(empire) || unpack)
     var promoteOpen by remember { mutableStateOf(false) }
     var upgradeOpen by remember { mutableStateOf(false) }
+    // part 246: the company greets you with a horn and a "Hoo-rah!" when the hall opens
+    androidx.compose.runtime.LaunchedEffect(Unit) { com.example.audio.GameAudio.sfx("troops_open") }
     val ownedHere = TroopTiers.stacks(empire, troop)[viewTier] ?: 0L
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {

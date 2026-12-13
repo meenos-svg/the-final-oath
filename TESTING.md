@@ -1815,3 +1815,8 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 2. Send a march: on the realm map it walks as the hero in front, 4 rows of 5 small soldiers (knights, archers, horsemen, catapults by the troops sent) and a war rhino at the back.
 3. From a second account: the first lord's march shows the same Royal Army; your own march keeps your own skin.
 4. Oath Command → Give → Decorations lists "Royal Army march".
+
+## Training battle cries (Part 246, no SQL)
+1. Settings → Sound effects on. Open any training hall (Barracks, Archery Range, Stables, Siege Workshop, Mage Spire): a war horn, then the company shouts "Hoo-rah!".
+2. Press Train or Quick Train: three shield-bangs and a rising roar.
+3. Sound effects off: both are silent.

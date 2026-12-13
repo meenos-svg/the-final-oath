@@ -1679,7 +1679,7 @@ class CrownfallViewModel(
         val emp = currentEmpireOrWarn() ?: return
         withBag(emp, trainingCost(emp, type, qty, tier), "training ${"%,d".format(qty)} ${type.displayName}") {
             empireRepository.startTroopTraining(emp, type, qty, tier)
-                .onSuccess { postMessage("Training $qty ${if (tier != null) "T$tier " else ""}${type.displayName}…") }
+                .onSuccess { postMessage("Training $qty ${if (tier != null) "T$tier " else ""}${type.displayName}…"); com.example.audio.GameAudio.sfx("troops_train") }   // part 246
                 .onFailure { postMessage(it.localizedMessage ?: "Training failed.") }
         }
     }
@@ -1841,7 +1841,7 @@ class CrownfallViewModel(
         val emp = currentEmpireOrWarn() ?: return
         withBag(emp, trainingCost(emp, type, qty, tier), "training ${"%,d".format(qty)} ${type.displayName}") {
             empireRepository.quickTrain(emp, type, qty, tier)
-                .onSuccess { postMessage(it) }
+                .onSuccess { postMessage(it); com.example.audio.GameAudio.sfx("troops_train") }   // part 246
                 .onFailure { postMessage(it.localizedMessage ?: "Quick training failed.") }
         }
     }
