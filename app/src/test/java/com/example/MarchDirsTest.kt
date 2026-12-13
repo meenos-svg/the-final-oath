@@ -111,4 +111,32 @@ class MarchDirsTest {
         assertTrue(Decor.armySheetsOf("march_royalknight").contains("march_warrhino_dirs"))
         assertEquals(16, Decor.ANIMS.getValue("march_warrhino_dirs").dirs)
     }
+
+    @Test fun squadStandsInOpenOrder() {   // part 243: room round each soldier, so troop kinds read at a glance
+        val right = MarchSquad.layout(1f, 0f)
+        val ranks = right.filterNot { it.leader }.map { it.dx }.distinct().sortedDescending()
+        assertEquals(4, ranks.size)
+        assertEquals(MarchSquad.RANK_GAP * MarchSquad.SPACING, ranks[0] - ranks[1], 0.01f)
+        assertTrue("ranks are at least twice as far apart as before", ranks[0] - ranks[1] >= 2f * 0.5f * MarchSquad.SPACING)
+        assertTrue("the leader is clear of the front rank", right.first { it.leader }.dx - ranks[0] > MarchSquad.SPACING)
+        val beast = MarchSquad.layout(1f, 0f, beast = true).first { it.beast }
+        assertTrue("the beast is clear of the last rank", ranks.last() - beast.dx > 1.5f * MarchSquad.SPACING)
+    }
+
+    @Test fun aTapOnAMarchingArmyFindsIt() {   // part 243
+        val c = androidx.compose.ui.graphics.Color.White
+        val a = com.example.ui.MarchVisual(10f, 10f, 30f, 10f, c, 0L, 1000L, timed = false, id = "a")
+        val b = com.example.ui.MarchVisual(10f, 40f, 30f, 40f, c, 0L, 1000L, timed = false, id = "b")
+        val scout = com.example.ui.MarchVisual(10f, 10f, 30f, 10f, c, 0L, 1000L, timed = true)
+        fun at(gx: Float, gy: Float) = com.example.data.IsoPoint(com.example.data.IsoMath.worldX(gx, gy), com.example.data.IsoMath.worldY(gx, gy))
+        // halfway, march a is at (20, 10)
+        assertEquals("a", com.example.ui.tappedMarchId(listOf(scout, a, b), at(20f, 10f), 500L))
+        assertEquals("b", com.example.ui.tappedMarchId(listOf(a, b), at(20.2f, 40.1f), 500L))
+        assertEquals(null, com.example.ui.tappedMarchId(listOf(a, b), at(20f, 25f), 500L))   // open ground between them
+        assertEquals(null, com.example.ui.tappedMarchId(listOf(scout), at(20f, 10f), 500L))   // scouts have no name tag
+        assertEquals(null, com.example.ui.tappedMarchId(listOf(a), at(30f, 10f), 2000L))      // it has arrived
+        val m = com.example.data.WorldMarch(id = "a", ownerName = "Aldric", allianceTag = "OATH", marchType = "GATHER")
+        assertEquals("[OATH] Aldric", com.example.ui.marchOwnerLine(m))
+        assertEquals("Gathering at", com.example.ui.marchPurpose(m))
+    }
 }
