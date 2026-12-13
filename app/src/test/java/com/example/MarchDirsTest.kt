@@ -148,4 +148,28 @@ class MarchDirsTest {
         val f = listOf(java.io.File("src/main/assets/decoranim/march_warrhino_dirs.webp"), java.io.File("app/src/main/assets/decoranim/march_warrhino_dirs.webp")).first { it.exists() }
         assertTrue("the walk sheet is a full 16 x 16 sheet, not the old still", f.length() > 200_000L)
     }
+
+    @Test fun eachTroopKindKeepsItsOwnLines() {   // part 249: like the reference march
+        // leader, then 7 horsemen, 9 foot, 4 archers (front to back)
+        val kinds = listOf("hero") + List(7) { "cav" } + List(9) { "inf" } + List(4) { "arc" }
+        val slots = MarchSquad.layout(1f, 0f, beast = true, kinds = kinds)
+        assertEquals(22, slots.size)
+        val soldiers = slots.filterNot { it.leader || it.beast }
+        // no line mixes two kinds
+        soldiers.groupBy { kotlin.math.round(it.dx * 10) }.values.forEach { line -> assertEquals(1, line.map { kinds[it.index] }.toSet().size) }
+        // 7 horsemen take two lines (5 + 2), 9 foot two (5 + 4), 4 archers one
+        assertEquals(5, soldiers.map { kotlin.math.round(it.dx * 10) }.toSet().size)
+        // a wider gap between kinds than between lines of one kind
+        fun front(k: String) = soldiers.filter { kinds[it.index] == k }.maxOf { it.dx }
+        fun back(k: String) = soldiers.filter { kinds[it.index] == k }.minOf { it.dx }
+        val within = MarchSquad.RANK_GAP * MarchSquad.SPACING
+        assertEquals(MarchSquad.KIND_GAP * MarchSquad.SPACING, back("cav") - front("inf"), 0.01f)
+        assertTrue(back("cav") - front("inf") > within)
+        // the order is kept: horsemen in front, archers at the back, beast behind them all
+        assertTrue(front("cav") > front("inf") && front("inf") > front("arc"))
+        assertTrue(slots.first { it.beast }.dx < back("arc") - MarchSquad.SPACING)
+        // and side by side they stand close
+        val line = soldiers.filter { kinds[it.index] == "arc" }.map { it.dy }.sorted()
+        assertEquals(MarchSquad.FILE_GAP * MarchSquad.SPACING * 0.5f, line[1] - line[0], 0.01f)
+    }
 }

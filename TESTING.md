@@ -1845,3 +1845,8 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 1. With the default Standard Host equipped, send a march: it walks as the Royal squad (hero in front, rows by the troops sent, war rhino at the back).
 2. From a second account (also on the default): their marches look the same. Zombie Horde, Infernal Legion and Royal Vanguard still show their own armies.
 3. Settings → Graphics → Low: marches still show (one still frame each) and the map stays smooth.
+
+## The march, laid out like the reference (Part 249, no SQL)
+1. Send a mixed march (some cavalry, infantry and archers): each kind marches in its own lines across the path, close side by side, with a clear gap before the next kind.
+2. The hero leads in front, the war rhino walks well behind the last line and is drawn bigger.
+3. A march of one kind: four lines of five, close side by side.
