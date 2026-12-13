@@ -43,7 +43,10 @@ object DecorAnimArt {
     suspend fun load(ctx: Context, name: String): ImageBitmap? {
         cached(name)?.let { return it }
         val img = withContext(Dispatchers.IO) {
-            runCatching { ctx.assets.open("decoranim/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it)?.let(Gfx::mip)?.asImageBitmap() } }.getOrNull()
+            // part 248: on Low graphics (which shows one frame anyway) the big 16-direction sheets decode at half size,
+            // a quarter of the memory, so every lord's march stays light on small phones
+            val opts = android.graphics.BitmapFactory.Options().apply { if (!Gfx.animate && name.endsWith("_dirs")) inSampleSize = 2 }
+            runCatching { ctx.assets.open("decoranim/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it, null, opts)?.let(Gfx::mip)?.asImageBitmap() } }.getOrNull()
         } ?: return null
         synchronized(cache) { cache[name] = img }
         return img
