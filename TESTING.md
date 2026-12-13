@@ -1821,3 +1821,9 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 2. Each built quarry: the stone block on its small crane rises and lowers; the four quarries are out of step with each other.
 3. The river: brighter glints with a second set of ripples crossing the first.
 4. Panning and zooming stay smooth; tapping a quarry still opens its menu.
+
+## Tap a march, open-order rows (Part 243, no SQL)
+1. Send a Royal Army march: the rows stand about twice as far apart as before, the hero clear in front and the war rhino clear behind.
+2. Tap your own marching army on the realm map: its march box opens (the same one as tapping its march line at the top left).
+3. From a second account, tap that army: a tag shows "[TAG] Name", whether it is an ally or an enemy, and where it is going; User Info opens the profile.
+4. Tapping open ground, castles and held squares works as before.

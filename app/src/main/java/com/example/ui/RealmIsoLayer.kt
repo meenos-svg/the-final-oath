@@ -75,7 +75,9 @@ class MarchVisual(
     /** Part 204: the walking army sheet (decoranim) drawn at the head; null = the arrow. */
     val sprite: String? = null,
     /** Part 239: the troop kind of each soldier in the squad, front to back, from what was sent. */
-    val troops: List<com.example.data.MarchSquad.Troop>? = null
+    val troops: List<com.example.data.MarchSquad.Troop>? = null,
+    /** Part 243: the march this draws ("" for scouts and demo marches), so a tap on the army finds it. */
+    val id: String = ""
 ) {
     /** The path: from, each gate, to. [cum] = length walked at each point. */
     val px: FloatArray = FloatArray(2 + via.size / 2).also { a -> a[0] = fromGx; for (k in 0 until via.size / 2) a[k + 1] = via[2 * k]; a[a.size - 1] = toGx }
