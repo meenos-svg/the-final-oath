@@ -7,10 +7,11 @@ import org.junit.Test
 
 class MarchSkinTest {
     @Test fun everyMarchHasAnArmy() {
-        assertEquals("march_standard", Decor.marchSprite(""))
-        assertEquals("march_standard", Decor.marchSprite(null))
-        assertEquals("march_standard", Decor.marchSprite("STANDARD_HOST"))
-        assertEquals("march_standard", Decor.marchSprite("PHANTOM_RIDERS"))      // no art of its own yet
+        // part 248: the Royal squad is everyone's default march
+        assertEquals("march_royalknight", Decor.marchSprite(""))
+        assertEquals("march_royalknight", Decor.marchSprite(null))
+        assertEquals("march_royalknight", Decor.marchSprite("STANDARD_HOST"))
+        assertEquals("march_royalknight", Decor.marchSprite("PHANTOM_RIDERS"))      // no art of its own yet
         assertEquals("march_zombie", Decor.marchSprite("ZOMBIE_HORDE"))
         assertEquals("march_infernal", Decor.marchSprite("INFERNAL_LEGION"))
         assertEquals("march_vanguard", Decor.marchSprite("ROYAL_VANGUARD"))
@@ -24,7 +25,13 @@ class MarchSkinTest {
 
     @Test fun marchesOnTheMapLoadTheirSheets() {
         val ms = listOf(com.example.data.WorldMarch(id = "1", skin = "ZOMBIE_HORDE"), com.example.data.WorldMarch(id = "2"), com.example.data.WorldMarch(id = "3"))
-        assertEquals(listOf("march_zombie", "march_standard", "march_standard_front", "march_standard_back"), com.example.ui.marchSheets(ms))   // part 227
+        com.example.data.MarchPreview.setForTest(false)
+        val sheets = com.example.ui.marchSheets(ms)
+        assertEquals("march_zombie", sheets.first())
+        // part 248: default marches load the whole Royal squad, and the old Standard Host not at all
+        listOf("march_royalknight_dirs", "march_royalarcher_dirs", "march_royalcavalry_dirs", "march_royalcatapult_dirs", "march_warrhino_dirs").forEach { assertTrue(it, it in sheets) }
+        assertTrue(sheets.none { it.startsWith("march_standard") })
+        assertEquals(sheets.distinct(), sheets)
     }
 
     @Test fun aRoyalArmyMarchLoadsItsWholeSquad() {   // part 242: any lord's march with the skin, no admin preview needed

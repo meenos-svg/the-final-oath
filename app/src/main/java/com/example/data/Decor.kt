@@ -145,14 +145,15 @@ object Decor {
 
     /**
      * Part 204: the walking army a march skin shows on the realm map (decoranim, walking right in place; the map flips
-     * it for armies heading left). Everything without its own art, the default included, is the Standard Host.
+     * it for armies heading left). Part 248: everything without its own art, the default Standard Host included,
+     * marches as the Royal squad (hero in front, rows by the troops sent, war rhino at the back).
      */
     fun marchSprite(key: String?): String = when (key) {
         "ZOMBIE_HORDE" -> "march_zombie"
         "INFERNAL_LEGION" -> "march_infernal"
         "ROYAL_VANGUARD" -> "march_vanguard"
         "ROYAL_ARMY" -> "march_royalknight"   // part 242: the Royal Knight squad, for every lord
-        else -> "march_standard"
+        else -> "march_royalknight"   // part 248: the default march for everyone (was march_standard)
     }
 
     /**

@@ -1840,3 +1840,8 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 ## The war rhino walks (Part 247, no SQL)
 1. Send a Royal Army march: the war rhino at the back walks (legs stepping one at a time, head bobbing) instead of gliding as a still picture.
 2. It turns to every heading like before; the soldiers in the rows stay still pictures, the hero in front still walks.
+
+## The Royal squad is everyone's march (Part 248, no SQL)
+1. With the default Standard Host equipped, send a march: it walks as the Royal squad (hero in front, rows by the troops sent, war rhino at the back).
+2. From a second account (also on the default): their marches look the same. Zombie Horde, Infernal Legion and Royal Vanguard still show their own armies.
+3. Settings → Graphics → Low: marches still show (one still frame each) and the map stays smooth.

@@ -42,7 +42,8 @@ class MarchDirsTest {
     }
 
     @Test fun previewOnlyChangesMyOwnMarches() {
-        assertEquals("march_standard", Decor.marchSpriteFor("", mine = true))
+        MarchPreview.setForTest(false)
+        assertEquals("march_royalknight", Decor.marchSpriteFor("", mine = true))   // part 248: the default
         MarchPreview.setForTest(true)
         assertEquals("march_oathguard", Decor.marchSpriteFor("", mine = true))
         assertEquals("march_zombie", Decor.marchSpriteFor("ZOMBIE_HORDE", mine = false))
