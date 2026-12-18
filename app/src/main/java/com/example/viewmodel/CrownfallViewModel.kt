@@ -754,9 +754,10 @@ class CrownfallViewModel(
         }
     }
 
+    /** Part 252: when only the bag's resource crates cover the upgrade, ask before opening them (like training). */
     fun upgradeBuilding(type: BuildingType) {
         val emp = currentEmpireOrWarn() ?: return
-        runAction {
+        withBag(emp, com.example.data.GameCatalog.upgradeCost(type, emp.buildingLevel(type)), "upgrading ${type.displayName} to Lv ${emp.buildingLevel(type) + 1}") {
             empireRepository.startBuildingUpgrade(emp, type)
                 .onSuccess { postMessage("Construction begun on ${type.displayName}!") }
                 .onFailure { postMessage(it.localizedMessage ?: "Upgrade failed.") }
@@ -840,20 +841,8 @@ class CrownfallViewModel(
         }
     }
 
-    /** Auto-unpack: open the missing crates, then start the upgrade. */
-    fun unpackAndUpgrade(type: BuildingType) {
-        val emp = currentEmpireOrWarn() ?: return
-        val cost = com.example.data.GameCatalog.upgradeCost(type, emp.buildingLevel(type))
-        runAction {
-            empireRepository.unpackFor(cost)
-                .onSuccess {
-                    empireRepository.startBuildingUpgrade(emp, type)
-                        .onSuccess { postMessage("Crates opened. Construction begun on ${type.displayName}!") }
-                        .onFailure { postMessage(it.localizedMessage ?: "Upgrade failed.") }
-                }
-                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the crates.") }
-        }
-    }
+    /** The "Open crates & Upgrade" button: part 252 asks first (the same bag prompt as training), then upgrades. */
+    fun unpackAndUpgrade(type: BuildingType) = upgradeBuilding(type)
 
     // ---------------------------------------------------------------- Alliance tech (part 117)
     private val _allianceTech = MutableStateFlow<com.example.data.AllianceTechState?>(null)
@@ -1231,10 +1220,27 @@ class CrownfallViewModel(
         }
     }
 
+    /** Part 252: traps train like troops: crates in the bag are offered when you're short, like training. */
     fun buildTraps(type: com.example.data.TrapType, qty: Long) {
-        runAction {
+        val emp = currentEmpireOrWarn() ?: return
+        withBag(emp, com.example.data.Fortifications.trapUnitCost(emp, type, qty), "building ${"%,d".format(qty)} ${type.title}") {
             empireRepository.buildTraps(type, qty)
-                .onSuccess { postMessage("Building $qty ${type.title} in the Workshop.") }
+                .onSuccess { postMessage("Building ${"%,d".format(qty)} ${type.title} in the Workshop."); com.example.audio.GameAudio.sfx("troops_train") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't build traps.") }
+        }
+    }
+
+    /** Part 252: build, then finish at once with speed-ups (the traps' "Train + Speed Up"). */
+    fun quickBuildTraps(type: com.example.data.TrapType, qty: Long) {
+        val emp = currentEmpireOrWarn() ?: return
+        withBag(emp, com.example.data.Fortifications.trapUnitCost(emp, type, qty), "building ${"%,d".format(qty)} ${type.title}") {
+            empireRepository.buildTraps(type, qty)
+                .onSuccess {
+                    com.example.audio.GameAudio.sfx("troops_train")
+                    empireRepository.completeTraps(useSpeedup = true)
+                        .onSuccess { done -> postMessage(if (done) "+${"%,d".format(qty)} ${type.title} set on the wall!" else "Building started; speed-ups used, the traps are still being built.") }
+                        .onFailure { postMessage(it.localizedMessage ?: "Building started, but the speed-up failed.") }
+                }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't build traps.") }
         }
     }

@@ -212,3 +212,21 @@ object Fortifications {
         return minOf(room, by(e.food, t.food), by(e.timber, t.timber), by(e.stone, t.stone), by(e.gold, t.gold))
     }
 }
+
+/** Part 252: the Trap Workshop screen's rules, built like the Training Hall. */
+object TrapWorkshop {
+    const val MAX_TIER = 4
+    fun ofTier(tier: Int): List<TrapType> = TrapType.entries.filter { it.tier == tier }
+    fun unlocked(e: PlayerEmpire, t: TrapType): Boolean = e.wallLevel >= t.unlockWall && e.siegeLevel >= t.unlockWorkshop
+    /** The strongest trap you can build, to open the screen on (Spike Stakes when none is open yet). */
+    fun bestUnlocked(e: PlayerEmpire): TrapType = TrapType.entries.lastOrNull { unlocked(e, it) } ?: TrapType.entries.first()
+    /** The Workshop is building or repairing traps right now. */
+    fun busy(e: PlayerEmpire, nowMs: Long): Boolean = e.trapKey.isNotBlank() && e.trapEndsAtMs > nowMs
+    /** The timer ran out but the traps haven't been set on the wall yet. */
+    fun readyToCollect(e: PlayerEmpire, nowMs: Long): Boolean = e.trapKey.isNotBlank() && e.trapEndsAtMs <= nowMs
+    /** Room left on the wall: capacity less set, broken, and finished-but-uncollected traps (the server counts those too). */
+    fun room(e: PlayerEmpire): Long {
+        val waiting = if (TrapType.fromRaw(e.trapKey) != null) e.trapQty else 0L
+        return (Fortifications.trapCapacity(e) - Fortifications.trapsTotal(e) - Fortifications.brokenTotal(e) - waiting).coerceAtLeast(0L)
+    }
+}

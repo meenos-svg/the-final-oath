@@ -52,6 +52,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Curve formulas vs. milestone rows | The spec's formulas give about 10.7M Food and 43 h at Castle 25 instead of 16M and 72 h. The tables keep the formulas' Lv 2 values and go exactly through every milestone row. |
 | Castle prerequisites only at milestones | Between milestones the Castle needs only the City Wall one level below. |
 | Drill Grounds batch bonus | Picked by us: a quarter of the Drill level's batch size added to every hall. |
+| One trap queue | Part 252: the Trap Workshop screen works like a Training Hall, but traps still build one batch at a time (each hall trains its own troops at once). |
 | Trap capacity | The old +100 trap room per Workshop level was dropped so the max matches 92,250 with all trap research. |
 | Existing players above the new caps | Buildings already above their Castle level stay there but can't go higher until the Castle catches up. |
 | Mage attack total | Part 54: mage ATK from research doesn't add up to the spectrum table's total (reported then, not changed). |

@@ -1850,3 +1850,13 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 1. Send a mixed march (some cavalry, infantry and archers): each kind marches in its own lines across the path, close side by side, with a clear gap before the next kind.
 2. The hero leads in front, the war rhino walks well behind the last line and is drawn bigger.
 3. A march of one kind: four lines of five, close side by side.
+
+## Traps train like troops; crates offered for upgrades (Part 252, no SQL)
+1. Citadel: tap the Castle Wall, then "Open the Trap Workshop" (or tap the Wall's Traps bubble). A full screen like the Training Hall opens: the trap on the dais, its stat banner, tiers I-IV along the bottom, the two traps of a tier as tabs on top.
+2. Locked tiers are grey with a padlock and say which Wall / Workshop levels they need.
+3. Move the slider, use − / + / ⇈ (most you can afford): the cost grid and Build time follow; the batch never goes past the wall's free room.
+4. Build: the screen switches to a timer with Speed Up, and the Wall shows a "Building… N" bubble with the countdown. When it runs out the bubble says "Tap to collect"; Collect sets the traps on the wall.
+5. Build + Speed Up: the traps are finished at once with speed-ups (or as far as your speed-ups go).
+6. Short of a resource but crates in the bag cover it: the "Open crates from your bag?" box asks first; Open & continue builds them, Cancel opens nothing.
+7. Upgrades: with too little loose resources but enough crates, the city's upgrade arrow shows, and Upgrade (drawer or upgrade page) asks "Open crates from your bag?" before any crate is opened. Cancel leaves the bag untouched.
+8. Broken traps: the Workshop shows a Repair line with its cost; tapping it starts the repair.
