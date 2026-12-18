@@ -1850,3 +1850,11 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 1. Send a mixed march (some cavalry, infantry and archers): each kind marches in its own lines across the path, close side by side, with a clear gap before the next kind.
 2. The hero leads in front, the war rhino walks well behind the last line and is drawn bigger.
 3. A march of one kind: four lines of five, close side by side.
+
+## Heroes level on their own, XP items (SQL 236, Part 251)
+1. Run `236_hero_leveling.sql`. Open a hero: the "Lv x / max" line shows the rarity's max (40 or 50), not your Lord level, and "Your Lord level caps this hero" is gone.
+2. A hero below max shows "Level bonus: +x% <class> ATK, DEF & HP". Feed it XP Tomes: the level and the bonus go up, and Power rises.
+3. Feed a hero past your Lord's level with tomes, and win a monster fight with it leading: it keeps gaining XP above the Lord's level.
+4. Hero Store: Greater XP Tomes (3 for 25 badges, daily) and a Royal XP Tome (90 badges, weekly) are on sale. Arena Store: Greater (Silver tier) and Royal (Gold tier).
+5. Buy one of each, then use them from the hero screen: 📗 Greater +10,000 XP each, 📕 Royal +100,000 XP each. "Max → Lv N" uses only as many as the hero needs.
+6. Kill monsters Lv 11+ or join a boss rally: Greater XP Tomes (and now and then a Royal) show up in the loot log.

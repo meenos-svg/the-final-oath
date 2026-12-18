@@ -369,6 +369,10 @@ class EmpireRepository(
     suspend fun ascendHero(key: String): Result<HeroState> = supabaseResult { heroCall("ascend_hero", buildJsonObject { put("p_hero", key) }) }
     suspend fun useHeroTomes(key: String, count: Int): Result<HeroState> =
         supabaseResult { heroCall("use_hero_tomes", buildJsonObject { put("p_hero", key); put("p_count", count) }) }
+    /** Part 251: feed any hero XP item (XP Tome, Greater, Royal). */
+    suspend fun useHeroXpItem(key: String, item: HeroTome, count: Int): Result<HeroState> =
+        if (item == HeroTome.TOMES) useHeroTomes(key, count)
+        else supabaseResult { heroCall("use_hero_xp_item", buildJsonObject { put("p_hero", key); put("p_item", item.name); put("p_count", count) }) }
     suspend fun upgradeHeroSkill(key: String, skill: Int): Result<HeroState> =
         supabaseResult { heroCall("upgrade_hero_skill", buildJsonObject { put("p_hero", key); put("p_skill", skill) }) }
     suspend fun setMarchHeroes(keys: List<String>): Result<HeroState> = supabaseResult {
