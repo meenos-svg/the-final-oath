@@ -36,6 +36,15 @@ data class HeroDef(
     }
 }
 
+/** Hero XP items (part 251): the XP Tome and its two bigger tiers, same as cf_hero_tome_xp. */
+enum class HeroTome(val title: String, val xp: Long, val icon: String) {
+    TOMES("XP Tome", 1_000L, "📘"),
+    TOMES_G("Greater XP Tome", 10_000L, "📗"),
+    TOMES_R("Royal XP Tome", 100_000L, "📕");
+
+    companion object { fun of(key: String): HeroTome? = entries.firstOrNull { it.name == key } }
+}
+
 /** One of your heroes: stars 0 = shards only, not summoned yet. */
 data class OwnedHero(val key: String, val stars: Int = 0, val shards: Int = 0, val level: Int = 1, val xp: Long = 0L,
                      val skills: List<Int> = listOf(0, 0, 0, 0)) {
@@ -43,12 +52,16 @@ data class OwnedHero(val key: String, val stars: Int = 0, val shards: Int = 0, v
 }
 
 data class HeroState(
-    val medals: Long = 0, val tomes: Long = 0, val march: List<String> = emptyList(), val slots: Int = 1, val lordLevel: Int = 1,
+    val medals: Long = 0, val tomes: Long = 0, val tomesG: Long = 0, val tomesR: Long = 0, val march: List<String> = emptyList(), val slots: Int = 1, val lordLevel: Int = 1,
     val owned: Map<String, OwnedHero> = emptyMap(),
     /** Heroes out on marches right now (part 78). */
     val busy: List<String> = emptyList()
 ) {
     fun of(key: String): OwnedHero = owned[key] ?: OwnedHero(key)
+    /** How many of one XP item you hold (part 251). */
+    fun count(t: HeroTome): Long = when (t) { HeroTome.TOMES -> tomes; HeroTome.TOMES_G -> tomesG; HeroTome.TOMES_R -> tomesR }
+    /** Every XP item's worth in hero XP. */
+    val tomeXp: Long get() = HeroTome.entries.sumOf { count(it) * it.xp }
     /** Summoned heroes that can lead a new march. */
     val free: List<String> get() = owned.values.filter { it.summoned && it.key !in busy }.map { it.key }
     /** What a new march takes if you don't pick: your leading heroes that are free (same as dispatch_march). */
@@ -57,7 +70,7 @@ data class HeroState(
     companion object {
         private fun JsonObject.num(k: String) = (this[k] as? JsonPrimitive)?.content?.toDoubleOrNull()?.toLong() ?: 0L
         fun parse(o: JsonObject): HeroState = HeroState(
-            medals = o.num("medals"), tomes = o.num("tomes"), slots = o.num("slots").toInt().coerceAtLeast(1), lordLevel = o.num("lord_level").toInt(),
+            medals = o.num("medals"), tomes = o.num("tomes"), tomesG = o.num("tomes_g"), tomesR = o.num("tomes_r"), slots = o.num("slots").toInt().coerceAtLeast(1), lordLevel = o.num("lord_level").toInt(),
             march = (o["march"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content },
             busy = (o["busy"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content },
             owned = (o["heroes"] as? JsonArray).orEmpty().mapNotNull { el ->
@@ -117,7 +130,24 @@ object Heroes {
     val XP: LongArray = longArrayOf(0L, 2480L, 5180L, 8120L, 11330L, 14830L, 18640L, 22790L, 27320L, 32260L, 37640L, 43500L, 49890L, 56860L, 64450L, 72730L, 81750L, 91580L, 102300L, 113980L, 126720L, 140600L, 155730L, 172220L, 190200L, 209800L, 231160L, 254440L, 279820L, 307480L, 337630L, 370490L, 406310L, 445360L, 487920L, 534310L, 584880L, 640000L, 700080L, 765560L, 836940L, 914740L, 999540L, 1091980L, 1192740L, 1302560L, 1422270L, 1552750L, 1694970L, 1850000L)
     const val TOME_XP = 1_000L
     fun xpFor(level: Int): Long = XP[level.coerceIn(1, 50) - 1]
-    fun levelCap(d: HeroDef, lordLevel: Int): Int = minOf(d.rarity.maxLevel, lordLevel.coerceAtLeast(1))
+    /** Part 251: heroes level on their own, up to their rarity's max; the Lord's level no longer caps them. */
+    fun levelCap(d: HeroDef): Int = d.rarity.maxLevel
+    /** Tomes of [t] that take a hero to its max level (never a whole one wasted), same as use_hero_xp_item. */
+    fun tomesToMax(d: HeroDef, h: OwnedHero, t: HeroTome): Int {
+        val need = xpFor(levelCap(d)) - h.xp
+        return if (need <= 0) 0 else ((need + t.xp - 1) / t.xp).toInt()
+    }
+    /** The level an amount of XP reaches (capped at the hero's max). */
+    fun levelAt(d: HeroDef, xp: Long): Int = (1..levelCap(d)).last { xpFor(it) <= xp }
+
+    /** Part 251: ATK / DEF / HP % each level adds to every class the hero leads (cf_hero_level_bonus). */
+    fun levelRate(d: HeroDef): Double = doubleArrayOf(0.10, 0.12, 0.16, 0.20)[d.rarity.level - 1]
+    /** The level bonus now: ATK, DEF and HP % for each of the hero's classes. */
+    fun levelBonus(d: HeroDef, h: OwnedHero): Double = if (!h.summoned) 0.0 else minOf(h.level, d.rarity.maxLevel) * levelRate(d)
+    fun levelBonusText(d: HeroDef, h: OwnedHero): String {
+        val cls = d.skillClasses.mapNotNull { CLASSES[it] }.ifEmpty { listOfNotNull(CLASSES[d.heroClass]) }.joinToString("/")
+        return "Level bonus: +${"%.1f".format(levelBonus(d, h))}% $cls ATK, DEF & HP (+${"%.2f".format(levelRate(d))}% a level)"
+    }
 
     fun starCost(d: HeroDef, toStar: Int): Int = d.rarity.starCosts[toStar.coerceIn(1, 5) - 1]
     fun skillCap(stars: Int): Int = intArrayOf(0, 3, 5, 7, 9, 10)[stars.coerceIn(0, 5)]

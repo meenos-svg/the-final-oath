@@ -2,6 +2,7 @@ package com.example
 
 import com.example.data.HeroRarity
 import com.example.data.HeroState
+import com.example.data.HeroTome
 import com.example.data.Heroes
 import com.example.data.OwnedHero
 import kotlinx.serialization.json.Json
@@ -27,9 +28,33 @@ class HeroesTest {
 
     @Test fun xpAndCaps() {
         assertEquals(0L, Heroes.xpFor(1)); assertEquals(1_850_000L, Heroes.xpFor(50))
-        assertEquals(40, Heroes.levelCap(bramble, 50)); assertEquals(12, Heroes.levelCap(mara, 12))
+        assertEquals(40, Heroes.levelCap(bramble)); assertEquals(50, Heroes.levelCap(mara))   // part 251: no Lord cap
         assertEquals(intArrayOf(0, 3, 5, 7, 9, 10).toList(), (0..5).map { Heroes.skillCap(it) })
         assertTrue(Heroes.skillOpen(mara, 5, 4)); assertFalse(Heroes.skillOpen(mara, 4, 4)); assertFalse(Heroes.skillOpen(bramble, 5, 4))
+    }
+
+    @Test fun heroLevelsAreTheirOwn() {   // part 251
+        val fresh = OwnedHero("VAELEN", stars = 1, level = 1, xp = 0)
+        assertEquals(1_850, Heroes.tomesToMax(mara, fresh, HeroTome.TOMES))
+        assertEquals(185, Heroes.tomesToMax(mara, fresh, HeroTome.TOMES_G))
+        assertEquals(19, Heroes.tomesToMax(mara, fresh, HeroTome.TOMES_R))   // 1.85M / 100K, rounded up
+        assertEquals(0, Heroes.tomesToMax(bramble, OwnedHero("BRAM", stars = 1, level = 40, xp = Heroes.xpFor(40)), HeroTome.TOMES))
+        assertEquals(50, Heroes.levelAt(mara, 9_000_000)); assertEquals(40, Heroes.levelAt(bramble, 9_000_000))
+        assertEquals(2, Heroes.levelAt(mara, 2_480)); assertEquals(1, Heroes.levelAt(mara, 2_479))
+        val st = HeroState.parse(Json.parseToJsonElement("""{"tomes": 3, "tomes_g": 2, "tomes_r": 1, "heroes": []}""") as JsonObject)
+        assertEquals(2L, st.count(HeroTome.TOMES_G)); assertEquals(123_000L, st.tomeXp)
+    }
+
+    @Test fun everyLevelMakesAHeroStronger() {   // part 251, same as cf_hero_level_bonus
+        val lv1 = OwnedHero("VAELEN", stars = 1, level = 1)
+        assertEquals(0.12, Heroes.levelBonus(mara, lv1), 1e-9)
+        assertEquals(6.0, Heroes.levelBonus(mara, lv1.copy(level = 50)), 1e-9)
+        assertEquals(10.0, Heroes.levelBonus(seraphine, OwnedHero("AURELIA", stars = 1, level = 50)), 1e-9)
+        assertEquals(4.0, Heroes.levelBonus(bramble, OwnedHero("BRAM", stars = 1, level = 40)), 1e-9)
+        assertEquals(0.0, Heroes.levelBonus(mara, lv1.copy(stars = 0)), 1e-9)
+        val curve = (1..50).map { Heroes.levelBonus(mara, lv1.copy(level = it)) + Heroes.stat(mara, lv1.copy(level = it)) }
+        assertTrue(curve.zipWithNext().all { (a, b) -> b > a })
+        assertTrue(Heroes.levelBonusText(seraphine, OwnedHero("AURELIA", stars = 1, level = 50)).contains("Mage/Rng/Siege"))
     }
 
     @Test fun medals() {

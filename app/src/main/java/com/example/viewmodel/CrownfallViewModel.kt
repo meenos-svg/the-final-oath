@@ -1727,7 +1727,8 @@ class CrownfallViewModel(
         val summon = !_heroState.value.of(key).summoned
         heroAction(if (summon) "${d.name} joins your court!" else "${d.name} gains a star!") { empireRepository.ascendHero(key) }
     }
-    fun useHeroTomes(key: String, count: Int) = heroAction("XP Tomes used.") { empireRepository.useHeroTomes(key, count) }
+    fun useHeroTomes(key: String, item: com.example.data.HeroTome, count: Int) =
+        heroAction("${item.title}s used.") { empireRepository.useHeroXpItem(key, item, count) }
     fun upgradeHeroSkill(key: String, skill: Int) = heroAction("Skill upgraded.") { empireRepository.upgradeHeroSkill(key, skill) }
     fun setMarchHeroes(keys: List<String>) = heroAction("Commanders set.") { empireRepository.setMarchHeroes(keys) }
 

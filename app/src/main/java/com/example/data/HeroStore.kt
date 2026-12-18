@@ -18,7 +18,7 @@ data class HeroStoreItem(
     val weekly: Boolean get() = period == "W"
     val once: Boolean get() = period == "O"
     val icon: String get() = when (key) {
-        "MEDALS" -> "🎖"; "TOMES" -> "📘"; "SILVER_KEY" -> "🗝"; "GOLD_KEY" -> "🔑"; "EMBER_KEY" -> "🔥"
+        "MEDALS" -> "🎖"; "TOMES" -> "📘"; "TOMES_G" -> "📗"; "TOMES_R" -> "📕"; "SILVER_KEY" -> "🗝"; "GOLD_KEY" -> "🔑"; "EMBER_KEY" -> "🔥"
         "SPEED60" -> "⏩"; "MAT_RARE", "EPIC_MAT", "MAT_LEG" -> "◆"; "LEG_SHARD" -> "🎲"; "PICK_LEG", "PICK_SOV" -> "⭐"
         "PICK_FAM" -> "🧰"; "INSIGHT" -> "🔮"; "TITLE_GLADIATOR" -> "📜"; "FRAME_GLADIATOR" -> "⭕"; else -> "🎁"
     }
