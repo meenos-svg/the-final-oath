@@ -60,6 +60,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.HeroDef
 import com.example.data.HeroState
+import com.example.data.HeroTome
 import com.example.data.Heroes
 import com.example.data.OwnedHero
 import com.example.data.formatCompact
@@ -73,7 +74,7 @@ data class HeroActions(
     val state: HeroState = HeroState(),
     val onLoad: () -> Unit = {},
     val onAscend: (String) -> Unit = {},
-    val onTomes: (String, Int) -> Unit = { _, _ -> },
+    val onTomes: (String, HeroTome, Int) -> Unit = { _, _, _ -> },
     val onSkill: (String, Int) -> Unit = { _, _ -> },
     val onSetMarch: (List<String>) -> Unit = {},
     val onOpenTavern: () -> Unit = {},
@@ -233,9 +234,9 @@ private fun androidx.compose.foundation.layout.ColumnScope.HeroDetailCard(d: Her
                 style = TextStyle(shadow = Shadow(Color.Black, blurRadius = 4f)))
             Text("${d.rarity.title} • ${d.classLabel}", color = c, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             if (h.summoned) {
-                Text("Lv ${h.level} / ${Heroes.levelCap(d, st.lordLevel)}  •  Power ${formatCompact(Heroes.power(d, h))}",
+                Text("Lv ${h.level} / ${Heroes.levelCap(d)}  •  Power ${formatCompact(Heroes.power(d, h))}",
                     color = Color(0xFFF2E6C8), fontSize = 12.sp)
-                if (h.level < 50) {
+                if (h.level < Heroes.levelCap(d)) {
                     val lo = Heroes.xpFor(h.level); val hi = Heroes.xpFor(h.level + 1)
                     Box(Modifier.padding(top = 4.dp).fillMaxWidth(0.8f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xCC000000))) {
                         Box(Modifier.fillMaxHeight().fillMaxWidth(((h.xp - lo).toFloat() / (hi - lo).coerceAtLeast(1)).coerceIn(0f, 1f)).background(c))
@@ -278,12 +279,24 @@ private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () 
                     GildedButton("Summon", onClick = { a.onAscend(d.key) }, enabled = h.shards >= cost, modifier = Modifier.fillMaxWidth().testTag("hero_summon"))
                     Text("Shards drop from monsters, rally bosses and the daily chest.", color = WeatheredAsh, fontSize = 11.sp)
                 } else {
-                    val cap = Heroes.levelCap(d, st.lordLevel)
-                    if (cap < d.rarity.maxLevel) Text("Your Lord level caps this hero at Lv $cap.", color = WeatheredAsh, fontSize = 11.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedButton(onClick = { a.onTomes(d.key, 1) }, enabled = st.tomes > 0 && h.level < cap) { Text("📘 +1", color = CrownGold) }
-                        OutlinedButton(onClick = { a.onTomes(d.key, 10) }, enabled = st.tomes > 0 && h.level < cap) { Text("📘 +10", color = CrownGold) }
-                        OutlinedButton(onClick = { a.onTomes(d.key, 9999) }, enabled = st.tomes > 0 && h.level < cap) { Text("📘 Max", color = CrownGold) }
+                    // part 251: heroes level on their own (no Lord cap), three XP items, and every level adds class ATK / DEF / HP
+                    val cap = Heroes.levelCap(d)
+                    Text(Heroes.levelBonusText(d, h), color = Color(0xFFF2E6C8), fontSize = 12.sp, modifier = Modifier.testTag("hero_level_bonus"))
+                    if (h.level >= cap) Text("Max level reached.", color = WeatheredAsh, fontSize = 11.sp)
+                    else Text("HERO XP ITEMS", color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    if (h.level < cap) HeroTome.entries.forEach { t ->
+                        val have = st.count(t)
+                        val max = minOf(have, Heroes.tomesToMax(d, h, t).toLong()).toInt()
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth().testTag("hero_tome_${t.name}")) {
+                            Text("${t.icon} ${t.title} ×${formatCompact(have)}\n+${formatCompact(t.xp)} XP each", color = WeatheredAsh,
+                                fontSize = 11.sp, modifier = Modifier.weight(1f))
+                            OutlinedButton(onClick = { a.onTomes(d.key, t, 1) }, enabled = have > 0) { Text("+1", color = CrownGold) }
+                            if (t != HeroTome.TOMES_R) OutlinedButton(onClick = { a.onTomes(d.key, t, 10) }, enabled = have > 0) { Text("+10", color = CrownGold) }
+                            OutlinedButton(onClick = { a.onTomes(d.key, t, max) }, enabled = max > 0) {
+                                Text(if (max > 0) "Max → Lv ${Heroes.levelAt(d, h.xp + max * t.xp)}" else "Max", color = CrownGold)
+                            }
+                        }
                     }
                     Text(Heroes.passiveText(d, h) +
                         " • March +${formatCompact(Heroes.marchCap(d, h))} • Power ${formatCompact(Heroes.power(d, h))}",

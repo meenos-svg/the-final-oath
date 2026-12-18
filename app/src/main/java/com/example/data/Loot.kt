@@ -60,6 +60,8 @@ object Loot {
         item == SIGIL -> "👑"
         item == "MEDALS" -> "🎖"
         item == "TOMES" -> "📘"
+        item == "TOMES_G" -> "📗"
+        item == "TOMES_R" -> "📕"
         item.startsWith("SHARD_") -> "🧩"
         item == "GEMS" -> "💎"
         item.startsWith("GEAR_") -> "🛡"

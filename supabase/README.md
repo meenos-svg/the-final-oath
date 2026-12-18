@@ -3,8 +3,8 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `235` in order, one per query. A few are long, so run each one on its own and wait for "Success".
-`01` → `235` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `236` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `236` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -213,3 +213,4 @@ throwaway project, never on the live game.
 | 233 | **Bug reports**: `bug_reports` table and the private `bug-reports` bucket (screenshots in each player's own folder, 3 MB, images; admins can read all). `submit_bug_report` (5 a day, 5-2,000 characters) from Settings → Report a bug; `admin_bug_reports(status)` and `admin_bug_update(id, status, reply)` (a reply mails the player) for Oath Command |
 | 234 | **Admin Live and Balance**: `admin_live()` (online now / today / week, sign-ups, newest and top lords, rallies, marches out, new bug reports, each realm's dragon and wyrm, wars, lords worth a look), `admin_economy(player)` (my_economy for any lord, built from its own text), `admin_balance_tables()` (troop stats per class and tier with upkeep, level tables 1-25). Admins only, read-only |
 | 235 | **Royal Army march skin** (Part 242): `ROYAL_ARMY` in `decor_items` (+1% defence owned; +3% defence, +2% attack in use). Not gift-only, so every lord owns it while decorations are free for testing. The app draws it as the Royal Knight squad. |
+| 236 | **Hero leveling** (Part 251): hero levels no longer stop at the Lord's level (`cf_give_hero_xp`, `use_hero_xp_item`); every hero level adds +0.10 / 0.12 / 0.16 / 0.20% (Rare / Epic / Legendary / Sovereign) ATK, DEF and HP to the hero's classes (`cf_hero_level_bonus`, patched into `cf_hero_stats`); Greater XP Tome (10,000 XP) and Royal XP Tome (100,000 XP) as `players.hero_tomes_g` / `hero_tomes_r`, dropping from monsters Lv 11+ and bosses and sold in the Hero and Arena Stores. |
