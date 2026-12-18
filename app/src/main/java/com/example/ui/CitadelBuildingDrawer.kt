@@ -140,7 +140,9 @@ fun CitadelBuildingDrawer(
     onReviveSanctuary: () -> Unit = {},
     onFinishTraps: () -> Unit = {},
     onRepairTraps: () -> Unit = {},
-    onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
+    onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
+    /** Part 252: the Trap Workshop screen. */
+    onOpenTrapWorkshop: () -> Unit = {}
 ) {
     BackHandler(onBack = onDismiss)
 
@@ -347,7 +349,7 @@ fun CitadelBuildingDrawer(
 
                 building == BuildingType.STOREHOUSE -> StorehouseSection(empire = empire)
 
-                building == BuildingType.WALL -> WallSection(empire = empire, nowEpochMs = nowEpochMs, onBuild = onBuildTraps, onFinish = onFinishTraps, onRepair = onRepairTraps, onRepairWall = onRepairWall)
+                building == BuildingType.WALL -> WallSection(empire = empire, nowEpochMs = nowEpochMs, onOpenWorkshop = onOpenTrapWorkshop, onFinish = onFinishTraps, onRepair = onRepairTraps, onRepairWall = onRepairWall)
 
                 building == BuildingType.WATCHTOWER -> {
                     WatchtowerSection(empire = empire)
@@ -423,6 +425,7 @@ fun CitadelBuildingDrawer(
                             "Builder busy on $activeName." + if (!com.example.data.Builders.hasSecond(empire, nowEpochMs)) " VIP 6 or a 2nd Builder Hammer adds a second." else ""
                         }
                         blocker != null -> "$blocker."
+                        !cost.canAfford(empire) && com.example.data.Bag.canUnpackFor(empire, cost) -> "🎒 Crates in your bag cover the rest. You'll be asked before any are opened."   // part 252
                         !cost.canAfford(empire) -> "Gather more resources to start construction."
                         else -> null
                     }
@@ -430,7 +433,7 @@ fun CitadelBuildingDrawer(
                         Text(
                             text = helperReason,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (requiresKeep || !cost.canAfford(empire)) EmberCrimson else WeatheredAsh
+                            color = if (requiresKeep || (!cost.canAfford(empire) && !com.example.data.Bag.canUnpackFor(empire, cost))) EmberCrimson else WeatheredAsh
                         )
                         Spacer(Modifier.height(8.dp))
                     }
@@ -918,7 +921,7 @@ private fun HospitalSection(empire: PlayerEmpire, nowEpochMs: Long, onOpen: () -
 
 /** Castle Wall: defence, trap room, and building each kind of trap. */
 @Composable
-private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.example.data.TrapType, Long) -> Unit, onFinish: () -> Unit, onRepair: () -> Unit,
+private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onOpenWorkshop: () -> Unit, onFinish: () -> Unit, onRepair: () -> Unit,
                         onRepairWall: () -> Unit = {}) {
     val F = com.example.data.Fortifications
     val total = F.trapsTotal(empire)
@@ -969,45 +972,11 @@ private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.ex
                 }
             }
         }
-        com.example.data.TrapType.entries.forEach { t ->
-            val locked = empire.wallLevel < t.unlockWall || empire.siegeLevel < t.unlockWorkshop
-            val have = F.traps(empire, t)
-            val max = if (building) 0L else F.maxTraps(empire, t)
-            Surface(color = Color(0x22000000), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        val tArt = trapArt(t)
-                        if (tArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(tArt), t.title,
-                            alpha = if (locked) 0.45f else 1f, modifier = Modifier.size(44.dp))
-                        else Text(t.icon, modifier = Modifier.width(28.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("T${t.tier} ${t.title}", style = MaterialTheme.typography.bodyMedium, color = if (locked) WeatheredAsh else ParchmentIvory)
-                            Text(if (locked) "Unlocks at Wall Lv ${t.unlockWall} and Workshop Lv ${t.unlockWorkshop}"
-                                else "ATK ${t.atk} • HP ${t.hp} • power ${t.power} • extra vs ${t.counters}",
-                                style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
-                        }
-                        Text(formatCompact(have), style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-                    }
-                    if (!locked) {
-                        val cost = listOfNotNull(
-                            t.food.takeIf { it > 0 }?.let { "$it F" }, t.timber.takeIf { it > 0 }?.let { "$it W" },
-                            t.stone.takeIf { it > 0 }?.let { "$it S" }, t.gold.takeIf { it > 0 }?.let { "$it G" }
-                        ).joinToString(" ")
-                        val cut = Math.round((1 - F.trapPriceMult(empire)) * 100)
-                        Text("Each: $cost • ${t.secs}s" + if (cut > 0) " (−$cut% cost from research)" else "", style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf(10L, 50L).forEach { q ->
-                                OutlinedButton(onClick = { onBuild(t, q) }, enabled = max >= q, modifier = Modifier.weight(1f)) { Text("+$q") }
-                            }
-                            OutlinedButton(onClick = { onBuild(t, max) }, enabled = max > 0, modifier = Modifier.weight(1f)) {
-                                Text("Max ${formatCompact(max)} • ${formatCountdown(F.trapSeconds(empire, t, maxOf(max, 1L)) * 1000L)}")
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        // part 252: traps are built in the Trap Workshop, laid out like the Training Hall
+        GildedButton(text = "🪤 Open the Trap Workshop", onClick = onOpenWorkshop, modifier = Modifier.fillMaxWidth().testTag("open_trap_workshop"))
+        val owned = com.example.data.TrapType.entries.filter { F.traps(empire, it) > 0 }
+        if (owned.isNotEmpty()) Text("On the wall: " + owned.joinToString(" • ") { "${formatCompact(F.traps(empire, it))} ${it.title}" },
+            style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
     }
 }
 

@@ -90,8 +90,8 @@ import com.example.ui.theme.TimberMoss
 import com.example.ui.theme.WeatheredAsh
 import kotlin.math.roundToLong
 
-private val HallGold = Color(0xFFF1DFAE)
-private val BannerSlate = Color(0xFF2E3A44)
+internal val HallGold = Color(0xFFF1DFAE)
+internal val BannerSlate = Color(0xFF2E3A44)
 
 /** A class emblem for each troop, shown on the banner (and big on the dais until the painted troop arrives). */
 fun troopEmblem(t: TroopType): String = when (t) {
@@ -342,17 +342,17 @@ fun TrainingHallScreen(
     }
 }
 
-private fun maxAffordable(e: PlayerEmpire, unit: ResourceCost): Long = listOfNotNull(
+internal fun maxAffordable(e: PlayerEmpire, unit: ResourceCost): Long = listOfNotNull(
     if (unit.food > 0) e.food / unit.food else null,
     if (unit.timber > 0) e.timber / unit.timber else null,
     if (unit.stone > 0) e.stone / unit.stone else null,
     if (unit.gold > 0) e.gold / unit.gold else null
 ).minOrNull() ?: 0L
 
-private fun stepFor(cap: Long): Long = when { cap >= 1000 -> 50L; cap >= 300 -> 10L; else -> 5L }
+internal fun stepFor(cap: Long): Long = when { cap >= 1000 -> 50L; cap >= 300 -> 10L; else -> 5L }
 
 @Composable
-private fun HallRes(icon: ImageVector, tint: Color, v: Long) {
+internal fun HallRes(icon: ImageVector, tint: Color, v: Long) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         ResourceIcon(icon, tint, null, Modifier.size(18.dp))
         Spacer(Modifier.width(4.dp))
@@ -362,7 +362,7 @@ private fun HallRes(icon: ImageVector, tint: Color, v: Long) {
 
 /** The stone dais the troop stands on: rings of paving, lit from above. */
 @Composable
-private fun StoneDais(modifier: Modifier) {
+internal fun StoneDais(modifier: Modifier) {
     Canvas(modifier) {
         val w = size.width; val h = size.height
         val c = Offset(w / 2f, h * 0.45f)
@@ -410,7 +410,7 @@ private fun TroopBanner(t: TroopType, tier: Int, modifier: Modifier) {
 }
 
 @Composable
-private fun StatBar(icon: String, value: String, frac: Float, color: Color) {
+internal fun StatBar(icon: String, value: String, frac: Float, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(icon, fontSize = 14.sp, color = HallGold, modifier = Modifier.width(20.dp))
         Column(Modifier.weight(1f)) {
@@ -455,7 +455,7 @@ private fun TierMedal(t: TroopType, n: Int, current: Int, unlocked: Boolean, sel
 }
 
 @Composable
-private fun HallArrow(glyph: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun HallArrow(glyph: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
     Box(Modifier.size(width = 30.dp, height = 60.dp).clickable(enabled = enabled, onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
         Text(glyph, color = if (enabled) HallGold else HallGold.copy(alpha = 0.25f), fontSize = 22.sp)
     }
@@ -473,7 +473,7 @@ internal fun RoundKnob(glyph: String, desc: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CostCell(icon: ImageVector, tint: Color, need: Long, have: Long, modifier: Modifier) {
+internal fun CostCell(icon: ImageVector, tint: Color, need: Long, have: Long, modifier: Modifier) {
     Row(
         modifier.background(Brush.horizontalGradient(listOf(Color(0xFF2A2420), Color(0x002A2420))), RoundedCornerShape(4.dp))
             .padding(horizontal = 10.dp, vertical = 6.dp),

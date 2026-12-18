@@ -316,7 +316,8 @@ object GameCatalog {
         if (!Builders.hasFreeQueue(empire, System.currentTimeMillis())) return false
         if (type.name == empire.activeBuildKey || type.name == empire.build2Key) return false
         if (upgradeBlocker(empire, type) != null) return false
-        return upgradeCost(type, empire.buildingLevel(type)).canAfford(empire)
+        val cost = upgradeCost(type, empire.buildingLevel(type))
+        return cost.canAfford(empire) || Bag.canUnpackFor(empire, cost)   // part 252: the bag's crates count (you're asked before they open)
     }
 
     fun hourlyRateFor(empire: PlayerEmpire, alliance: Alliance?, resourceType: ResourceType): Long {

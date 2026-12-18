@@ -256,6 +256,7 @@ fun CitadelScreen(
     armory: ArmoryActions = ArmoryActions(),
     help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
+    onQuickBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
     hudPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp),
     onQuickTrain: (TroopType, Long) -> Unit = { _, _ -> },
     onTrainTier: (TroopType, Long, Int) -> Unit = { t, n, _ -> onTrainTroops(t, n) },
@@ -281,6 +282,7 @@ fun CitadelScreen(
     var upgradeOf by remember { mutableStateOf<Pair<BuildingType, Int>?>(null) }   // the Upgrade bubble's page
     var researchOpen by remember { mutableStateOf(false) }
     var healOpen by remember { mutableStateOf(false) }
+    var trapsOpen by remember { mutableStateOf(false) }   // part 252: the Trap Workshop
     var forgeOpen by remember { mutableStateOf(false) }
     var embassyOpen by remember { mutableStateOf(false) }
     var allianceHelpOpen by remember { mutableStateOf(false) }
@@ -339,7 +341,7 @@ fun CitadelScreen(
             "EXCHANGE" -> exchangeTab = 0   // part 229
             "CRATES" -> exchangeTab = 1
             "SANCTUM" -> onOpenSanctum()   // part 135
-            "TRAPS" -> { selectedBuilding = BuildingType.WALL }   // the Wall's panel builds and repairs traps
+            "TRAPS" -> { trapsOpen = true }   // part 252: straight into the Trap Workshop, like a barracks' Train
             "TROOPS" -> { troopsOpen = true }   // the Drill Yard flag / Troops bubble (part 120)
             "REPORTS" -> onOpenScoutReports()
             "RECRUIT" -> {
@@ -694,6 +696,7 @@ fun CitadelScreen(
             onOpenTrainingHall = { t -> selectedBuilding = null; hallTroop = t },
             armory = armory,
             onBuildTraps = onBuildTraps,
+            onOpenTrapWorkshop = { selectedBuilding = null; trapsOpen = true },
             onCollectSingleResource = { resType ->
                 onCollectSingleResource(resType) { harvested ->
                     pushHarvestPopup(resType, harvested)
@@ -722,6 +725,14 @@ fun CitadelScreen(
             onQuickHealAll = { healOpen = false; onQuickHealAll(it) }
         )
     }
+    if (trapsOpen) {
+        TrapWorkshopScreen(
+            empire = empire, nowEpochMs = nowEpochMs,
+            onBuild = onBuildTraps, onQuickBuild = onQuickBuildTraps,
+            onFinish = onFinishTraps, onRepair = onRepairTraps,
+            onDismiss = { trapsOpen = false }
+        )
+    }
     hallTroop?.let { t ->
         TrainingHallScreen(
             empire = empire, nowEpochMs = nowEpochMs, start = t,
@@ -745,6 +756,12 @@ internal fun dioramaTask(empire: PlayerEmpire, b: BuildingType, nowMs: Long): Di
             DioramaTask("${formatCompact(F.woundedTotal(empire))} wounded", "HEAL", "Tap to heal", "HEAL")
         b == BuildingType.ACADEMY && empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowMs ->
             DioramaTask("Researching…", "RESEARCH", formatCountdown(empire.activeResearchEndsAtMs - nowMs), "RESEARCH")
+        b == BuildingType.WALL && empire.trapKey.isNotBlank() -> {   // part 252: traps show their timer like troops in training
+            val t = com.example.data.TrapType.fromRaw(empire.trapKey)
+            val left = empire.trapEndsAtMs - nowMs
+            DioramaTask("${if (t == null) "Repairing" else "Building"}… ${formatCompact(empire.trapQty)}", "TRAPS",
+                if (left > 0) formatCountdown(left) else "Tap to collect", "TRAPS")
+        }
         empire.trainingIn(b, nowMs) != null -> empire.trainingIn(b, nowMs)!!.let { q ->
             DioramaTask("Training… ${formatCompact(q.qty)}", "RECRUIT", formatCountdown(q.endsAtMs - nowMs), "RECRUIT") }
         else -> null

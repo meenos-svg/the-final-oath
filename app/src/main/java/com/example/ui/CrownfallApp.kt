@@ -785,6 +785,7 @@ fun CrownfallMainShell(
                                         armory = armoryActions,
                                         help = helpActions,
                                         onBuildTraps = viewModel::buildTraps,
+                                        onQuickBuildTraps = viewModel::quickBuildTraps,
                                         onQuickTrain = viewModel::quickTrain,
                                         myMarches = marches.filter { it.ownerUid == viewModel.currentUserId },
                                         onOpenRealm = { selectedTab = 1 },
