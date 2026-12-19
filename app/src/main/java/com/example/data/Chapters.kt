@@ -23,12 +23,14 @@ private fun tasks(a: Any?) = (a as? JsonArray).orEmpty().mapNotNull { el ->
         t.b("core"), rewardOf(t["reward"]))
 }
 
-/** Chapters 1-15 (my_chapter). Chapter 16 = all done. */
-data class ChapterState(val chapter: Int = 1, val title: String = "", val reward: String = "", val tasks: List<GuideTask> = emptyList(), val ready: Boolean = false) {
-    val finished get() = chapter > 15
+/** Chapters 1-30 (my_chapter; 16-30 from part 253). [LAST] + 1 = all done. [story] is the chapter's story page. */
+data class ChapterState(val chapter: Int = 1, val title: String = "", val reward: String = "", val tasks: List<GuideTask> = emptyList(), val ready: Boolean = false,
+                        val story: String = "", val last: Int = LAST, val done: Boolean = false) {
+    val finished get() = done || chapter > last
     companion object {
-        const val LAST = 15
-        fun parse(o: JsonObject) = ChapterState(o.d("chapter")?.toInt() ?: 1, o.s("title").orEmpty(), o.s("reward").orEmpty(), tasks(o["tasks"]), o.b("ready"))
+        const val LAST = 30
+        fun parse(o: JsonObject) = ChapterState(o.d("chapter")?.toInt() ?: 1, o.s("title").orEmpty(), o.s("reward").orEmpty(), tasks(o["tasks"]), o.b("ready"),
+            o.s("story").orEmpty(), o.d("last")?.toInt() ?: LAST, o.b("done"))
     }
 }
 
@@ -81,9 +83,12 @@ object Quests {
             "ALLIANCE" -> QuickAction.Alliance
             "CLASSES" -> QuickAction.Hall(TroopType.INFANTRY)
             "MONLV" -> QuickAction.Realm
+            "CAMPAIGN" -> QuickAction.Campaign
+            "RESLV" -> QuickAction.Research
+            "LORD" -> QuickAction.Talents
             "GEAR" -> QuickAction.Building(BuildingType.FORGE)
             "TRAPT" -> QuickAction.Building(BuildingType.WALL)
-            "HEROES", "STARS", "HEROLV" -> QuickAction.Heroes
+            "HEROES", "STARS", "HEROLV", "HSTARS" -> QuickAction.Heroes
             "LIFE" -> when (a.getOrNull(1)) {
                 "TRAIN" -> QuickAction.Hall(TroopType.INFANTRY)
                 "MONSTER", "GATHER", "SCOUT", "RALLY_BOSS", "BOSS_WIN" -> QuickAction.Realm

@@ -1868,3 +1868,10 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 6. Short of a resource but crates in the bag cover it: the "Open crates from your bag?" box asks first; Open & continue builds them, Cancel opens nothing.
 7. Upgrades: with too little loose resources but enough crates, the city's upgrade arrow shows, and Upgrade (drawer or upgrade page) asks "Open crates from your bag?" before any crate is opened. Cancel leaves the bag untouched.
 8. Broken traps: the Workshop shows a Repair line with its cost; tapping it starts the repair.
+
+## Story to the end game (Part 253, SQL 237)
+1. Quests → Main Quests: the chapter page shows "CHAPTER N / 30" and a short story in italics under the title (every chapter, old and new).
+2. A lord who had finished chapter 15 now sees Chapter 16 "Embers of the Order" (Castle 19, Lord 26, Campaign stage 33, Hospital 10) instead of "Every chapter is complete".
+3. New quest types show and their Go buttons work: Reach Lord Lv N (Talents), Clear Campaign stage N (Campaign), Learn N research levels (Research), Raise N heroes to N★ (Heroes), Forge Legendary / Sovereign gear.
+4. Claim chapter 18: 20 Legendary shards, a 7-day Training Boost and 3,000 Gems arrive.
+5. Campaign: "N / 60 stages conquered"; past The Obsidian King come six new acts (The Traitors' Road ... The Usurper's Court) ending at The Lord Chancellor.

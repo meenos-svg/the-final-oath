@@ -69,7 +69,7 @@ fun ChapterCard(st: ChapterState?, onClaim: () -> Unit, onOpenRise: (() -> Unit)
         if (st == null) { Text("Loading chapter…", color = WeatheredAsh); return@Column }
         if (st.finished) { Text("📖 Every chapter is complete!", color = CrownGold, fontWeight = FontWeight.Bold) }
         else {
-            Text("📖 Chapter ${st.chapter}/${ChapterState.LAST}: ${st.title}", color = CrownGold, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = FontFamily.Serif)
+            Text("📖 Chapter ${st.chapter}/${st.last}: ${st.title}", color = CrownGold, fontWeight = FontWeight.Bold, fontSize = 16.sp, fontFamily = FontFamily.Serif)
             st.tasks.forEach { TaskLine(it) }
             Text("Reward: ${st.reward}", color = WeatheredAsh, fontSize = 12.sp)
             OutlinedButton(onClick = onClaim, enabled = st.ready, modifier = Modifier.fillMaxWidth().testTag("chapter_claim")) {

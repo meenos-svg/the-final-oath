@@ -16,7 +16,16 @@ class ChaptersTest {
                       {"key": "LIFE:TRAIN:500", "done": false, "have": 250, "need": 500, "label": "Train 500 troops"}]}""") as JsonObject
         val c = ChapterState.parse(o)
         assertEquals(1, c.chapter); assertFalse(c.ready); assertEquals(0.5f, c.tasks[1].progress); assertFalse(c.finished)
-        assertTrue(ChapterState.parse(Json.parseToJsonElement("""{"chapter": 16, "done": true}""") as JsonObject).finished)
+        assertTrue(ChapterState.parse(Json.parseToJsonElement("""{"chapter": 16, "done": true}""") as JsonObject).finished)   // old server
+        assertTrue(ChapterState.parse(Json.parseToJsonElement("""{"chapter": 31, "done": true}""") as JsonObject).finished)
+        assertEquals(30, ChapterState.LAST)
+    }
+
+    @Test fun parsesStoryChapters() {
+        val o = Json.parseToJsonElement("""{"ready": false, "chapter": 16, "last": 30, "title": "Embers of the Order", "story": "In the ashes...",
+            "reward": "250 Gems", "tasks": [{"key": "KEEP:19", "core": true, "done": true, "have": 19, "need": 19, "label": "Castle Lv 19"}]}""") as JsonObject
+        val c = ChapterState.parse(o)
+        assertEquals(16, c.chapter); assertFalse(c.finished); assertEquals("In the ashes...", c.story); assertEquals(30, c.last)
     }
 
     @Test fun parsesRise() {

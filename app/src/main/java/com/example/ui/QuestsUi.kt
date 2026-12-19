@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -133,14 +134,16 @@ private fun QuestRow(label: String, have: Double, need: Double, done: Boolean, c
 fun MainQuestPanel(ch: ChapterState?, onClaimTask: (String) -> Unit, onClaimChapter: () -> Unit, onGo: (QuickAction) -> Unit) {
     if (ch == null) { Text("Loading…", color = QzDim); return }
     if (ch.finished) {
-        Text("📖 Every chapter is complete. Growth Quests carry on from here.", color = QzGold, fontSize = 15.sp, textAlign = TextAlign.Center,
+        Text("📖 The final oath is kept. Every chapter is complete; Growth Quests carry on from here.", color = QzGold, fontSize = 15.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(16.dp))
         return
     }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Brush.verticalGradient(listOf(Color(0xFF3A2814), Color(0xFF1A120B))))
         .border(1.dp, QzGold.copy(alpha = 0.6f), RoundedCornerShape(12.dp)).padding(14.dp)) {
-        Text("CHAPTER ${ch.chapter} / ${ChapterState.LAST}", color = QzDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text("CHAPTER ${ch.chapter} / ${ch.last}", color = QzDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Text(ch.title, color = QzGold, fontSize = 24.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+        if (ch.story.isNotBlank()) Text(ch.story, color = QzIvory, fontSize = 14.sp, fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic,
+            lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp).testTag("chapter_story"))
     }
     val core = ch.tasks.firstOrNull { it.core }
     if (core != null) {

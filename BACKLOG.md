@@ -47,6 +47,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 
 | Item | Notes |
 | :--- | :--- |
+| Story chapters 16-30 and Campaign 31-60 are ours | Part 253 (SQL 237) | Chapter tasks, rewards and story text, and the Campaign stage names and curve (x1.14 a stage after 30, stage 60 boss ~31.7M) are first guesses, not checked against real Castle 20-25 armies. Names in the story (the Order, the Grandmaster, the King, the Lord Chancellor) are titles only; the story outline doc still has the real names to decide. Chapter 24 asks for 5 march queues, which may need VIP on top of research. |
 | Instant finish is cheap | One hourglass or 100 Gold still finishes any build, even a 72-hour Castle level (`complete_building_upgrade`). Research and training have the same rule. |
 | Much lower production | Part 56 plots make far less than part 47: a Lv 10 Farm went from 56,000 to 6,500 Food an hour. Check that quests, chests and raids still keep players going. |
 | 10-hour plot storage rarely matters | Resources bank themselves every hour (parts 36 / 47), so the 10-hour cap almost never hits. Bring back manual collecting if the cap should bite. |
