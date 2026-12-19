@@ -50,7 +50,7 @@ private val CPanel = Color(0xFF221810)
 private val CRed = Color(0xFFE0604F)
 private val CGreen = Color(0xFF6CC27A)
 
-/** The Campaign (from Iron Crown): 30 single-player stages fought with your whole home army. */
+/** The Campaign (from Iron Crown): 60 single-player stages fought with your whole home army. */
 @Composable
 fun CampaignScreen(empire: PlayerEmpire, onAttack: () -> Unit, onDismiss: () -> Unit) {
     val cleared = empire.campaignStage.toInt()
@@ -72,7 +72,7 @@ fun CampaignScreen(empire: PlayerEmpire, onAttack: () -> Unit, onDismiss: () -> 
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (next <= Campaign.STAGES) NextStageCard(empire, next, onAttack)
-                    else Text("You have conquered the whole Campaign. All hail the new Obsidian King!",
+                    else Text("You have conquered the whole Campaign. The Lord Chancellor has fallen, and the Order is avenged!",
                         color = CGold, fontFamily = FontFamily.Serif, fontSize = 18.sp, textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(20.dp))
                     var lastChapter = ""

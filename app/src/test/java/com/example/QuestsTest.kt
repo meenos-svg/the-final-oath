@@ -22,6 +22,11 @@ class QuestsTest {
         assertEquals(QuickAction.Alliance, Quests.action("ALLIANCE"))
         assertEquals(QuickAction.Heroes, Quests.action("STARS:3"))
         assertEquals(QuickAction.Research, Quests.action("RES:SIGNAL_RUNNERS:1"))
+        // part 253 keys
+        assertEquals(QuickAction.Campaign, Quests.action("CAMPAIGN:33"))
+        assertEquals(QuickAction.Research, Quests.action("RESLV:210"))
+        assertEquals(QuickAction.Heroes, Quests.action("HSTARS:4:3"))
+        assertEquals(QuickAction.Talents, Quests.action("LORD:26"))
     }
 
     @Test fun featuredPrefersClaimThenSideThenCore() {
@@ -29,7 +34,7 @@ class QuestsTest {
         assertEquals("BLD:ARCHERY:2", Quests.featured(ChapterState(2, tasks = listOf(core, t("BLD:ARCHERY:2"))))?.key)
         assertEquals("BLD:SIEGE:2", Quests.featured(ChapterState(2, tasks = listOf(core, t("BLD:ARCHERY:2"), t("BLD:SIEGE:2", done = true))))?.key)
         assertEquals("KEEP:3", Quests.featured(ChapterState(2, tasks = listOf(core, t("BLD:ARCHERY:2", done = true, claimed = true))))?.key)
-        assertNull(Quests.featured(ChapterState(16)))
+        assertNull(Quests.featured(ChapterState(31)))
     }
 
     @Test fun readyCount() {
