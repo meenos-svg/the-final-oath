@@ -1868,3 +1868,6 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 6. Short of a resource but crates in the bag cover it: the "Open crates from your bag?" box asks first; Open & continue builds them, Cancel opens nothing.
 7. Upgrades: with too little loose resources but enough crates, the city's upgrade arrow shows, and Upgrade (drawer or upgrade page) asks "Open crates from your bag?" before any crate is opened. Cancel leaves the bag untouched.
 8. Broken traps: the Workshop shows a Repair line with its cost; tapping it starts the repair.
+
+## Lord level badge (Part 254)
+- [ ] Lord level under the avatar shows in full (e.g. "Lv 25") on a dark pill, easy to read, with the blue XP line along its foot
