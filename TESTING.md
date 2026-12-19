@@ -1875,3 +1875,6 @@ Audio files go in `app/src/main/assets/audio/music/` (castle, realm, war) and `a
 3. New quest types show and their Go buttons work: Reach Lord Lv N (Talents), Clear Campaign stage N (Campaign), Learn N research levels (Research), Raise N heroes to N★ (Heroes), Forge Legendary / Sovereign gear.
 4. Claim chapter 18: 20 Legendary shards, a 7-day Training Boost and 3,000 Gems arrive.
 5. Campaign: "N / 60 stages conquered"; past The Obsidian King come six new acts (The Traitors' Road ... The Usurper's Court) ending at The Lord Chancellor.
+
+## Lord level badge (Part 254)
+- [ ] Lord level under the avatar shows in full (e.g. "Lv 25") on a dark pill, easy to read, with the blue XP line along its foot

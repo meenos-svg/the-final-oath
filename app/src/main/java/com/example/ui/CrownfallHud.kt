@@ -138,11 +138,9 @@ fun CrownfallTopResourceHud(
                     contentAlignment = Alignment.Center
                 ) { LordAvatar(avatar = empire?.avatar ?: "crest:1", avatarUrl = empire?.avatarUrl, size = fx(FRAME_R * 2)) }
                 HudText("${empire?.keepLevel ?: 1}", fx(980f), fy(360f), fx(230f), fy(220f), 17.sp, GildedHighlight)
-                HudText("Lv$level", fx(155f), fy(795f), fx(250f), fy(150f), 12.sp, GildedHighlight)
-                // lord XP: a thin blue line under the level plaque
-                Box(Modifier.offset(x = fx(45f), y = fy(858f)).width(fx(220f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xCC15100C))) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(xp).background(Brush.horizontalGradient(listOf(Color(0xFF2E6BD6), Color(0xFF6FB6FF)))))
-                }
+                // Part 254: the lord level on a dark pill wider than the little painted plaque, so "Lv25" never
+                // clips against the frame and the text reads clearly over the gold filigree; lord XP fills its foot.
+                LordLevelBadge(level, xp, Modifier.offset(x = fx(185f) - LORD_BADGE_W / 2, y = fy(795f) - LORD_BADGE_H / 2))
             }
             if (empire != null) {   // stamina (issue #189): the painted green bar, darkened past what you have
                 val st = com.example.data.Stamina.now(empire, nowEpochMs)
@@ -237,6 +235,35 @@ private val STAM_BAR_W = 124.dp
 private const val RES_W = 1764f
 private const val RES_H = 516f
 private val RES_TEXT_X = listOf(305f to 480f, 705f to 865f, 1090f to 1250f, 1490f to 1640f)
+
+private val LORD_BADGE_W = 44.dp
+private val LORD_BADGE_H = 18.dp
+
+/** Lord level for the portrait frame: ivory number on near-black, gold rim, blue XP line along the bottom. */
+@Composable
+private fun LordLevelBadge(level: Int, xp: Float, modifier: Modifier = Modifier) {
+    Box(modifier.size(LORD_BADGE_W, LORD_BADGE_H).testTag("hud_lord_level"), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.matchParentSize().clip(RoundedCornerShape(6.dp)).background(Color(0xF0120C08))
+                .border(BorderStroke(1.dp, CrownGold), RoundedCornerShape(6.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                androidx.compose.ui.text.buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = GildedHighlight, fontSize = 9.sp)); append("Lv "); pop()
+                    append("$level")
+                },
+                color = Color(0xFFFFF8E7), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                modifier = Modifier.padding(bottom = 2.dp)
+            )
+            Box(Modifier.align(Alignment.BottomStart).padding(horizontal = 2.dp, vertical = 1.dp).fillMaxWidth().height(2.dp)
+                .clip(RoundedCornerShape(1.dp)).background(Color(0xFF2A2118))) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(xp).background(Brush.horizontalGradient(listOf(Color(0xFF2E6BD6), Color(0xFF6FB6FF)))))
+            }
+        }
+    }
+}
 
 /** Text centred on a point inside painted art. */
 @Composable
