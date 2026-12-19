@@ -74,7 +74,7 @@ data class PlayerEmpire(
     val gear: Map<String, Long> = emptyMap(),
     /** Lord talent ranks by node id (part 133: TalentTree). */
     val talents: Map<String, Long> = emptyMap(),
-    /** Campaign stages cleared (0..30). */
+    /** Campaign stages cleared (0..60). */
     val campaignStage: Long = 0L,
     /** True once the first-time tutorial is finished or skipped (start with true so old saves never show it). */
     val tutorialDone: Boolean = true,
